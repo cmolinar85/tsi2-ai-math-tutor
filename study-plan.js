@@ -978,18 +978,7 @@ document.addEventListener("DOMContentLoaded", () => {
      
 
 
-    if (!matchingButton) {
-
-      studyPlanStatusMessage.textContent =
-        `Practice could not be opened for ${skillName}.`;
-
-      return;
-
-    }
-
-
-    studyPlanStatusMessage.textContent =
-  "";
+   
 
 
 
