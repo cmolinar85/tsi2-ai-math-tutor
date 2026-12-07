@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="TSIA2 Math AI Tutor - Practice, learn, and prepare for TSIA2 Math."
+  >
+
+  <title>TSIA2 Math AI Tutor</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- ============================= -->
+  <!-- MAIN APP -->
+  <!-- ============================= -->
+
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+      <div class="brand">
+        <span class="brand-label">AI MATH COACH</span>
+        <h1>TSIA2 Math Tutor</h1>
+        <p>
+          Practice. Learn. Build confidence.
+        </p>
+      </div>
+
+      <button
+        id="new-test-btn"
+        class="primary-button"
+        type="button"
+      >
+        Start New Test
+      </button>
+
+    </header>
+
+
+    <!-- ============================= -->
+    <!-- NAVIGATION -->
+    <!-- ============================= -->
+
+    <nav class="main-nav">
+
+      <button
+        class="nav-button active"
+        data-section="home"
+        type="button"
+      >
+        Home
+      </button>
+
+      <button
+        class="nav-button"
+        data-section="test"
+        type="button"
+      >
+        Practice Test
+      </button>
+
+      <button
+        class="nav-button"
+        data-section="tutor"
+        type="button"
+      >
+        AI Tutor
+      </button>
+
+      <button
+        class="nav-button"
+        data-section="calculator"
+        type="button"
+      >
+        Calculator
+      </button>
+
+      <button
+        class="nav-button"
+        data-section="resources"
+        type="button"
+      >
+        Math Resources
+      </button>
+
+    </nav>
+
+
+    <!-- ============================= -->
+    <!-- HOME -->
+    <!-- ============================= -->
+
+    <main>
+
+      <section
+        id="home-section"
+        class="app-section"
+      >
+
+        <div class="hero">
+
+          <p class="eyebrow">
+            TSIA2 MATHEMATICS
+          </p>
+
+          <h2>
+            Math doesn't have to feel impossible.
+          </h2>
+
+          <p class="hero-text">
+            This platform is designed to help you prepare
+            for TSIA2 Math one problem at a time.
+          </p>
+
+          <div class="hero-actions">
+
+            <button
+              id="home-start-test"
+              class="primary-button"
+              type="button"
+            >
+              Start 20-Question Test
+            </button>
+
+            <button
+              id="home-practice"
+              class="secondary-button"
+              type="button"
+            >
+              Practice a Skill
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- FEATURES -->
+
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+
+            <h3>Practice Tests</h3>
+
+            <p>
+              Take 20-question TSIA2 Math practice tests
+              and build your confidence.
+            </p>
+          </article>
+
+
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+
+            <h3>AI Tutor</h3>
+
+            <p>
+              Get help when you're stuck without immediately
+              being handed the answer.
+            </p>
+          </article>
+
+
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+
+            <h3>Step-by-Step Learning</h3>
+
+            <p>
+              Break difficult math problems into smaller,
+              easier-to-understand steps.
+            </p>
+          </article>
+
+
+          <article class="feature-card">
+            <span class="feature-number">04</span>
+
+            <h3>Math Resources</h3>
+
+            <p>
+              Quickly find useful formulas, equations,
+              definitions, and examples.
+            </p>
+          </article>
+
+        </div>
+
+
+        <!-- TSIA2 AREAS -->
+
+        <div class="content-block">
+
+          <p class="eyebrow">
+            WHAT YOU'LL PRACTICE
+          </p>
+
+          <h2>TSIA2 Math Areas</h2>
+
+          <div class="category-grid">
+
+            <article class="category-card">
+              <h3>Quantitative Reasoning</h3>
+              <p>
+                Ratios, proportions, percentages,
+                numbers, and linear relationships.
+              </p>
+            </article>
+
+            <article class="category-card">
+              <h3>Algebraic Reasoning</h3>
+              <p>
+                Equations, expressions, functions,
+                exponents, and algebraic problem solving.
+              </p>
+            </article>
+
+            <article class="category-card">
+              <h3>Geometric & Spatial Reasoning</h3>
+              <p>
+                Area, perimeter, volume, measurement,
+                geometry, and spatial relationships.
+              </p>
+            </article>
+
+            <article class="category-card">
+              <h3>Probability & Statistics</h3>
+              <p>
+                Probability, graphs, data,
+                averages, and statistical reasoning.
+              </p>
+            </article>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ============================= -->
+      <!-- PRACTICE TEST -->
+      <!-- ============================= -->
+
+      <section
+        id="test-section"
+        class="app-section hidden"
+      >
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            PRACTICE TEST
+          </p>
+
+          <h2>TSIA2 Math Practice</h2>
+
+        </div>
+
+
+        <div class="test-stats">
+
+          <div class="stat-card">
+            <span>Question</span>
+            <strong id="question-progress">
+              1 / 20
+            </strong>
+          </div>
+
+          <div class="stat-card">
+            <span>Correct</span>
+            <strong id="correct-count">
+              0
+            </strong>
+          </div>
+
+          <div class="stat-card">
+            <span>Category</span>
+            <strong id="question-category">
+              Ready
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div class="question-card">
+
+          <p
+            id="question-text"
+            class="question-text"
+          >
+            Press Start New Test to begin.
+          </p>
+
+
+          <div
+            id="answer-container"
+            class="answer-container"
+          >
+          </div>
+
+
+          <p
+            id="answer-feedback"
+            class="feedback"
+            aria-live="polite"
+          >
+          </p>
+
+
+          <div class="question-actions">
+
+            <button
+              id="check-answer-btn"
+              class="primary-button"
+              type="button"
+            >
+              Check Answer
+            </button>
+
+            <button
+              id="question-help-btn"
+              class="tutor-button"
+              type="button"
+            >
+              I Need Help
+            </button>
+
+            <button
+              id="next-question-btn"
+              class="secondary-button hidden"
+              type="button"
+            >
+              Next Question
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ============================= -->
+      <!-- AI TUTOR -->
+      <!-- ============================= -->
+
+      <section
+        id="tutor-section"
+        class="app-section hidden"
+      >
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            YOUR MATH COACH
+          </p>
+
+          <h2>AI Tutor</h2>
+
+          <p>
+            Don't worry about getting something wrong.
+            Let's figure out where it stopped making sense.
+          </p>
+
+        </div>
+
+
+        <div class="tutor-layout">
+
+          <div class="tutor-card">
+
+            <h3>Current Problem</h3>
+
+            <p id="tutor-question">
+              Start a practice question to use the tutor.
+            </p>
+
+          </div>
+
+
+          <div class="tutor-card tutor-chat">
+
+            <h3>Let's Work Through It</h3>
+
+            <div
+              id="tutor-response"
+              class="tutor-response"
+              aria-live="polite"
+            >
+              Tell me where you're having trouble.
+            </div>
+
+
+            <div class="tutor-actions">
+
+              <button
+                id="hint-btn"
+                type="button"
+              >
+                Give Me a Hint
+              </button>
+
+              <button
+                id="step-btn"
+                type="button"
+              >
+                Show Me the Next Step
+              </button>
+
+              <button
+                id="explain-btn"
+                type="button"
+              >
+                Explain It Another Way
+              </button>
+
+              <button
+                id="example-btn"
+                type="button"
+              >
+                Show Me an Example
+              </button>
+
+              <button
+                id="dont-understand-btn"
+                type="button"
+              >
+                I Still Don't Understand
+              </button>
+
+            </div>
+
+
+            <label for="tutor-input">
+              Ask the tutor a question
+            </label>
+
+            <textarea
+              id="tutor-input"
+              rows="4"
+              placeholder="Example: Why do I subtract 7 here?"
+            ></textarea>
+
+            <button
+              id="send-tutor-message"
+              class="primary-button"
+              type="button"
+            >
+              Ask Tutor
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ============================= -->
+      <!-- CALCULATOR -->
+      <!-- ============================= -->
+
+      <section
+        id="calculator-section"
+        class="app-section hidden"
+      >
+
+        <div class="section-heading">
+          <p class="eyebrow">
+            MATH TOOL
+          </p>
+
+          <h2>Calculator</h2>
+        </div>
+
+
+        <div class="calculator">
+
+          <input
+            id="calculator-display"
+            type="text"
+            inputmode="decimal"
+            placeholder="0"
+            aria-label="Calculator display"
+          >
+
+
+          <div
+            id="calculator-buttons"
+            class="calculator-buttons"
+          >
+
+            <button type="button" data-calc="clear">
+              C
+            </button>
+
+            <button type="button" data-calc="backspace">
+              DEL
+            </button>
+
+            <button type="button" data-value="(">
+              (
+            </button>
+
+            <button type="button" data-value=")">
+              )
+            </button>
+
+            <button type="button" data-value="7">
+              7
+            </button>
+
+            <button type="button" data-value="8">
+              8
+            </button>
+
+            <button type="button" data-value="9">
+              9
+            </button>
+
+            <button type="button" data-value="/">
+              ÷
+            </button>
+
+            <button type="button" data-value="4">
+              4
+            </button>
+
+            <button type="button" data-value="5">
+              5
+            </button>
+
+            <button type="button" data-value="6">
+              6
+            </button>
+
+            <button type="button" data-value="*">
+              ×
+            </button>
+
+            <button type="button" data-value="1">
+              1
+            </button>
+
+            <button type="button" data-value="2">
+              2
+            </button>
+
+            <button type="button" data-value="3">
+              3
+            </button>
+
+            <button type="button" data-value="-">
+              −
+            </button>
+
+            <button type="button" data-value="0">
+              0
+            </button>
+
+            <button type="button" data-value=".">
+              .
+            </button>
+
+            <button type="button" data-calc="equals">
+              =
+            </button>
+
+            <button type="button" data-value="+">
+              +
+            </button>
+
+          </div>
+
+
+          <p
+            id="calculator-result"
+            class="calculator-result"
+            aria-live="polite"
+          >
+          </p>
+
+        </div>
+
+      </section>
+
+
+      <!-- ============================= -->
+      <!-- RESOURCES -->
+      <!-- ============================= -->
+
+      <section
+        id="resources-section"
+        class="app-section hidden"
+      >
+
+        <div class="section-heading">
+
+          <p class="eyebrow">
+            QUICK REFERENCE
+          </p>
+
+          <h2>Math Resources</h2>
+
+          <p>
+            Useful formulas and reminders while you're learning.
+          </p>
+
+        </div>
+
+
+        <div class="resource-grid">
+
+          <article class="resource-card">
+
+            <h3>Algebra</h3>
+
+            <p>
+              Slope:
+              <strong>
+                m = (y₂ − y₁) / (x₂ − x₁)
+              </strong>
+            </p>
+
+            <p>
+              Slope-intercept form:
+              <strong>
+                y = mx + b
+              </strong>
+            </p>
+
+            <p>
+              Quadratic formula:
+              <strong>
+                x = (−b ± √(b² − 4ac)) / 2a
+              </strong>
+            </p>
+
+          </article>
+
+
+          <article class="resource-card">
+
+            <h3>Geometry</h3>
+
+            <p>
+              Rectangle area:
+              <strong>A = lw</strong>
+            </p>
+
+            <p>
+              Triangle area:
+              <strong>A = ½bh</strong>
+            </p>
+
+            <p>
+              Circle area:
+              <strong>A = πr²</strong>
+            </p>
+
+            <p>
+              Pythagorean theorem:
+              <strong>a² + b² = c²</strong>
+            </p>
+
+          </article>
+
+
+          <article class="resource-card">
+
+            <h3>Percent & Proportion</h3>
+
+            <p>
+              Percent:
+              <strong>
+                part / whole × 100
+              </strong>
+            </p>
+
+            <p>
+              Proportion:
+              <strong>
+                a / b = c / d
+              </strong>
+            </p>
+
+          </article>
+
+
+          <article class="resource-card">
+
+            <h3>Statistics & Probability</h3>
+
+            <p>
+              Mean:
+              <strong>
+                sum of values / number of values
+              </strong>
+            </p>
+
+            <p>
+              Range:
+              <strong>
+                maximum − minimum
+              </strong>
+            </p>
+
+            <p>
+              Probability:
+              <strong>
+                favorable outcomes / total outcomes
+              </strong>
+            </p>
+
+          </article>
+
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- ============================= -->
+    <!-- FOOTER -->
+    <!-- ============================= -->
+
+    <footer class="main-footer">
+
+      <p>
+        TSIA2 Math Tutor
+      </p>
+
+      <p>
+        Learn at your pace. Getting something wrong is part of learning.
+      </p>
+
+    </footer>
+
+  </div>
+
+
+  <!-- JAVASCRIPT FILES -->
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
