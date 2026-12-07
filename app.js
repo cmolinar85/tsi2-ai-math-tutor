@@ -381,10 +381,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "diagnostic-practice-btn"
     );
 
-  const diagnosticCategoryResults =
-    document.getElementById(
-      "diagnostic-category-results"
-    );
+  const diagnosticCategoryResultsList =
+  document.getElementById(
+    "diagnostic-category-results"
+  );
 
   const retakeDiagnosticButton =
     document.getElementById(
