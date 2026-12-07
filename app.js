@@ -1614,8 +1614,8 @@ document.addEventListener("DOMContentLoaded", () => {
     categories
   ) {
 
-    diagnosticCategoryResults.innerHTML =
-      "";
+    diagnosticCategoryResultsList.innerHTML =
+  "";
 
 
     categories.forEach(
@@ -1741,8 +1741,8 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 
-        diagnosticCategoryResults.appendChild(
-          item
+        diagnosticCategoryResultsList.appendChild(
+        item
         );
 
       }
