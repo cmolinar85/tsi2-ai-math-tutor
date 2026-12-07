@@ -975,17 +975,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     studyPlanStatusMessage.textContent =
-      "";
+  "";
 
 
-    /*
-      The existing app.js already owns adaptive practice.
-      Clicking its existing skill button safely reuses that
-      tested workflow.
-    */
+/*
+  Hide the Study Plan before handing control to the
+  existing adaptive-practice button.
+*/
+
+studyPlanSection.classList.add(
+  "hidden"
+);
+
+
+window.setTimeout(
+  () => {
 
     matchingButton.click();
 
+  },
+  0
+);
   }
 
 
