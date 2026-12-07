@@ -12,7 +12,7 @@
 
   <meta
     name="description"
-    content="TSIA2 Math AI Tutor with adaptive practice, diagnostic assessment, AI tutoring, progress tracking, calculator, and math resources."
+    content="TSIA2 Math AI Tutor with adaptive practice, diagnostic assessment, personalized study plans, AI tutoring, progress tracking, calculator, and math resources."
   >
 
   <title>TSIA2 Math AI Tutor</title>
@@ -88,6 +88,15 @@
       type="button"
     >
       Diagnostic
+    </button>
+
+
+    <button
+      class="nav-button"
+      data-section="study-plan"
+      type="button"
+    >
+      My Study Plan
     </button>
 
 
@@ -189,6 +198,15 @@
 
 
           <button
+            id="home-study-plan-btn"
+            class="secondary-button"
+            type="button"
+          >
+            View My Study Plan
+          </button>
+
+
+          <button
             id="home-start-test"
             class="secondary-button"
             type="button"
@@ -224,8 +242,8 @@
 
           <p>
             Take a practice diagnostic to identify
-            stronger areas and the math skills that
-            need more attention.
+            stronger areas and the skills needing
+            more attention.
           </p>
 
         </article>
@@ -238,12 +256,12 @@
           </span>
 
           <h3>
-            Adaptive Practice
+            Personalized Study Plan
           </h3>
 
           <p>
-            Practice gets harder or easier based on
-            how you're doing.
+            Follow a learning path based on your
+            individual practice results.
           </p>
 
         </article>
@@ -256,12 +274,12 @@
           </span>
 
           <h3>
-            AI Tutor
+            Adaptive Practice
           </h3>
 
           <p>
-            Get patient, step-by-step help instead of
-            immediately being handed the answer.
+            Practice gets harder or easier based
+            on how you're doing.
           </p>
 
         </article>
@@ -274,12 +292,12 @@
           </span>
 
           <h3>
-            Progress Tracking
+            AI Tutor
           </h3>
 
           <p>
-            See strengths, weak areas, accuracy, and
-            recommendations for what to practice next.
+            Get patient, step-by-step help instead
+            of immediately being handed the answer.
           </p>
 
         </article>
@@ -383,9 +401,8 @@
 
         <p>
           Answer 16 questions across the four major
-          math areas. We'll use the results to identify
-          where you are strongest and what you should
-          work on first.
+          math areas. The results help identify where
+          your practice should begin.
         </p>
 
       </div>
@@ -407,10 +424,10 @@
           </h3>
 
           <p>
-            You do not need to study before taking this
-            diagnostic. The purpose is to see what you
-            already understand and where additional
-            practice might help.
+            You do not need to study before taking
+            this diagnostic. The goal is to identify
+            what you already understand and what
+            needs more practice.
           </p>
 
 
@@ -551,9 +568,10 @@
           </strong>
 
           <p>
-            This learning tool is not an official TSIA2
-            examination and does not provide an official
-            TSIA2 score or college-readiness classification.
+            This learning tool is not an official
+            TSIA2 examination and does not provide
+            an official TSIA2 score or college-readiness
+            classification.
           </p>
 
         </div>
@@ -680,9 +698,9 @@
           </h2>
 
           <p>
-            These results show where your practice should
-            begin. They are learning recommendations, not
-            an official TSIA2 score.
+            These results show where your practice
+            should begin. They are learning
+            recommendations, not an official TSIA2 score.
           </p>
 
         </div>
@@ -852,6 +870,15 @@
 
 
           <button
+            id="diagnostic-view-study-plan-btn"
+            class="primary-button"
+            type="button"
+          >
+            Build My Study Plan
+          </button>
+
+
+          <button
             id="diagnostic-view-progress-btn"
             class="secondary-button"
             type="button"
@@ -862,6 +889,364 @@
         </div>
 
       </div>
+
+    </section>
+
+
+    <!-- =================================================
+         MY STUDY PLAN
+         ================================================= -->
+
+    <section
+      id="study-plan-section"
+      class="app-section hidden"
+    >
+
+      <div class="section-heading">
+
+        <p class="eyebrow">
+          PERSONALIZED PATH
+        </p>
+
+        <h2>
+          My Study Plan
+        </h2>
+
+        <p>
+          Your study plan uses your practice results
+          to organize the skills that deserve your
+          attention first.
+        </p>
+
+      </div>
+
+
+      <!-- STUDY PLAN SUMMARY -->
+
+      <div class="study-plan-summary">
+
+        <article class="progress-stat-card">
+
+          <span class="progress-stat-label">
+            Skills Mastered
+          </span>
+
+          <strong
+            id="study-plan-mastered-count"
+            class="progress-stat-number"
+          >
+            0
+          </strong>
+
+        </article>
+
+
+        <article class="progress-stat-card">
+
+          <span class="progress-stat-label">
+            Strong
+          </span>
+
+          <strong
+            id="study-plan-strong-count"
+            class="progress-stat-number"
+          >
+            0
+          </strong>
+
+        </article>
+
+
+        <article class="progress-stat-card">
+
+          <span class="progress-stat-label">
+            In Progress
+          </span>
+
+          <strong
+            id="study-plan-progress-count"
+            class="progress-stat-number"
+          >
+            0
+          </strong>
+
+        </article>
+
+
+        <article class="progress-stat-card">
+
+          <span class="progress-stat-label">
+            Not Started
+          </span>
+
+          <strong
+            id="study-plan-not-started-count"
+            class="progress-stat-number"
+          >
+            12
+          </strong>
+
+        </article>
+
+      </div>
+
+
+      <!-- RECOMMENDED NEXT -->
+
+      <article
+        class="study-plan-next-card"
+        id="study-plan-next-card"
+      >
+
+        <div>
+
+          <p class="eyebrow">
+            RECOMMENDED NEXT
+          </p>
+
+          <h3 id="study-plan-next-skill">
+            Take the diagnostic or answer practice questions
+          </h3>
+
+          <p id="study-plan-next-description">
+            Once enough practice information is available,
+            your next recommended skill will appear here.
+          </p>
+
+
+          <div class="study-plan-next-stats">
+
+            <span>
+              Accuracy:
+              <strong id="study-plan-next-accuracy">
+                --
+              </strong>
+            </span>
+
+
+            <span>
+              Attempts:
+              <strong id="study-plan-next-attempts">
+                0
+              </strong>
+            </span>
+
+
+            <span>
+              Status:
+              <strong id="study-plan-next-status">
+                Not Started
+              </strong>
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <button
+          id="study-plan-next-button"
+          class="primary-button"
+          type="button"
+          disabled
+        >
+          Practice This Skill
+        </button>
+
+      </article>
+
+
+      <!-- MASTERY EXPLANATION -->
+
+      <div class="progress-section-card">
+
+        <div class="progress-card-heading">
+
+          <div>
+
+            <p class="eyebrow">
+              HOW MASTERY WORKS
+            </p>
+
+            <h3>
+              Build confidence with enough evidence
+            </h3>
+
+          </div>
+
+        </div>
+
+
+        <div class="mastery-level-grid">
+
+          <article class="mastery-level-card">
+
+            <span class="mastery-dot mastery-not-started"></span>
+
+            <strong>
+              Not Started
+            </strong>
+
+            <p>
+              No answers recorded yet.
+            </p>
+
+          </article>
+
+
+          <article class="mastery-level-card">
+
+            <span class="mastery-dot mastery-learning"></span>
+
+            <strong>
+              Learning
+            </strong>
+
+            <p>
+              Early practice or accuracy below 50%.
+            </p>
+
+          </article>
+
+
+          <article class="mastery-level-card">
+
+            <span class="mastery-dot mastery-developing"></span>
+
+            <strong>
+              Developing
+            </strong>
+
+            <p>
+              Progress is being made, but more practice
+              is still needed.
+            </p>
+
+          </article>
+
+
+          <article class="mastery-level-card">
+
+            <span class="mastery-dot mastery-strong"></span>
+
+            <strong>
+              Strong
+            </strong>
+
+            <p>
+              Consistent performance with enough attempts.
+            </p>
+
+          </article>
+
+
+          <article class="mastery-level-card">
+
+            <span class="mastery-dot mastery-mastered"></span>
+
+            <strong>
+              Mastered
+            </strong>
+
+            <p>
+              High accuracy supported by repeated practice.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+
+      <!-- LEARNING PATH -->
+
+      <div class="progress-section-card">
+
+        <div class="progress-card-heading">
+
+          <div>
+
+            <p class="eyebrow">
+              YOUR LEARNING PATH
+            </p>
+
+            <h3>
+              Skills in Recommended Order
+            </h3>
+
+            <p class="study-plan-helper-text">
+              Skills needing the most attention appear first.
+              As you improve, the order updates automatically.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="study-plan-skill-list"
+          class="study-plan-skill-list"
+        >
+
+          <div class="progress-empty-state">
+
+            <h4>
+              Building your plan
+            </h4>
+
+            <p>
+              Complete the diagnostic or answer practice
+              questions to personalize your learning path.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- STUDY PLAN ACTIONS -->
+
+      <div class="study-plan-actions">
+
+        <button
+          id="study-plan-diagnostic-btn"
+          class="secondary-button"
+          type="button"
+        >
+          Take Diagnostic
+        </button>
+
+
+        <button
+          id="study-plan-practice-btn"
+          class="secondary-button"
+          type="button"
+        >
+          Choose a Skill
+        </button>
+
+
+        <button
+          id="study-plan-test-btn"
+          class="secondary-button"
+          type="button"
+        >
+          Take Full Practice Test
+        </button>
+
+      </div>
+
+
+      <p
+        id="study-plan-status-message"
+        class="progress-status-message"
+        aria-live="polite"
+      >
+      </p>
 
     </section>
 
@@ -2143,7 +2528,7 @@
 <script src="questions.js?v=7"></script>
 <script src="math-validator.js?v=1"></script>
 <script src="progress.js?v=1"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 
 </body>
 
