@@ -12,12 +12,15 @@
 
   <meta
     name="description"
-    content="TSIA2 Math AI Tutor with practice tests, skill practice, AI tutoring, progress tracking, calculator, and math resources."
+    content="TSIA2 Math AI Tutor with adaptive practice, diagnostic assessment, AI tutoring, progress tracking, calculator, and math resources."
   >
 
   <title>TSIA2 Math AI Tutor</title>
 
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link
+    rel="stylesheet"
+    href="styles.css?v=2"
+  >
 
 </head>
 
@@ -76,6 +79,15 @@
       type="button"
     >
       Home
+    </button>
+
+
+    <button
+      class="nav-button"
+      data-section="diagnostic"
+      type="button"
+    >
+      Diagnostic
     </button>
 
 
@@ -158,17 +170,27 @@
         </h2>
 
         <p class="hero-text">
-          Prepare for TSIA2 Math one problem at a time.
-          Practice important skills, get step-by-step help,
-          and build confidence at your own pace.
+          Find out where your math skills are today,
+          practice exactly what you need, and get
+          step-by-step help when something does not
+          make sense.
         </p>
 
 
         <div class="hero-actions">
 
           <button
-            id="home-start-test"
+            id="home-diagnostic-btn"
             class="primary-button"
+            type="button"
+          >
+            Find My Math Level
+          </button>
+
+
+          <button
+            id="home-start-test"
+            class="secondary-button"
             type="button"
           >
             Start 20-Question Test
@@ -197,12 +219,13 @@
           </span>
 
           <h3>
-            Practice Tests
+            Find Your Starting Point
           </h3>
 
           <p>
-            Take 20-question TSIA2 Math practice tests
-            covering all four major math areas.
+            Take a practice diagnostic to identify
+            stronger areas and the math skills that
+            need more attention.
           </p>
 
         </article>
@@ -215,12 +238,12 @@
           </span>
 
           <h3>
-            AI Tutor
+            Adaptive Practice
           </h3>
 
           <p>
-            Ask questions and get patient,
-            step-by-step help when something does not make sense.
+            Practice gets harder or easier based on
+            how you're doing.
           </p>
 
         </article>
@@ -233,12 +256,12 @@
           </span>
 
           <h3>
-            Focused Practice
+            AI Tutor
           </h3>
 
           <p>
-            Choose the exact math skill you want to work on
-            and practice it with 10 focused questions.
+            Get patient, step-by-step help instead of
+            immediately being handed the answer.
           </p>
 
         </article>
@@ -255,8 +278,8 @@
           </h3>
 
           <p>
-            See strengths, weak areas, accuracy,
-            and recommendations for what to practice next.
+            See strengths, weak areas, accuracy, and
+            recommendations for what to practice next.
           </p>
 
         </article>
@@ -267,11 +290,11 @@
       <div class="content-block">
 
         <p class="eyebrow">
-          WHAT YOU'LL PRACTICE
+          FOUR CORE AREAS
         </p>
 
         <h2>
-          TSIA2 Math Areas
+          TSIA2 Math Practice Areas
         </h2>
 
 
@@ -284,8 +307,8 @@
             </h3>
 
             <p>
-              Percent, rates, proportions,
-              numbers, and quantitative relationships.
+              Percent, rates, proportions, ratios,
+              and quantitative relationships.
             </p>
 
           </article>
@@ -298,9 +321,8 @@
             </h3>
 
             <p>
-              Equations, expressions,
-              distributive property, slope,
-              and algebraic problem solving.
+              Equations, expressions, slope,
+              functions, and algebraic reasoning.
             </p>
 
           </article>
@@ -313,9 +335,8 @@
             </h3>
 
             <p>
-              Area, triangle area,
-              right triangles, measurement,
-              and geometric relationships.
+              Area, measurement, triangles,
+              geometry, and spatial relationships.
             </p>
 
           </article>
@@ -328,7 +349,7 @@
             </h3>
 
             <p>
-              Probability, mean, range,
+              Probability, averages, range,
               data, and statistical reasoning.
             </p>
 
@@ -342,7 +363,511 @@
 
 
     <!-- =================================================
-         PRACTICE TEST
+         PRACTICE DIAGNOSTIC
+         ================================================= -->
+
+    <section
+      id="diagnostic-section"
+      class="app-section hidden"
+    >
+
+      <div class="section-heading">
+
+        <p class="eyebrow">
+          FIND YOUR STARTING POINT
+        </p>
+
+        <h2>
+          TSIA2 Math Practice Diagnostic
+        </h2>
+
+        <p>
+          Answer 16 questions across the four major
+          math areas. We'll use the results to identify
+          where you are strongest and what you should
+          work on first.
+        </p>
+
+      </div>
+
+
+      <div
+        id="diagnostic-intro"
+        class="diagnostic-intro"
+      >
+
+        <div class="diagnostic-hero-card">
+
+          <p class="eyebrow">
+            16 QUESTIONS
+          </p>
+
+          <h3>
+            Let's find the right place to start.
+          </h3>
+
+          <p>
+            You do not need to study before taking this
+            diagnostic. The purpose is to see what you
+            already understand and where additional
+            practice might help.
+          </p>
+
+
+          <div class="diagnostic-rules">
+
+            <div class="diagnostic-rule">
+
+              <strong>
+                4
+              </strong>
+
+              <span>
+                Math Areas
+              </span>
+
+            </div>
+
+
+            <div class="diagnostic-rule">
+
+              <strong>
+                16
+              </strong>
+
+              <span>
+                Questions
+              </span>
+
+            </div>
+
+
+            <div class="diagnostic-rule">
+
+              <strong>
+                1
+              </strong>
+
+              <span>
+                Personalized Starting Point
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <button
+            id="start-diagnostic-btn"
+            class="primary-button"
+            type="button"
+          >
+            Start My Diagnostic
+          </button>
+
+        </div>
+
+
+        <div class="diagnostic-category-grid">
+
+          <article class="diagnostic-category-card">
+
+            <span class="diagnostic-category-number">
+              01
+            </span>
+
+            <h3>
+              Quantitative Reasoning
+            </h3>
+
+            <p>
+              Percent, rates, proportions, and
+              number relationships.
+            </p>
+
+          </article>
+
+
+          <article class="diagnostic-category-card">
+
+            <span class="diagnostic-category-number">
+              02
+            </span>
+
+            <h3>
+              Algebraic Reasoning
+            </h3>
+
+            <p>
+              Equations, expressions, slope, and
+              algebraic thinking.
+            </p>
+
+          </article>
+
+
+          <article class="diagnostic-category-card">
+
+            <span class="diagnostic-category-number">
+              03
+            </span>
+
+            <h3>
+              Geometric &amp; Spatial Reasoning
+            </h3>
+
+            <p>
+              Area, measurement, triangles, and
+              geometric relationships.
+            </p>
+
+          </article>
+
+
+          <article class="diagnostic-category-card">
+
+            <span class="diagnostic-category-number">
+              04
+            </span>
+
+            <h3>
+              Probability &amp; Statistics
+            </h3>
+
+            <p>
+              Probability, averages, range, and
+              data reasoning.
+            </p>
+
+          </article>
+
+        </div>
+
+
+        <div class="diagnostic-notice">
+
+          <strong>
+            Practice diagnostic only
+          </strong>
+
+          <p>
+            This learning tool is not an official TSIA2
+            examination and does not provide an official
+            TSIA2 score or college-readiness classification.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- DIAGNOSTIC QUESTION AREA -->
+
+      <div
+        id="diagnostic-question-area"
+        class="hidden"
+      >
+
+        <div class="test-stats">
+
+          <div class="stat-card">
+
+            <span>
+              Question
+            </span>
+
+            <strong id="diagnostic-question-progress">
+              1 / 16
+            </strong>
+
+          </div>
+
+
+          <div class="stat-card">
+
+            <span>
+              Correct
+            </span>
+
+            <strong id="diagnostic-correct-count">
+              0
+            </strong>
+
+          </div>
+
+
+          <div class="stat-card">
+
+            <span>
+              Area
+            </span>
+
+            <strong id="diagnostic-question-category">
+              Starting
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="question-card">
+
+          <p
+            id="diagnostic-question-text"
+            class="question-text"
+          >
+            Your first diagnostic question will appear here.
+          </p>
+
+
+          <div
+            id="diagnostic-answer-container"
+            class="answer-container"
+          >
+          </div>
+
+
+          <p
+            id="diagnostic-answer-feedback"
+            class="feedback"
+            aria-live="polite"
+          >
+          </p>
+
+
+          <div class="question-actions">
+
+            <button
+              id="diagnostic-check-answer-btn"
+              class="primary-button"
+              type="button"
+            >
+              Check Answer
+            </button>
+
+
+            <button
+              id="diagnostic-next-question-btn"
+              class="secondary-button hidden"
+              type="button"
+            >
+              Next Question
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- DIAGNOSTIC RESULTS -->
+
+      <div
+        id="diagnostic-results"
+        class="hidden"
+      >
+
+        <div class="diagnostic-results-header">
+
+          <p class="eyebrow">
+            YOUR STARTING PROFILE
+          </p>
+
+          <h2>
+            Diagnostic Results
+          </h2>
+
+          <p>
+            These results show where your practice should
+            begin. They are learning recommendations, not
+            an official TSIA2 score.
+          </p>
+
+        </div>
+
+
+        <div class="progress-overview">
+
+          <article class="progress-stat-card">
+
+            <span class="progress-stat-label">
+              Questions
+            </span>
+
+            <strong
+              id="diagnostic-result-total"
+              class="progress-stat-number"
+            >
+              16
+            </strong>
+
+          </article>
+
+
+          <article class="progress-stat-card">
+
+            <span class="progress-stat-label">
+              Correct
+            </span>
+
+            <strong
+              id="diagnostic-result-correct"
+              class="progress-stat-number"
+            >
+              0
+            </strong>
+
+          </article>
+
+
+          <article class="progress-stat-card">
+
+            <span class="progress-stat-label">
+              Accuracy
+            </span>
+
+            <strong
+              id="diagnostic-result-accuracy"
+              class="progress-stat-number"
+            >
+              0%
+            </strong>
+
+          </article>
+
+        </div>
+
+
+        <div class="progress-insights">
+
+          <article
+            class="progress-insight-card progress-strength-card"
+          >
+
+            <span class="progress-insight-label">
+              Strongest Area
+            </span>
+
+            <h3 id="diagnostic-strongest-area">
+              Calculating
+            </h3>
+
+            <p id="diagnostic-strongest-description">
+              Your strongest area will appear here.
+            </p>
+
+          </article>
+
+
+          <article
+            class="progress-insight-card progress-focus-card"
+          >
+
+            <span class="progress-insight-label">
+              Biggest Opportunity
+            </span>
+
+            <h3 id="diagnostic-weakest-area">
+              Calculating
+            </h3>
+
+            <p id="diagnostic-weakest-description">
+              Your biggest opportunity for improvement
+              will appear here.
+            </p>
+
+          </article>
+
+
+          <article
+            class="progress-insight-card progress-next-card"
+          >
+
+            <span class="progress-insight-label">
+              Start Here
+            </span>
+
+            <h3 id="diagnostic-recommended-skill">
+              Calculating
+            </h3>
+
+            <p id="diagnostic-recommended-description">
+              Your recommended starting skill will
+              appear here.
+            </p>
+
+
+            <button
+              id="diagnostic-practice-btn"
+              class="primary-button"
+              type="button"
+            >
+              Practice My Recommended Skill
+            </button>
+
+          </article>
+
+        </div>
+
+
+        <div class="progress-section-card">
+
+          <div class="progress-card-heading">
+
+            <div>
+
+              <p class="eyebrow">
+                DIAGNOSTIC BREAKDOWN
+              </p>
+
+              <h3>
+                Results by Math Area
+              </h3>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="diagnostic-category-results"
+            class="progress-category-list"
+          >
+          </div>
+
+        </div>
+
+
+        <div class="diagnostic-results-actions">
+
+          <button
+            id="retake-diagnostic-btn"
+            class="secondary-button"
+            type="button"
+          >
+            Retake Diagnostic
+          </button>
+
+
+          <button
+            id="diagnostic-view-progress-btn"
+            class="secondary-button"
+            type="button"
+          >
+            View My Progress
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         PRACTICE TEST / ADAPTIVE PRACTICE
          ================================================= -->
 
     <section
@@ -492,8 +1017,8 @@
 
         <p>
           Choose exactly what you want to work on.
-          Each selection starts a focused 10-question
-          practice session with tutor help available.
+          Each selection starts a focused adaptive
+          10-question practice session.
         </p>
 
       </div>
@@ -537,7 +1062,7 @@
             </strong>
 
             <span>
-              Practice percentages and parts of a whole.
+              Percentages and parts of a whole.
             </span>
 
           </button>
@@ -558,7 +1083,7 @@
             </strong>
 
             <span>
-              Work with quantities measured per unit.
+              Quantities measured per unit.
             </span>
 
           </button>
@@ -579,7 +1104,7 @@
             </strong>
 
             <span>
-              Solve equivalent ratios and scale relationships.
+              Ratios and proportional relationships.
             </span>
 
           </button>
@@ -627,7 +1152,7 @@
             </strong>
 
             <span>
-              Practice getting the variable by itself.
+              Solve equations and isolate variables.
             </span>
 
           </button>
@@ -648,7 +1173,7 @@
             </strong>
 
             <span>
-              Multiply terms through parentheses.
+              Expand and simplify expressions.
             </span>
 
           </button>
@@ -669,7 +1194,7 @@
             </strong>
 
             <span>
-              Practice rise, run, and coordinate points.
+              Rise, run, coordinate points, and lines.
             </span>
 
           </button>
@@ -717,7 +1242,7 @@
             </strong>
 
             <span>
-              Practice the area of rectangles.
+              Rectangles, circles, and composite area.
             </span>
 
           </button>
@@ -738,7 +1263,7 @@
             </strong>
 
             <span>
-              Practice base, height, and triangle area.
+              Base, height, and triangle area.
             </span>
 
           </button>
@@ -759,7 +1284,7 @@
             </strong>
 
             <span>
-              Practice the Pythagorean theorem.
+              Pythagorean theorem and right-triangle relationships.
             </span>
 
           </button>
@@ -807,7 +1332,7 @@
             </strong>
 
             <span>
-              Practice averages and data values.
+              Averages and combined averages.
             </span>
 
           </button>
@@ -828,7 +1353,7 @@
             </strong>
 
             <span>
-              Practice favorable and total outcomes.
+              Single and multiple-event probability.
             </span>
 
           </button>
@@ -849,7 +1374,7 @@
             </strong>
 
             <span>
-              Practice maximum and minimum values.
+              Minimum, maximum, and data spread.
             </span>
 
           </button>
@@ -890,7 +1415,7 @@
 
         <p>
           Don't worry about getting something wrong.
-          Let's figure out where the math stopped making sense.
+          Let's find where the math stopped making sense.
         </p>
 
       </div>
@@ -1019,8 +1544,8 @@
         </h2>
 
         <p>
-          Your results help the platform identify what
-          you understand and what you should practice next.
+          Your results help identify what you understand
+          and what you should practice next.
         </p>
 
       </div>
@@ -1144,8 +1669,8 @@
           </h3>
 
           <p id="progress-weakest-description">
-            The category that needs the most attention
-            will appear here.
+            The area needing the most attention will
+            appear here.
           </p>
 
         </article>
@@ -1164,8 +1689,10 @@
           </h3>
 
           <p id="progress-next-description">
-            Your recommended individual skill will appear here.
+            Your recommended individual skill will
+            appear here.
           </p>
+
 
           <button
             id="practice-recommended-btn"
@@ -1247,7 +1774,7 @@
             </p>
 
             <h3>
-              Completed Practice Tests
+              Completed Practice Sessions
             </h3>
 
           </div>
@@ -1320,6 +1847,11 @@
           Calculator
         </h2>
 
+        <p>
+          Use the calculator while working through
+          supported practice problems.
+        </p>
+
       </div>
 
 
@@ -1340,143 +1872,83 @@
           class="calculator-buttons"
         >
 
-          <button
-            type="button"
-            data-calc="clear"
-          >
+          <button type="button" data-calc="clear">
             C
           </button>
 
-          <button
-            type="button"
-            data-calc="backspace"
-          >
+          <button type="button" data-calc="backspace">
             DEL
           </button>
 
-          <button
-            type="button"
-            data-value="("
-          >
+          <button type="button" data-value="(">
             (
           </button>
 
-          <button
-            type="button"
-            data-value=")"
-          >
+          <button type="button" data-value=")">
             )
           </button>
 
-          <button
-            type="button"
-            data-value="7"
-          >
+          <button type="button" data-value="7">
             7
           </button>
 
-          <button
-            type="button"
-            data-value="8"
-          >
+          <button type="button" data-value="8">
             8
           </button>
 
-          <button
-            type="button"
-            data-value="9"
-          >
+          <button type="button" data-value="9">
             9
           </button>
 
-          <button
-            type="button"
-            data-value="/"
-          >
+          <button type="button" data-value="/">
             ÷
           </button>
 
-          <button
-            type="button"
-            data-value="4"
-          >
+          <button type="button" data-value="4">
             4
           </button>
 
-          <button
-            type="button"
-            data-value="5"
-          >
+          <button type="button" data-value="5">
             5
           </button>
 
-          <button
-            type="button"
-            data-value="6"
-          >
+          <button type="button" data-value="6">
             6
           </button>
 
-          <button
-            type="button"
-            data-value="*"
-          >
+          <button type="button" data-value="*">
             ×
           </button>
 
-          <button
-            type="button"
-            data-value="1"
-          >
+          <button type="button" data-value="1">
             1
           </button>
 
-          <button
-            type="button"
-            data-value="2"
-          >
+          <button type="button" data-value="2">
             2
           </button>
 
-          <button
-            type="button"
-            data-value="3"
-          >
+          <button type="button" data-value="3">
             3
           </button>
 
-          <button
-            type="button"
-            data-value="-"
-          >
+          <button type="button" data-value="-">
             −
           </button>
 
-          <button
-            type="button"
-            data-value="0"
-          >
+          <button type="button" data-value="0">
             0
           </button>
 
-          <button
-            type="button"
-            data-value="."
-          >
+          <button type="button" data-value=".">
             .
           </button>
 
-          <button
-            type="button"
-            data-calc="equals"
-          >
+          <button type="button" data-calc="equals">
             =
           </button>
 
-          <button
-            type="button"
-            data-value="+"
-          >
+          <button type="button" data-value="+">
             +
           </button>
 
@@ -1496,7 +1968,7 @@
 
 
     <!-- =================================================
-         RESOURCES
+         MATH RESOURCES
          ================================================= -->
 
     <section
@@ -1540,13 +2012,6 @@
             Slope-intercept form:
             <strong>
               y = mx + b
-            </strong>
-          </p>
-
-          <p>
-            Quadratic formula:
-            <strong>
-              x = (−b ± √(b² − 4ac)) / 2a
             </strong>
           </p>
 
@@ -1661,8 +2126,8 @@
     </p>
 
     <p>
-      Learn at your pace. Getting something wrong is part
-      of learning.
+      Learn at your pace. Getting something wrong is
+      part of learning.
     </p>
 
   </footer>
@@ -1677,7 +2142,7 @@
 
 <script src="questions.js?v=4"></script>
 <script src="progress.js?v=1"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 
 </body>
 
