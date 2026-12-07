@@ -5,18 +5,22 @@
 
 "use strict";
 
-
-/* =========================================================
-   WAIT UNTIL PAGE IS READY
-   ========================================================= */
-
 document.addEventListener("DOMContentLoaded", () => {
+
+  /* =======================================================
+     SETTINGS
+     ======================================================= */
+
+  const TUTOR_API_URL =
+    "https://tsi2-ai-math-tutor.onrender.com/api/tutor";
+
 
   /* =======================================================
      QUESTION ENGINE CHECK
      ======================================================= */
 
-  const engine = window.TSIA2QuestionEngine;
+  const engine =
+    window.TSIA2QuestionEngine;
 
   if (!engine) {
 
@@ -46,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let tutorHelpLevel = 0;
 
+  let tutorIsLoading = false;
+
 
   /* =======================================================
      ELEMENT REFERENCES
@@ -66,7 +72,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "home-practice"
     );
 
-
   const navButtons =
     document.querySelectorAll(
       ".nav-button"
@@ -74,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   const sections = {
+
     home:
       document.getElementById(
         "home-section"
@@ -98,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById(
         "resources-section"
       )
+
   };
 
 
@@ -288,11 +295,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "click",
         () => {
 
-          const section =
-            button.dataset.section;
-
           showSection(
-            section
+            button.dataset.section
           );
 
         }
@@ -303,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     GET CURRENT QUESTION
+     CURRENT QUESTION
      ======================================================= */
 
   function getCurrentQuestion() {
@@ -360,6 +364,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorHelpLevel = 0;
 
+    tutorIsLoading = false;
+
 
     correctCount.textContent =
       "0";
@@ -399,6 +405,8 @@ document.addEventListener("DOMContentLoaded", () => {
     answered = false;
 
     tutorHelpLevel = 0;
+
+    tutorIsLoading = false;
 
 
     questionProgress.textContent =
@@ -589,7 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
 
       answerFeedback.textContent =
-        "Not quite. That's okay. Use the AI Tutor if you want help understanding the problem.";
+        "Not quite. That is okay. Use the AI Tutor if you want help understanding the problem.";
 
       answerFeedback.className =
         "feedback incorrect";
@@ -735,11 +743,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    /*
-      We'll expand this later into the student's
-      full strengths and weaknesses report.
-    */
-
     const restartButton =
       document.createElement(
         "button"
@@ -784,7 +787,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Start a practice question to use the tutor.";
 
       tutorResponse.textContent =
-        "When you need help, I'll work through the problem with you.";
+        "When you need help, I will work through the problem with you.";
 
       return;
     }
@@ -795,7 +798,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     tutorResponse.textContent =
-      "Take your best shot first. If you get stuck, ask for a hint and we'll work through it together.";
+      "Take your best shot first. If you get stuck, ask for a hint or type a question below.";
 
   }
 
@@ -836,7 +839,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     TUTOR: HINT
+     BUILT-IN TUTOR HELP
      ======================================================= */
 
   function giveHint() {
@@ -885,10 +888,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     TUTOR: NEXT STEP
-     ======================================================= */
-
   function showNextStep() {
 
     const question =
@@ -909,10 +908,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
-  /* =======================================================
-     TUTOR: EXPLAIN ANOTHER WAY
-     ======================================================= */
 
   function explainAnotherWay() {
 
@@ -935,10 +930,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     TUTOR: EXAMPLE
-     ======================================================= */
-
   function showExample() {
 
     const question =
@@ -960,10 +951,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     TUTOR: BACK UP TO FOUNDATION
-     ======================================================= */
-
   function explainFoundation() {
 
     const question =
@@ -980,35 +967,120 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     tutorResponse.textContent =
-      `No problem. Let's back up. ${question.foundation}`;
+      `No problem. Let us back up. ${question.foundation}`;
 
   }
 
 
   /* =======================================================
-     TUTOR QUESTION BOX
+     LOCAL FALLBACK TUTOR
 
-     This is our temporary local tutor logic.
-
-     Later this function will send the student's question
-     securely to the real AI tutor backend.
+     This runs if the AI backend is unavailable.
      ======================================================= */
 
-  function handleTutorQuestion() {
+  function getLocalTutorFallback(
+    studentMessage,
+    question
+  ) {
+
+    const message =
+      studentMessage.toLowerCase();
+
+
+    if (
+      message.includes(
+        "example"
+      )
+    ) {
+
+      return question.example;
+
+    }
+
+
+    if (
+      message.includes(
+        "don't understand"
+      ) ||
+      message.includes(
+        "dont understand"
+      ) ||
+      message.includes(
+        "confused"
+      ) ||
+      message.includes(
+        "lost"
+      )
+    ) {
+
+      return (
+        "That is okay. Let us slow down. " +
+        question.foundation
+      );
+
+    }
+
+
+    if (
+      message.includes(
+        "why"
+      ) ||
+      message.includes(
+        "explain"
+      )
+    ) {
+
+      return question.explanation;
+
+    }
+
+
+    if (
+      message.includes(
+        "next step"
+      ) ||
+      message.includes(
+        "where"
+      ) ||
+      message.includes(
+        "start"
+      )
+    ) {
+
+      return question.nextStep;
+
+    }
+
+
+    return (
+      "The live AI tutor is temporarily unavailable, " +
+      "but I can still help. " +
+      question.hint +
+      " " +
+      question.nextStep
+    );
+
+  }
+
+
+  /* =======================================================
+     REAL AI TUTOR REQUEST
+     ======================================================= */
+
+  async function handleTutorQuestion() {
 
     const question =
       getCurrentQuestion();
 
+
     const studentMessage =
-      tutorInput.value
-        .trim()
-        .toLowerCase();
+      tutorInput.value.trim();
 
 
     if (!question) {
 
       tutorResponse.textContent =
-        "Start a practice problem first so I know what we're working on.";
+        "Start a practice problem first so I know what we are working on.";
 
       return;
     }
@@ -1017,106 +1089,229 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!studentMessage) {
 
       tutorResponse.textContent =
-        "Type what you're confused about, or use one of the help buttons above.";
+        "Type what you are confused about, or use one of the help buttons above.";
+
+      tutorInput.focus();
 
       return;
     }
 
 
-    if (
-      studentMessage.includes(
-        "hint"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        question.hint;
-
-    }
-
-    else if (
-      studentMessage.includes(
-        "first"
-      ) ||
-      studentMessage.includes(
-        "start"
-      ) ||
-      studentMessage.includes(
-        "next step"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        question.nextStep;
-
-    }
-
-    else if (
-      studentMessage.includes(
-        "example"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        question.example;
-
-    }
-
-    else if (
-      studentMessage.includes(
-        "don't understand"
-      ) ||
-      studentMessage.includes(
-        "dont understand"
-      ) ||
-      studentMessage.includes(
-        "confused"
-      ) ||
-      studentMessage.includes(
-        "lost"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        `That's okay. Let's slow down. ${question.foundation}`;
-
-    }
-
-    else if (
-      studentMessage.includes(
-        "answer"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        `Before I give the answer away, let's work through one step together. ${question.hint}`;
-
-    }
-
-    else if (
-      studentMessage.includes(
-        "why"
-      ) ||
-      studentMessage.includes(
-        "explain"
-      )
-    ) {
-
-      tutorResponse.textContent =
-        question.explanation;
-
-    }
-
-    else {
-
-      tutorResponse.textContent =
-        `Let's work on this together. ${question.hint} If that part doesn't make sense, press "I Still Don't Understand" and we'll back up further.`;
-
+    if (tutorIsLoading) {
+      return;
     }
 
 
-    tutorInput.value =
-      "";
+    tutorIsLoading = true;
+
+
+    sendTutorMessageButton.disabled =
+      true;
+
+    sendTutorMessageButton.textContent =
+      "Tutor is thinking...";
+
+
+    tutorInput.disabled =
+      true;
+
+
+    tutorResponse.textContent =
+      "The AI tutor is thinking. The first request may take longer if the learning service is waking up.";
+
+
+    const attemptWasCorrect =
+      answered &&
+      selectedAnswer !== null &&
+      answersMatch(
+        selectedAnswer,
+        question.answer
+      );
+
+
+    const requestBody = {
+
+      studentMessage,
+
+      question:
+        question.question,
+
+      category:
+        question.category,
+
+      skill:
+        question.skill,
+
+      answer:
+        question.answer,
+
+      hint:
+        question.hint,
+
+      attemptedAnswer:
+        selectedAnswer === null
+          ? ""
+          : selectedAnswer,
+
+      wasCorrect:
+        attemptWasCorrect
+
+    };
+
+
+    const controller =
+      new AbortController();
+
+
+    const timeoutId =
+      window.setTimeout(
+        () => {
+
+          controller.abort();
+
+        },
+        75000
+      );
+
+
+    try {
+
+      const response =
+        await fetch(
+          TUTOR_API_URL,
+          {
+
+            method:
+              "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify(
+                requestBody
+              ),
+
+            signal:
+              controller.signal
+
+          }
+        );
+
+
+      window.clearTimeout(
+        timeoutId
+      );
+
+
+      let data = null;
+
+
+      try {
+
+        data =
+          await response.json();
+
+      } catch (jsonError) {
+
+        data = null;
+
+      }
+
+
+      if (!response.ok) {
+
+        const serverMessage =
+          data &&
+          typeof data.error ===
+            "string"
+            ? data.error
+            : "The AI tutor request failed.";
+
+        throw new Error(
+          serverMessage
+        );
+
+      }
+
+
+      if (
+        !data ||
+        typeof data.reply !==
+          "string" ||
+        !data.reply.trim()
+      ) {
+
+        throw new Error(
+          "The AI tutor returned an empty response."
+        );
+
+      }
+
+
+      tutorResponse.textContent =
+        data.reply.trim();
+
+
+      tutorInput.value =
+        "";
+
+    } catch (error) {
+
+      window.clearTimeout(
+        timeoutId
+      );
+
+
+      console.error(
+        "AI tutor request failed:",
+        error
+      );
+
+
+      const fallback =
+        getLocalTutorFallback(
+          studentMessage,
+          question
+        );
+
+
+      if (
+        error &&
+        error.name ===
+          "AbortError"
+      ) {
+
+        tutorResponse.textContent =
+          `The live tutor took too long to respond. ${fallback}`;
+
+      } else {
+
+        tutorResponse.textContent =
+          fallback;
+
+      }
+
+    } finally {
+
+      tutorIsLoading = false;
+
+
+      sendTutorMessageButton.disabled =
+        false;
+
+      sendTutorMessageButton.textContent =
+        "Ask Tutor";
+
+
+      tutorInput.disabled =
+        false;
+
+      tutorInput.focus();
+
+    }
 
   }
 
@@ -1128,8 +1323,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function calculateExpression() {
 
     const expression =
-      calculatorDisplay.value
-        .trim();
+      calculatorDisplay.value.trim();
 
 
     if (!expression) {
@@ -1140,10 +1334,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-
-    /*
-      Only allow basic calculator characters.
-    */
 
     const safeExpressionPattern =
       /^[0-9+\-*/().\s]+$/;
@@ -1326,18 +1516,11 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 
-  /*
-    Practice-a-skill mode will become a larger feature.
-    For now this brings the student into the test area.
-  */
-
   homePracticeButton.addEventListener(
     "click",
     () => {
 
-      if (
-        !testStarted
-      ) {
+      if (!testStarted) {
 
         startNewTest();
 
@@ -1372,7 +1555,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     TUTOR BUTTON EVENTS
+     TUTOR EVENTS
      ======================================================= */
 
   hintButton.addEventListener(
