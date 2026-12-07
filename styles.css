@@ -31,6 +31,7 @@
   --green: #34d399;
   --green-dark: #059669;
 
+  --orange: #fb923c;
   --red: #fb7185;
   --yellow: #fbbf24;
 
@@ -59,7 +60,6 @@ html {
 
 body {
   margin: 0;
-
   min-width: 320px;
 
   font-family:
@@ -98,6 +98,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
@@ -111,7 +116,7 @@ textarea:focus-visible {
 
 
 /* =========================
-   APP CONTAINER
+   APP
    ========================= */
 
 #app {
@@ -177,7 +182,8 @@ textarea:focus-visible {
 .tutor-button {
   border: none;
 
-  border-radius: var(--radius-small);
+  border-radius:
+    var(--radius-small);
 
   padding: 12px 20px;
 
@@ -190,11 +196,13 @@ textarea:focus-visible {
 }
 
 .primary-button {
-  background: var(--blue-dark);
+  background:
+    var(--blue-dark);
+
   color: white;
 }
 
-.primary-button:hover {
+.primary-button:hover:not(:disabled) {
   background: #0397df;
   transform: translateY(-1px);
 }
@@ -202,7 +210,8 @@ textarea:focus-visible {
 .secondary-button {
   color: var(--text-main);
 
-  background: var(--bg-card-light);
+  background:
+    var(--bg-card-light);
 
   border:
     1px solid var(--border-light);
@@ -213,7 +222,9 @@ textarea:focus-visible {
 }
 
 .tutor-button {
-  background: var(--purple-dark);
+  background:
+    var(--purple-dark);
+
   color: white;
 }
 
@@ -230,7 +241,7 @@ textarea:focus-visible {
   display: grid;
 
   grid-template-columns:
-    repeat(5, 1fr);
+    repeat(6, 1fr);
 
   gap: 8px;
 
@@ -243,11 +254,14 @@ textarea:focus-visible {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-small);
+  border-radius:
+    var(--radius-small);
 
-  background: var(--bg-secondary);
+  background:
+    var(--bg-secondary);
 
-  color: var(--text-secondary);
+  color:
+    var(--text-secondary);
 
   font-weight: 700;
 
@@ -272,7 +286,8 @@ textarea:focus-visible {
       #0369a1
     );
 
-  border-color: var(--blue);
+  border-color:
+    var(--blue);
 }
 
 
@@ -300,8 +315,10 @@ main {
 }
 
 .section-heading p:not(.eyebrow) {
-  color: var(--text-secondary);
-  max-width: 750px;
+  max-width: 760px;
+
+  color:
+    var(--text-secondary);
 }
 
 
@@ -310,9 +327,9 @@ main {
    ========================= */
 
 .hero {
-  padding: 65px 0 55px;
-
   max-width: 900px;
+
+  padding: 65px 0 55px;
 }
 
 .hero h2 {
@@ -329,7 +346,8 @@ main {
 .hero-text {
   max-width: 700px;
 
-  color: var(--text-secondary);
+  color:
+    var(--text-secondary);
 
   font-size:
     clamp(1rem, 2vw, 1.2rem);
@@ -368,7 +386,8 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-medium);
+  border-radius:
+    var(--radius-medium);
 
   background:
     linear-gradient(
@@ -377,7 +396,8 @@ main {
       var(--bg-secondary)
     );
 
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow);
 }
 
 .feature-number {
@@ -389,13 +409,15 @@ main {
 }
 
 .feature-card h3 {
-  margin: 22px 0 10px;
+  margin:
+    22px 0 10px;
 
   font-size: 1.25rem;
 }
 
 .feature-card p {
-  color: var(--text-secondary);
+  color:
+    var(--text-secondary);
 }
 
 
@@ -405,7 +427,6 @@ main {
 
 .content-block {
   margin-top: 30px;
-
   padding-top: 20px;
 }
 
@@ -438,9 +459,11 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-medium);
+  border-radius:
+    var(--radius-medium);
 
-  background: var(--bg-card);
+  background:
+    var(--bg-card);
 }
 
 .category-card:nth-child(1) {
@@ -469,7 +492,9 @@ main {
 
 .category-card p {
   margin-bottom: 0;
-  color: var(--text-secondary);
+
+  color:
+    var(--text-secondary);
 }
 
 
@@ -494,15 +519,18 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-medium);
+  border-radius:
+    var(--radius-medium);
 
-  background: var(--bg-card);
+  background:
+    var(--bg-card);
 }
 
 .stat-card span {
   display: block;
 
-  color: var(--text-muted);
+  color:
+    var(--text-muted);
 
   font-size: 0.75rem;
   font-weight: 700;
@@ -519,7 +547,8 @@ main {
 
   font-size: 1.15rem;
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 }
 
 
@@ -534,7 +563,8 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-large);
+  border-radius:
+    var(--radius-large);
 
   background:
     linear-gradient(
@@ -543,7 +573,8 @@ main {
       var(--bg-secondary)
     );
 
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow);
 }
 
 .question-text {
@@ -572,9 +603,11 @@ main {
 
   text-align: left;
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 
-  background: #0c1829;
+  background:
+    #0c1829;
 
   border:
     2px solid var(--border);
@@ -595,21 +628,24 @@ main {
 }
 
 .answer-button.selected {
-  border-color: var(--blue);
+  border-color:
+    var(--blue);
 
   background:
     rgba(2, 132, 199, 0.22);
 }
 
 .answer-button.correct {
-  border-color: var(--green);
+  border-color:
+    var(--green);
 
   background:
     rgba(5, 150, 105, 0.22);
 }
 
 .answer-button.incorrect {
-  border-color: var(--red);
+  border-color:
+    var(--red);
 
   background:
     rgba(225, 29, 72, 0.2);
@@ -667,11 +703,14 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-medium);
+  border-radius:
+    var(--radius-medium);
 
-  background: var(--bg-card);
+  background:
+    var(--bg-card);
 
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow);
 }
 
 .tutor-card h3 {
@@ -697,9 +736,14 @@ main {
   border:
     1px solid var(--border);
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 
-   white-space: pre-wrap;
+  white-space: pre-wrap;
+
+  overflow-wrap: anywhere;
+
+  line-height: 1.75;
 }
 
 .tutor-actions {
@@ -726,7 +770,8 @@ main {
   background:
     rgba(124, 58, 237, 0.17);
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 
   font-weight: 700;
 }
@@ -741,7 +786,8 @@ main {
 
   margin-bottom: 8px;
 
-  color: var(--text-secondary);
+  color:
+    var(--text-secondary);
 
   font-weight: 700;
 }
@@ -755,7 +801,8 @@ main {
 
   margin-bottom: 12px;
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 
   background: #081321;
 
@@ -766,25 +813,697 @@ main {
 }
 
 
+/* =========================================================
+   PROGRESS DASHBOARD
+   ========================================================= */
+
+
 /* =========================
-   CALCULATOR
+   PROGRESS OVERVIEW
    ========================= */
 
-.calculator {
-  width: min(100%, 500px);
+.progress-overview {
+  display: grid;
 
-  margin: 20px auto;
+  grid-template-columns:
+    repeat(5, 1fr);
+
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.progress-stat-card {
+  position: relative;
+
+  overflow: hidden;
+
+  min-height: 135px;
+
+  padding: 20px;
+
+  border:
+    1px solid var(--border);
+
+  border-radius:
+    var(--radius-medium);
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--bg-card),
+      var(--bg-secondary)
+    );
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.16);
+}
+
+.progress-stat-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 3px;
+
+  background:
+    var(--blue);
+}
+
+.progress-stat-label {
+  display: block;
+
+  color:
+    var(--text-muted);
+
+  font-size: 0.72rem;
+
+  font-weight: 800;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.progress-stat-number {
+  display: block;
+
+  margin-top: 13px;
+
+  color:
+    var(--text-main);
+
+  font-size:
+    clamp(1.7rem, 4vw, 2.5rem);
+
+  line-height: 1;
+}
+
+
+/* =========================
+   PROGRESS INSIGHTS
+   ========================= */
+
+.progress-insights {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 15px;
+
+  margin:
+    20px 0 32px;
+}
+
+.progress-insight-card {
+  min-height: 220px;
+
+  padding: 25px;
+
+  border-radius:
+    var(--radius-medium);
+
+  background:
+    var(--bg-card);
+
+  box-shadow:
+    var(--shadow);
+}
+
+.progress-insight-label {
+  display: block;
+
+  margin-bottom: 12px;
+
+  font-size: 0.75rem;
+
+  font-weight: 900;
+
+  letter-spacing: 0.1em;
+
+  text-transform: uppercase;
+}
+
+.progress-insight-card h3 {
+  margin:
+    0 0 10px;
+
+  font-size:
+    clamp(1.2rem, 3vw, 1.55rem);
+}
+
+.progress-insight-card p {
+  color:
+    var(--text-secondary);
+}
+
+.progress-strength-card {
+  border:
+    1px solid rgba(
+      52,
+      211,
+      153,
+      0.55
+    );
+
+  border-top:
+    4px solid var(--green);
+}
+
+.progress-strength-card
+.progress-insight-label {
+  color:
+    var(--green);
+}
+
+.progress-focus-card {
+  border:
+    1px solid rgba(
+      251,
+      146,
+      60,
+      0.55
+    );
+
+  border-top:
+    4px solid var(--orange);
+}
+
+.progress-focus-card
+.progress-insight-label {
+  color:
+    var(--orange);
+}
+
+.progress-next-card {
+  border:
+    1px solid rgba(
+      56,
+      189,
+      248,
+      0.55
+    );
+
+  border-top:
+    4px solid var(--blue);
+}
+
+.progress-next-card
+.progress-insight-label {
+  color:
+    var(--blue);
+}
+
+.progress-next-card
+.primary-button {
+  margin-top: 10px;
+}
+
+
+/* =========================
+   PROGRESS SECTION CARDS
+   ========================= */
+
+.progress-section-card {
+  margin-top: 18px;
 
   padding: 25px;
 
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-large);
+  border-radius:
+    var(--radius-large);
 
-  background: var(--bg-card);
+  background:
+    var(--bg-card);
 
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow);
+}
+
+.progress-card-heading {
+  display: flex;
+
+  align-items: center;
+
+  justify-content:
+    space-between;
+
+  gap: 20px;
+
+  margin-bottom: 20px;
+}
+
+.progress-card-heading h3 {
+  margin:
+    4px 0 0;
+
+  font-size:
+    clamp(1.25rem, 3vw, 1.6rem);
+}
+
+
+/* =========================
+   CATEGORY PERFORMANCE
+   ========================= */
+
+.progress-category-list {
+  display: grid;
+
+  gap: 15px;
+}
+
+.progress-category-item {
+  padding: 18px;
+
+  border:
+    1px solid var(--border);
+
+  border-radius:
+    14px;
+
+  background:
+    var(--bg-secondary);
+}
+
+.progress-category-top {
+  display: flex;
+
+  align-items:
+    flex-start;
+
+  justify-content:
+    space-between;
+
+  gap: 15px;
+}
+
+.progress-category-name {
+  margin: 0;
+
+  font-size: 1rem;
+
+  font-weight: 900;
+}
+
+.progress-category-details {
+  margin-top: 4px;
+
+  color:
+    var(--text-muted);
+
+  font-size: 0.86rem;
+}
+
+
+/* =========================
+   STATUS BADGES
+   ========================= */
+
+.progress-status-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 105px;
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.72rem;
+
+  font-weight: 900;
+
+  text-align: center;
+}
+
+.progress-status-strong {
+  color: #d1fae5;
+
+  background:
+    rgba(5, 150, 105, 0.24);
+
+  border:
+    1px solid rgba(
+      52,
+      211,
+      153,
+      0.45
+    );
+}
+
+.progress-status-developing {
+  color: #dbeafe;
+
+  background:
+    rgba(2, 132, 199, 0.24);
+
+  border:
+    1px solid rgba(
+      56,
+      189,
+      248,
+      0.45
+    );
+}
+
+.progress-status-practice {
+  color: #ffedd5;
+
+  background:
+    rgba(234, 88, 12, 0.24);
+
+  border:
+    1px solid rgba(
+      251,
+      146,
+      60,
+      0.5
+    );
+}
+
+.progress-status-learning {
+  color: #fef3c7;
+
+  background:
+    rgba(217, 119, 6, 0.22);
+
+  border:
+    1px solid rgba(
+      251,
+      191,
+      36,
+      0.45
+    );
+}
+
+
+/* =========================
+   PROGRESS BARS
+   ========================= */
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+
+  overflow: hidden;
+
+  margin-top: 13px;
+
+  border-radius: 999px;
+
+  background:
+    #081321;
+}
+
+.progress-bar-fill {
+  width: 0%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--blue-dark),
+      var(--blue)
+    );
+
+  transition:
+    width 0.35s ease;
+}
+
+.progress-bar-fill.strong {
+  background:
+    linear-gradient(
+      90deg,
+      var(--green-dark),
+      var(--green)
+    );
+}
+
+.progress-bar-fill.developing {
+  background:
+    linear-gradient(
+      90deg,
+      var(--blue-dark),
+      var(--blue)
+    );
+}
+
+.progress-bar-fill.practice {
+  background:
+    linear-gradient(
+      90deg,
+      #c2410c,
+      var(--orange)
+    );
+}
+
+.progress-bar-fill.learning {
+  background:
+    linear-gradient(
+      90deg,
+      #b45309,
+      var(--yellow)
+    );
+}
+
+
+/* =========================
+   SKILL PERFORMANCE
+   ========================= */
+
+.progress-skill-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 12px;
+}
+
+.progress-skill-item {
+  padding: 18px;
+
+  border:
+    1px solid var(--border);
+
+  border-radius: 14px;
+
+  background:
+    var(--bg-secondary);
+}
+
+.progress-skill-item h4 {
+  margin:
+    0 0 8px;
+
+  font-size: 1rem;
+}
+
+.progress-skill-stats {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 7px 14px;
+
+  color:
+    var(--text-muted);
+
+  font-size: 0.84rem;
+}
+
+
+/* =========================
+   TEST HISTORY
+   ========================= */
+
+.progress-test-history {
+  display: grid;
+
+  gap: 10px;
+}
+
+.progress-history-item {
+  display: flex;
+
+  align-items: center;
+
+  justify-content:
+    space-between;
+
+  gap: 20px;
+
+  padding: 16px 18px;
+
+  border:
+    1px solid var(--border);
+
+  border-radius: 12px;
+
+  background:
+    var(--bg-secondary);
+}
+
+.progress-history-main strong {
+  display: block;
+
+  font-size: 1rem;
+}
+
+.progress-history-main span {
+  color:
+    var(--text-muted);
+
+  font-size: 0.8rem;
+}
+
+.progress-history-score {
+  min-width: 70px;
+
+  color:
+    var(--blue);
+
+  font-size: 1.25rem;
+
+  font-weight: 900;
+
+  text-align: right;
+}
+
+
+/* =========================
+   EMPTY PROGRESS STATE
+   ========================= */
+
+.progress-empty-state {
+  padding: 30px 20px;
+
+  border:
+    1px dashed var(--border-light);
+
+  border-radius: 14px;
+
+  text-align: center;
+
+  background:
+    var(--bg-secondary);
+}
+
+.progress-empty-state h4 {
+  margin:
+    0 0 5px;
+}
+
+.progress-empty-state p {
+  margin: 0;
+
+  color:
+    var(--text-muted);
+}
+
+
+/* =========================
+   RESET PROGRESS
+   ========================= */
+
+.progress-reset-area {
+  display: flex;
+
+  align-items: center;
+
+  justify-content:
+    space-between;
+
+  gap: 25px;
+
+  margin-top: 25px;
+
+  padding: 22px 25px;
+
+  border:
+    1px solid rgba(
+      251,
+      113,
+      133,
+      0.4
+    );
+
+  border-radius:
+    var(--radius-medium);
+
+  background:
+    rgba(
+      127,
+      29,
+      29,
+      0.12
+    );
+}
+
+.progress-reset-area h3 {
+  margin:
+    0 0 5px;
+}
+
+.progress-reset-area p {
+  margin: 0;
+
+  max-width: 700px;
+
+  color:
+    var(--text-secondary);
+
+  font-size: 0.9rem;
+}
+
+.progress-status-message {
+  min-height: 24px;
+
+  margin-top: 12px;
+
+  color:
+    var(--text-secondary);
+
+  font-weight: 700;
+}
+
+
+/* =========================
+   CALCULATOR
+   ========================= */
+
+.calculator {
+  width:
+    min(100%, 500px);
+
+  margin:
+    20px auto;
+
+  padding: 25px;
+
+  border:
+    1px solid var(--border);
+
+  border-radius:
+    var(--radius-large);
+
+  background:
+    var(--bg-card);
+
+  box-shadow:
+    var(--shadow);
 }
 
 #calculator-display {
@@ -827,7 +1546,8 @@ main {
 
   border-radius: 10px;
 
-  color: var(--text-main);
+  color:
+    var(--text-main);
 
   background: #16253a;
 
@@ -837,7 +1557,8 @@ main {
 }
 
 .calculator-buttons button:hover {
-  border-color: var(--blue);
+  border-color:
+    var(--blue);
 
   background: #1c3350;
 }
@@ -845,7 +1566,8 @@ main {
 .calculator-result {
   min-height: 25px;
 
-  color: var(--blue);
+  color:
+    var(--blue);
 
   font-weight: 800;
 }
@@ -870,25 +1592,30 @@ main {
   border:
     1px solid var(--border);
 
-  border-radius: var(--radius-medium);
+  border-radius:
+    var(--radius-medium);
 
-  background: var(--bg-card);
+  background:
+    var(--bg-card);
 }
 
 .resource-card h3 {
   margin-top: 0;
 
-  color: var(--blue);
+  color:
+    var(--blue);
 
   font-size: 1.3rem;
 }
 
 .resource-card p {
-  color: var(--text-secondary);
+  color:
+    var(--text-secondary);
 }
 
 .resource-card strong {
-  color: var(--text-main);
+  color:
+    var(--text-main);
 }
 
 
@@ -899,7 +1626,8 @@ main {
 .main-footer {
   display: flex;
 
-  justify-content: space-between;
+  justify-content:
+    space-between;
 
   gap: 25px;
 
@@ -908,15 +1636,35 @@ main {
   border-top:
     1px solid var(--border);
 
-  color: var(--text-muted);
+  color:
+    var(--text-muted);
 
   font-size: 0.9rem;
 }
 
 
 /* =========================
-   TABLET
+   DESKTOP / TABLET
    ========================= */
+
+@media (max-width: 1050px) {
+
+  .main-nav {
+    grid-template-columns:
+      repeat(3, 1fr);
+  }
+
+  .progress-overview {
+    grid-template-columns:
+      repeat(3, 1fr);
+  }
+
+  .progress-insights {
+    grid-template-columns: 1fr;
+  }
+
+}
+
 
 @media (max-width: 900px) {
 
@@ -929,6 +1677,11 @@ main {
     grid-template-columns: 1fr;
   }
 
+  .progress-overview {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
 }
 
 
@@ -939,18 +1692,23 @@ main {
 @media (max-width: 650px) {
 
   #app {
-    width: min(
-      calc(100% - 20px),
-      var(--max-width)
-    );
+    width:
+      min(
+        calc(100% - 20px),
+        var(--max-width)
+      );
   }
 
   .main-header {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items:
+      flex-start;
+
+    flex-direction:
+      column;
   }
 
-  .main-header .primary-button {
+  .main-header
+  .primary-button {
     width: 100%;
   }
 
@@ -959,17 +1717,13 @@ main {
       repeat(2, 1fr);
   }
 
-  .nav-button:last-child {
-    grid-column:
-      span 2;
-  }
-
   .hero {
     padding-top: 40px;
   }
 
   .hero-actions {
-    flex-direction: column;
+    flex-direction:
+      column;
   }
 
   .hero-actions button {
@@ -978,7 +1732,9 @@ main {
 
   .feature-grid,
   .category-grid,
-  .resource-grid {
+  .resource-grid,
+  .progress-overview,
+  .progress-skill-list {
     grid-template-columns: 1fr;
   }
 
@@ -987,7 +1743,8 @@ main {
   }
 
   .question-actions {
-    flex-direction: column;
+    flex-direction:
+      column;
   }
 
   .question-actions button {
@@ -998,8 +1755,37 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .main-footer {
+  .progress-category-top {
     flex-direction: column;
+  }
+
+  .progress-history-item {
+    align-items:
+      flex-start;
+
+    flex-direction:
+      column;
+  }
+
+  .progress-history-score {
+    text-align: left;
+  }
+
+  .progress-reset-area {
+    align-items:
+      flex-start;
+
+    flex-direction:
+      column;
+  }
+
+  .progress-reset-area button {
+    width: 100%;
+  }
+
+  .main-footer {
+    flex-direction:
+      column;
   }
 
 }
@@ -1015,10 +1801,6 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .nav-button:last-child {
-    grid-column: auto;
-  }
-
   .calculator {
     padding: 15px;
   }
@@ -1031,16 +1813,21 @@ main {
 
 
 /* =========================
-   ACCESSIBILITY
+   REDUCED MOTION
    ========================= */
 
-@media (prefers-reduced-motion: reduce) {
+@media (
+  prefers-reduced-motion: reduce
+) {
 
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
+    scroll-behavior:
+      auto !important;
+
+    transition:
+      none !important;
   }
 
 }
@@ -1050,7 +1837,9 @@ main {
    LIGHT MODE
    ========================= */
 
-@media (prefers-color-scheme: light) {
+@media (
+  prefers-color-scheme: light
+) {
 
   :root {
     --bg-main: #eef4fa;
@@ -1083,12 +1872,44 @@ main {
   }
 
   #calculator-display {
-    color: var(--text-main);
+    color:
+      var(--text-main);
+
     background: #f3f7fb;
   }
 
   .calculator-buttons button {
     background: #eef4fa;
+  }
+
+  .progress-bar {
+    background: #dbe5ef;
+  }
+
+  .progress-reset-area {
+    background:
+      rgba(
+        254,
+        226,
+        226,
+        0.65
+      );
+  }
+
+  .progress-status-strong {
+    color: #065f46;
+  }
+
+  .progress-status-developing {
+    color: #075985;
+  }
+
+  .progress-status-practice {
+    color: #9a3412;
+  }
+
+  .progress-status-learning {
+    color: #92400e;
   }
 
 }
