@@ -2647,27 +2647,20 @@ function generateRightTrianglesQuestion(
     ]);
 
 
-  const adjacent =
-    randomInt(
-      4,
-      12
-    );
+const angleInRadians =
+  angle *
+  Math.PI /
+  180;
 
 
-  const tangents = {
-    30: 0.577,
-    45: 1,
-    60: 1.732
-  };
-
-
-  const answer =
-    roundNumber(
-      adjacent *
-      tangents[angle],
-      1
-    );
-
+const answer =
+  roundNumber(
+    adjacent *
+    Math.tan(
+      angleInRadians
+    ),
+    1
+  );
 
   return createQuestion({
 
