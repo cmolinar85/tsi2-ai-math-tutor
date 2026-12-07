@@ -1,6 +1,7 @@
 /* =========================================================
    TSIA2 AI MATH TUTOR
    Main Application Controller
+   Adaptive Difficulty Version
    ========================================================= */
 
 "use strict";
@@ -13,6 +14,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const TUTOR_API_URL =
     "https://tsi2-ai-math-tutor.onrender.com/api/tutor";
+
+  const SKILL_SESSION_LENGTH = 10;
+
+  const DIFFICULTIES = [
+    "Foundational",
+    "Intermediate",
+    "Advanced"
+  ];
 
   const engine =
     window.TSIA2QuestionEngine;
@@ -69,9 +78,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let activePracticeSkill = null;
 
-  let recommendedCategory = null;
-
   let recommendedSkill = null;
+
+  let adaptiveDifficulty = "Intermediate";
+
+  let correctStreak = 0;
+
+  let incorrectStreak = 0;
+
+  let pendingDifficultyMessage = "";
 
 
   /* =======================================================
@@ -470,7 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RESET SESSION STATE
+     SESSION STATE
      ======================================================= */
 
   function resetPracticeState() {
@@ -493,6 +508,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorUseRecordedForQuestion =
       false;
+
+    correctStreak = 0;
+
+    incorrectStreak = 0;
+
+    pendingDifficultyMessage =
+      "";
 
 
     correctCount.textContent =
@@ -533,6 +555,205 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
+     ADAPTIVE DIFFICULTY
+     ======================================================= */
+
+  function getDifficultyIndex(
+    difficulty
+  ) {
+
+    const index =
+      DIFFICULTIES.indexOf(
+        difficulty
+      );
+
+
+    return index >= 0
+      ? index
+      : 1;
+
+  }
+
+
+  function resetAdaptiveDifficulty() {
+
+    adaptiveDifficulty =
+      "Intermediate";
+
+    correctStreak = 0;
+
+    incorrectStreak = 0;
+
+    pendingDifficultyMessage =
+      "";
+
+  }
+
+
+  function moveDifficultyUp() {
+
+    const currentIndex =
+      getDifficultyIndex(
+        adaptiveDifficulty
+      );
+
+
+    const nextIndex =
+      Math.min(
+        currentIndex + 1,
+        DIFFICULTIES.length - 1
+      );
+
+
+    const previousDifficulty =
+      adaptiveDifficulty;
+
+
+    adaptiveDifficulty =
+      DIFFICULTIES[
+        nextIndex
+      ];
+
+
+    if (
+      adaptiveDifficulty !==
+      previousDifficulty
+    ) {
+
+      pendingDifficultyMessage =
+        `Great work. Your next question moves up to ${adaptiveDifficulty}.`;
+
+    } else {
+
+      pendingDifficultyMessage =
+        `You are already practicing at the ${adaptiveDifficulty} level.`;
+
+    }
+
+  }
+
+
+  function moveDifficultyDown() {
+
+    const currentIndex =
+      getDifficultyIndex(
+        adaptiveDifficulty
+      );
+
+
+    const nextIndex =
+      Math.max(
+        currentIndex - 1,
+        0
+      );
+
+
+    const previousDifficulty =
+      adaptiveDifficulty;
+
+
+    adaptiveDifficulty =
+      DIFFICULTIES[
+        nextIndex
+      ];
+
+
+    if (
+      adaptiveDifficulty !==
+      previousDifficulty
+    ) {
+
+      pendingDifficultyMessage =
+        `The next question moves to ${adaptiveDifficulty} so you can strengthen the foundation.`;
+
+    } else {
+
+      pendingDifficultyMessage =
+        `The next question will remain at the ${adaptiveDifficulty} level.`;
+
+    }
+
+  }
+
+
+  function updateAdaptiveDifficulty(
+    isCorrect
+  ) {
+
+    if (
+      practiceMode === "test"
+    ) {
+
+      return;
+
+    }
+
+
+    if (isCorrect) {
+
+      correctStreak++;
+
+      incorrectStreak = 0;
+
+
+      if (
+        correctStreak >= 2
+      ) {
+
+        moveDifficultyUp();
+
+        correctStreak = 0;
+
+      }
+
+    } else {
+
+      incorrectStreak++;
+
+      correctStreak = 0;
+
+
+      if (
+        incorrectStreak >= 2
+      ) {
+
+        moveDifficultyDown();
+
+        incorrectStreak = 0;
+
+      }
+
+    }
+
+  }
+
+
+  function generateAdaptiveQuestion() {
+
+    if (
+      typeof engine
+        .generateSkillQuestionByDifficulty ===
+      "function"
+    ) {
+
+      return engine
+        .generateSkillQuestionByDifficulty(
+          activePracticeSkill,
+          adaptiveDifficulty
+        );
+
+    }
+
+
+    return engine
+      .generateSkillPracticeQuestion(
+        activePracticeSkill
+      );
+
+  }
+
+
+  /* =======================================================
      START FULL TEST
      ======================================================= */
 
@@ -564,9 +785,6 @@ document.addEventListener("DOMContentLoaded", () => {
     activePracticeSkill =
       null;
 
-    recommendedCategory =
-      null;
-
     recommendedSkill =
       null;
 
@@ -580,9 +798,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     resetPracticeState();
 
+
     showSection(
       "test"
     );
+
 
     renderQuestion();
 
@@ -590,11 +810,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     CREATE A SKILL PRACTICE SET
+     CREATE ADAPTIVE SKILL SESSION
      ======================================================= */
 
-  function createSkillPracticeSet(
-    skill
+  function createAdaptiveSkillSession(
+    skill,
+    mode = "skill"
   ) {
 
     if (
@@ -617,39 +838,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (skillPracticeStatus) {
 
         skillPracticeStatus.textContent =
-          "The skill-practice generator has not loaded. Refresh the page and try again.";
-
-      }
-
-
-      return false;
-    }
-
-
-    try {
-
-      currentTest =
-        Array.from(
-          { length: 10 },
-          () =>
-            engine
-              .generateSkillPracticeQuestion(
-                skill
-              )
-        );
-
-    } catch (error) {
-
-      console.error(
-        "Could not create skill practice:",
-        error
-      );
-
-
-      if (skillPracticeStatus) {
-
-        skillPracticeStatus.textContent =
-          "This skill practice session could not be created.";
+          "The skill-practice generator has not loaded. Refresh and try again.";
 
       }
 
@@ -661,16 +850,62 @@ document.addEventListener("DOMContentLoaded", () => {
     activePracticeSkill =
       skill;
 
-
     practiceMode =
-      "skill";
+      mode;
+
+
+    resetAdaptiveDifficulty();
+
+
+    try {
+
+      const firstQuestion =
+        typeof engine
+          .generateSkillQuestionByDifficulty ===
+        "function"
+          ? engine
+              .generateSkillQuestionByDifficulty(
+                activePracticeSkill,
+                adaptiveDifficulty
+              )
+          : engine
+              .generateSkillPracticeQuestion(
+                activePracticeSkill
+              );
+
+
+      currentTest = [
+        firstQuestion
+      ];
+
+    } catch (error) {
+
+      console.error(
+        "Could not create adaptive practice:",
+        error
+      );
+
+
+      if (skillPracticeStatus) {
+
+        skillPracticeStatus.textContent =
+          "This adaptive practice session could not be created.";
+
+      }
+
+
+      return false;
+    }
 
 
     practiceSectionTitle.textContent =
-      `${skill} Practice`;
+      mode === "recommended"
+        ? `Recommended Practice: ${skill}`
+        : `${skill} Practice`;
+
 
     practiceSectionDescription.textContent =
-      `Complete 10 focused ${skill} questions. Tutor help is available on every question.`;
+      `This adaptive 10-question session begins at Intermediate and changes difficulty based on your answers.`;
 
 
     if (skillPracticeStatus) {
@@ -683,9 +918,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     resetPracticeState();
 
+
+    /*
+      resetPracticeState clears streaks but does not
+      change the selected difficulty.
+    */
+
+    adaptiveDifficulty =
+      "Intermediate";
+
+
     showSection(
       "test"
     );
+
 
     renderQuestion();
 
@@ -703,15 +949,13 @@ document.addEventListener("DOMContentLoaded", () => {
     skill
   ) {
 
-    recommendedCategory =
-      null;
-
     recommendedSkill =
       null;
 
 
-    createSkillPracticeSet(
-      skill
+    createAdaptiveSkillSession(
+      skill,
+      "skill"
     );
 
   }
@@ -727,17 +971,11 @@ document.addEventListener("DOMContentLoaded", () => {
       progress.getDashboardData();
 
 
-    const weakestCategory =
-      dashboard.weakestCategory;
-
     const weakestSkill =
       dashboard.weakestSkill;
 
 
-    if (
-      !weakestCategory ||
-      !weakestSkill
-    ) {
+    if (!weakestSkill) {
 
       progressStatusMessage.textContent =
         "Answer a few questions first so the platform can recommend a skill.";
@@ -746,31 +984,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    recommendedCategory =
-      weakestCategory.name;
-
     recommendedSkill =
       weakestSkill.name;
 
 
     const started =
-      createSkillPracticeSet(
-        recommendedSkill
+      createAdaptiveSkillSession(
+        recommendedSkill,
+        "recommended"
       );
 
 
     if (started) {
-
-      practiceMode =
-        "recommended";
-
-
-      practiceSectionTitle.textContent =
-        `Recommended Practice: ${recommendedSkill}`;
-
-      practiceSectionDescription.textContent =
-        `This 10-question session focuses on ${recommendedSkill}, your current recommended practice skill.`;
-
 
       progressStatusMessage.textContent =
         "";
@@ -781,7 +1006,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RENDER QUESTION
+     RENDER CURRENT QUESTION
      ======================================================= */
 
   function renderQuestion() {
@@ -811,8 +1036,14 @@ document.addEventListener("DOMContentLoaded", () => {
       false;
 
 
+    const totalQuestions =
+      practiceMode === "test"
+        ? currentTest.length
+        : SKILL_SESSION_LENGTH;
+
+
     questionProgress.textContent =
-      `${currentQuestionIndex + 1} / ${currentTest.length}`;
+      `${currentQuestionIndex + 1} / ${totalQuestions}`;
 
 
     correctCount.textContent =
@@ -820,17 +1051,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      practiceMode === "skill" ||
-      practiceMode === "recommended"
+      practiceMode === "test"
     ) {
 
       questionCategory.textContent =
-        `${question.category} • ${question.skill}`;
+        `${question.category} • ${question.skill} • ${question.difficulty}`;
 
     } else {
 
       questionCategory.textContent =
-        question.category;
+        `${question.category} • ${question.skill} • ${question.difficulty}`;
 
     }
 
@@ -844,10 +1074,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     answerFeedback.textContent =
-      "";
+      pendingDifficultyMessage;
+
 
     answerFeedback.className =
       "feedback";
+
+
+    pendingDifficultyMessage =
+      "";
 
 
     checkAnswerButton.classList.remove(
@@ -1002,6 +1237,11 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
+    updateAdaptiveDifficulty(
+      isCorrect
+    );
+
+
     if (isCorrect) {
 
       correctAnswers++;
@@ -1096,13 +1336,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      currentQuestionIndex <
-      currentTest.length - 1
+      practiceMode === "test"
     ) {
 
-      currentQuestionIndex++;
+      if (
+        currentQuestionIndex <
+        currentTest.length - 1
+      ) {
 
-      renderQuestion();
+        currentQuestionIndex++;
+
+        renderQuestion();
+
+        return;
+      }
+
+
+      finishPracticeSession();
+
+      return;
+    }
+
+
+    if (
+      currentQuestionIndex <
+      SKILL_SESSION_LENGTH - 1
+    ) {
+
+      try {
+
+        const nextQuestion =
+          generateAdaptiveQuestion();
+
+
+        currentTest.push(
+          nextQuestion
+        );
+
+
+        currentQuestionIndex++;
+
+
+        renderQuestion();
+
+      } catch (error) {
+
+        console.error(
+          "Could not generate next adaptive question:",
+          error
+        );
+
+
+        answerFeedback.textContent =
+          "The next question could not be generated. Try starting the session again.";
+
+      }
+
 
       return;
     }
@@ -1114,7 +1403,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     FINISH PRACTICE SESSION
+     FINISH SESSION
      ======================================================= */
 
   function finishPracticeSession() {
@@ -1130,7 +1419,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const totalQuestions =
-      currentTest.length;
+      practiceMode === "test"
+        ? currentTest.length
+        : SKILL_SESSION_LENGTH;
 
 
     const percentage =
@@ -1166,11 +1457,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
 
       questionCategory.textContent =
-        "Skill Practice Complete";
+        "Adaptive Practice Complete";
 
 
       questionText.textContent =
-        `You completed targeted practice in ${activePracticeSkill}.`;
+        `You completed adaptive practice in ${activePracticeSkill}.`;
 
     }
 
@@ -1184,7 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     answerFeedback.textContent =
-      `You answered ${correctAnswers} out of ${totalQuestions} questions correctly (${percentage}%).`;
+      `You answered ${correctAnswers} out of ${totalQuestions} questions correctly (${percentage}%). Final practice level: ${adaptiveDifficulty}.`;
 
 
     checkAnswerButton.classList.add(
@@ -1224,16 +1515,16 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    const practiceAgainButton =
+    const restartButton =
       document.createElement(
         "button"
       );
 
 
-    practiceAgainButton.type =
+    restartButton.type =
       "button";
 
-    practiceAgainButton.className =
+    restartButton.className =
       "secondary-button";
 
 
@@ -1241,27 +1532,28 @@ document.addEventListener("DOMContentLoaded", () => {
       practiceMode === "test"
     ) {
 
-      practiceAgainButton.textContent =
+      restartButton.textContent =
         "Start Another Test";
 
 
-      practiceAgainButton.addEventListener(
+      restartButton.addEventListener(
         "click",
         startNewTest
       );
 
     } else {
 
-      practiceAgainButton.textContent =
+      restartButton.textContent =
         `Practice ${activePracticeSkill} Again`;
 
 
-      practiceAgainButton.addEventListener(
+      restartButton.addEventListener(
         "click",
         () => {
 
-          startManualSkillPractice(
-            activePracticeSkill
+          createAdaptiveSkillSession(
+            activePracticeSkill,
+            "skill"
           );
 
         }
@@ -1275,7 +1567,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     answerContainer.appendChild(
-      practiceAgainButton
+      restartButton
     );
 
   }
@@ -1310,7 +1602,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     tutorResponse.textContent =
-      "Take your best shot first. If you get stuck, ask for a hint or type a question below.";
+      `Current difficulty: ${question.difficulty}\n\nTake your best shot first. If you get stuck, ask for a hint or type a question below.`;
 
   }
 
@@ -1635,7 +1927,7 @@ document.addEventListener("DOMContentLoaded", () => {
         question.category,
 
       skill:
-        question.skill,
+        `${question.skill} (${question.difficulty})`,
 
       answer:
         question.answer,
@@ -2453,10 +2745,6 @@ document.addEventListener("DOMContentLoaded", () => {
         dashboard.weakestCategory;
 
 
-      recommendedCategory =
-        weakest.name;
-
-
       progressWeakestCategory
         .textContent =
           weakest.name;
@@ -2467,10 +2755,6 @@ document.addEventListener("DOMContentLoaded", () => {
           `${weakest.accuracy}% accuracy. This area should receive extra practice.`;
 
     } else {
-
-      recommendedCategory =
-        null;
-
 
       progressWeakestCategory
         .textContent =
@@ -2569,9 +2853,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     progress.resetProgress();
 
-
-    recommendedCategory =
-      null;
 
     recommendedSkill =
       null;
