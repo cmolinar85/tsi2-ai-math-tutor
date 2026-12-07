@@ -2378,6 +2378,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
+   window.TSIA2Practice = {
+
+  startSkill:
+    skill => {
+
+      startManualSkillPractice(
+        skill
+      );
+
+    }
+
+};
+
 
   function startRecommendedPractice() {
 
