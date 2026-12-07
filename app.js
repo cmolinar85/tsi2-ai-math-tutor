@@ -1,7 +1,7 @@
 /* =========================================================
    TSIA2 AI MATH TUTOR
-   Main Application Controller
-   Adaptive Difficulty Version
+   COMPLETE APPLICATION CONTROLLER
+   Diagnostic + Adaptive Practice Version
    ========================================================= */
 
 "use strict";
@@ -9,7 +9,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   /* =======================================================
-     SETTINGS AND ENGINES
+     SETTINGS
      ======================================================= */
 
   const TUTOR_API_URL =
@@ -17,11 +17,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const SKILL_SESSION_LENGTH = 10;
 
+  const DIAGNOSTIC_LENGTH = 16;
+
   const DIFFICULTIES = [
     "Foundational",
     "Intermediate",
     "Advanced"
   ];
+
+
+  /* =======================================================
+     ENGINES
+     ======================================================= */
 
   const engine =
     window.TSIA2QuestionEngine;
@@ -51,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     APPLICATION STATE
+     MAIN APPLICATION STATE
      ======================================================= */
 
   let currentTest = [];
@@ -68,12 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let testCompleted = false;
 
-  let tutorHelpLevel = 0;
-
-  let tutorIsLoading = false;
-
-  let tutorUseRecordedForQuestion = false;
-
   let practiceMode = "test";
 
   let activePracticeSkill = null;
@@ -88,42 +89,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let pendingDifficultyMessage = "";
 
+  let tutorHelpLevel = 0;
+
+  let tutorIsLoading = false;
+
+  let tutorUseRecordedForQuestion = false;
+
 
   /* =======================================================
-     GENERAL ELEMENTS
+     DIAGNOSTIC STATE
      ======================================================= */
 
-  const newTestButton =
-    document.getElementById(
-      "new-test-btn"
-    );
+  let diagnosticQuestions = [];
 
-  const homeStartTestButton =
-    document.getElementById(
-      "home-start-test"
-    );
+  let diagnosticQuestionIndex = 0;
 
-  const homePracticeButton =
-    document.getElementById(
-      "home-practice"
-    );
+  let diagnosticSelectedAnswer = null;
 
-  const navButtons =
-    document.querySelectorAll(
-      ".nav-button"
-    );
+  let diagnosticAnswered = false;
 
-  const skillChoiceButtons =
-    document.querySelectorAll(
-      ".skill-choice-card"
-    );
+  let diagnosticCorrectAnswers = 0;
 
+  let diagnosticCategoryResults = {};
+
+  let diagnosticSkillResults = {};
+
+  let diagnosticRecommendedSkill = null;
+
+
+  /* =======================================================
+     SECTION ELEMENTS
+     ======================================================= */
 
   const sections = {
 
     home:
       document.getElementById(
         "home-section"
+      ),
+
+    diagnostic:
+      document.getElementById(
+        "diagnostic-section"
       ),
 
     test:
@@ -159,9 +166,50 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
 
+  const navButtons =
+    document.querySelectorAll(
+      ".nav-button"
+    );
+
+
+  /* =======================================================
+     HOME ELEMENTS
+     ======================================================= */
+
+  const newTestButton =
+    document.getElementById(
+      "new-test-btn"
+    );
+
+  const homeDiagnosticButton =
+    document.getElementById(
+      "home-diagnostic-btn"
+    );
+
+  const homeStartTestButton =
+    document.getElementById(
+      "home-start-test"
+    );
+
+  const homePracticeButton =
+    document.getElementById(
+      "home-practice"
+    );
+
+
   /* =======================================================
      PRACTICE ELEMENTS
      ======================================================= */
+
+  const skillChoiceButtons =
+    document.querySelectorAll(
+      ".skill-choice-card"
+    );
+
+  const skillPracticeStatus =
+    document.getElementById(
+      "skill-practice-status"
+    );
 
   const practiceSectionTitle =
     document.getElementById(
@@ -171,11 +219,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const practiceSectionDescription =
     document.getElementById(
       "practice-section-description"
-    );
-
-  const skillPracticeStatus =
-    document.getElementById(
-      "skill-practice-status"
     );
 
   const questionProgress =
@@ -221,6 +264,136 @@ document.addEventListener("DOMContentLoaded", () => {
   const nextQuestionButton =
     document.getElementById(
       "next-question-btn"
+    );
+
+
+  /* =======================================================
+     DIAGNOSTIC ELEMENTS
+     ======================================================= */
+
+  const diagnosticIntro =
+    document.getElementById(
+      "diagnostic-intro"
+    );
+
+  const diagnosticQuestionArea =
+    document.getElementById(
+      "diagnostic-question-area"
+    );
+
+  const diagnosticResults =
+    document.getElementById(
+      "diagnostic-results"
+    );
+
+  const startDiagnosticButton =
+    document.getElementById(
+      "start-diagnostic-btn"
+    );
+
+  const diagnosticQuestionProgress =
+    document.getElementById(
+      "diagnostic-question-progress"
+    );
+
+  const diagnosticCorrectCount =
+    document.getElementById(
+      "diagnostic-correct-count"
+    );
+
+  const diagnosticQuestionCategory =
+    document.getElementById(
+      "diagnostic-question-category"
+    );
+
+  const diagnosticQuestionText =
+    document.getElementById(
+      "diagnostic-question-text"
+    );
+
+  const diagnosticAnswerContainer =
+    document.getElementById(
+      "diagnostic-answer-container"
+    );
+
+  const diagnosticAnswerFeedback =
+    document.getElementById(
+      "diagnostic-answer-feedback"
+    );
+
+  const diagnosticCheckAnswerButton =
+    document.getElementById(
+      "diagnostic-check-answer-btn"
+    );
+
+  const diagnosticNextQuestionButton =
+    document.getElementById(
+      "diagnostic-next-question-btn"
+    );
+
+  const diagnosticResultTotal =
+    document.getElementById(
+      "diagnostic-result-total"
+    );
+
+  const diagnosticResultCorrect =
+    document.getElementById(
+      "diagnostic-result-correct"
+    );
+
+  const diagnosticResultAccuracy =
+    document.getElementById(
+      "diagnostic-result-accuracy"
+    );
+
+  const diagnosticStrongestArea =
+    document.getElementById(
+      "diagnostic-strongest-area"
+    );
+
+  const diagnosticStrongestDescription =
+    document.getElementById(
+      "diagnostic-strongest-description"
+    );
+
+  const diagnosticWeakestArea =
+    document.getElementById(
+      "diagnostic-weakest-area"
+    );
+
+  const diagnosticWeakestDescription =
+    document.getElementById(
+      "diagnostic-weakest-description"
+    );
+
+  const diagnosticRecommendedSkillElement =
+    document.getElementById(
+      "diagnostic-recommended-skill"
+    );
+
+  const diagnosticRecommendedDescription =
+    document.getElementById(
+      "diagnostic-recommended-description"
+    );
+
+  const diagnosticPracticeButton =
+    document.getElementById(
+      "diagnostic-practice-btn"
+    );
+
+  const diagnosticCategoryResults =
+    document.getElementById(
+      "diagnostic-category-results"
+    );
+
+  const retakeDiagnosticButton =
+    document.getElementById(
+      "retake-diagnostic-btn"
+    );
+
+  const diagnosticViewProgressButton =
+    document.getElementById(
+      "diagnostic-view-progress-btn"
     );
 
 
@@ -271,26 +444,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const sendTutorMessageButton =
     document.getElementById(
       "send-tutor-message"
-    );
-
-
-  /* =======================================================
-     CALCULATOR ELEMENTS
-     ======================================================= */
-
-  const calculatorDisplay =
-    document.getElementById(
-      "calculator-display"
-    );
-
-  const calculatorButtons =
-    document.getElementById(
-      "calculator-buttons"
-    );
-
-  const calculatorResult =
-    document.getElementById(
-      "calculator-result"
     );
 
 
@@ -385,6 +538,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
+     CALCULATOR ELEMENTS
+     ======================================================= */
+
+  const calculatorDisplay =
+    document.getElementById(
+      "calculator-display"
+    );
+
+  const calculatorButtons =
+    document.getElementById(
+      "calculator-buttons"
+    );
+
+  const calculatorResult =
+    document.getElementById(
+      "calculator-result"
+    );
+
+
+  /* =======================================================
      NAVIGATION
      ======================================================= */
 
@@ -461,57 +634,1376 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     CURRENT QUESTION
+     COMMON HELPERS
      ======================================================= */
 
-  function getCurrentQuestion() {
+  function answersMatch(
+    selected,
+    correct
+  ) {
+
+    return (
+      String(selected) ===
+      String(correct)
+    );
+
+  }
+
+
+  function safePercent(
+    value
+  ) {
+
+    const number =
+      Number(value);
+
 
     if (
-      !currentTest.length
+      !Number.isFinite(
+        number
+      )
     ) {
 
-      return null;
+      return 0;
 
     }
 
 
-    return (
-      currentTest[
-        currentQuestionIndex
-      ] || null
+    return Math.max(
+      0,
+      Math.min(
+        100,
+        number
+      )
+    );
+
+  }
+
+
+  function calculateAccuracy(
+    correct,
+    attempted
+  ) {
+
+    if (!attempted) {
+      return 0;
+    }
+
+
+    return Math.round(
+      (
+        correct /
+        attempted
+      ) * 100
+    );
+
+  }
+
+
+  function createEmptyState(
+    title,
+    description
+  ) {
+
+    const wrapper =
+      document.createElement(
+        "div"
+      );
+
+
+    wrapper.className =
+      "progress-empty-state";
+
+
+    const heading =
+      document.createElement(
+        "h4"
+      );
+
+
+    heading.textContent =
+      title;
+
+
+    const paragraph =
+      document.createElement(
+        "p"
+      );
+
+
+    paragraph.textContent =
+      description;
+
+
+    wrapper.appendChild(
+      heading
+    );
+
+    wrapper.appendChild(
+      paragraph
+    );
+
+
+    return wrapper;
+
+  }
+
+
+  function getStatusClass(
+    status
+  ) {
+
+    switch (status) {
+
+      case "Strong":
+        return "strong";
+
+      case "Developing":
+        return "developing";
+
+      case "Needs Practice":
+        return "practice";
+
+      default:
+        return "learning";
+
+    }
+
+  }
+
+
+  function getBadgeClass(
+    status
+  ) {
+
+    switch (status) {
+
+      case "Strong":
+        return "progress-status-strong";
+
+      case "Developing":
+        return "progress-status-developing";
+
+      case "Needs Practice":
+        return "progress-status-practice";
+
+      default:
+        return "progress-status-learning";
+
+    }
+
+  }
+
+
+  function getDiagnosticStatus(
+    accuracy
+  ) {
+
+    if (
+      accuracy >= 75
+    ) {
+
+      return "Strong";
+
+    }
+
+
+    if (
+      accuracy >= 50
+    ) {
+
+      return "Developing";
+
+    }
+
+
+    return "Needs Practice";
+
+  }
+
+
+  /* =======================================================
+     DIAGNOSTIC QUESTION GENERATION
+     ======================================================= */
+
+  function createDiagnosticQuestionSet() {
+
+    const categorySkills =
+      engine.categorySkills;
+
+
+    if (
+      !categorySkills ||
+      typeof engine
+        .generateSkillQuestionByDifficulty !==
+      "function"
+    ) {
+
+      throw new Error(
+        "The diagnostic question generator is unavailable."
+      );
+
+    }
+
+
+    const questions =
+      [];
+
+
+    const difficultyPattern = [
+      "Foundational",
+      "Intermediate",
+      "Intermediate",
+      "Advanced"
+    ];
+
+
+    Object.entries(
+      categorySkills
+    ).forEach(
+      ([
+        category,
+        skills
+      ]) => {
+
+        difficultyPattern.forEach(
+          (
+            difficulty,
+            index
+          ) => {
+
+            const skill =
+              skills[
+                index %
+                skills.length
+              ];
+
+
+            const question =
+              engine
+                .generateSkillQuestionByDifficulty(
+                  skill,
+                  difficulty
+                );
+
+
+            if (
+              question.category !==
+              category
+            ) {
+
+              throw new Error(
+                `Diagnostic category mismatch for ${skill}.`
+              );
+
+            }
+
+
+            questions.push(
+              question
+            );
+
+          }
+        );
+
+      }
+    );
+
+
+    return questions;
+
+  }
+
+
+  /* =======================================================
+     START DIAGNOSTIC
+     ======================================================= */
+
+  function startDiagnostic() {
+
+    try {
+
+      diagnosticQuestions =
+        createDiagnosticQuestionSet();
+
+    } catch (error) {
+
+      console.error(
+        "Could not create diagnostic:",
+        error
+      );
+
+
+      diagnosticIntro.classList.remove(
+        "hidden"
+      );
+
+      diagnosticQuestionArea.classList.add(
+        "hidden"
+      );
+
+      diagnosticResults.classList.add(
+        "hidden"
+      );
+
+
+      window.alert(
+        "The diagnostic could not be created. Refresh the page and try again."
+      );
+
+
+      return;
+    }
+
+
+    diagnosticQuestionIndex =
+      0;
+
+    diagnosticSelectedAnswer =
+      null;
+
+    diagnosticAnswered =
+      false;
+
+    diagnosticCorrectAnswers =
+      0;
+
+    diagnosticCategoryResults =
+      {};
+
+    diagnosticSkillResults =
+      {};
+
+    diagnosticRecommendedSkill =
+      null;
+
+
+    diagnosticIntro.classList.add(
+      "hidden"
+    );
+
+    diagnosticResults.classList.add(
+      "hidden"
+    );
+
+    diagnosticQuestionArea.classList.remove(
+      "hidden"
+    );
+
+
+    renderDiagnosticQuestion();
+
+  }
+
+
+  /* =======================================================
+     DIAGNOSTIC RESULT RECORDS
+     ======================================================= */
+
+  function ensureDiagnosticRecord(
+    collection,
+    name
+  ) {
+
+    if (
+      !collection[
+        name
+      ]
+    ) {
+
+      collection[
+        name
+      ] = {
+
+        attempted: 0,
+
+        correct: 0,
+
+        incorrect: 0
+
+      };
+
+    }
+
+
+    return collection[
+      name
+    ];
+
+  }
+
+
+  function recordDiagnosticAnswer(
+    question,
+    isCorrect
+  ) {
+
+    const categoryRecord =
+      ensureDiagnosticRecord(
+        diagnosticCategoryResults,
+        question.category
+      );
+
+
+    const skillRecord =
+      ensureDiagnosticRecord(
+        diagnosticSkillResults,
+        question.skill
+      );
+
+
+    categoryRecord.attempted++;
+
+    skillRecord.attempted++;
+
+
+    if (isCorrect) {
+
+      categoryRecord.correct++;
+
+      skillRecord.correct++;
+
+    } else {
+
+      categoryRecord.incorrect++;
+
+      skillRecord.incorrect++;
+
+    }
+
+
+    /*
+      Add the diagnostic answer to the same progress
+      system used by tests and practice sessions.
+    */
+
+    progress.recordAnswer(
+      question,
+      isCorrect
     );
 
   }
 
 
   /* =======================================================
-     SESSION STATE
+     RENDER DIAGNOSTIC QUESTION
+     ======================================================= */
+
+  function renderDiagnosticQuestion() {
+
+    const question =
+      diagnosticQuestions[
+        diagnosticQuestionIndex
+      ];
+
+
+    if (!question) {
+
+      finishDiagnostic();
+
+      return;
+    }
+
+
+    diagnosticSelectedAnswer =
+      null;
+
+    diagnosticAnswered =
+      false;
+
+
+    diagnosticQuestionProgress.textContent =
+      `${diagnosticQuestionIndex + 1} / ${DIAGNOSTIC_LENGTH}`;
+
+
+    diagnosticCorrectCount.textContent =
+      diagnosticCorrectAnswers;
+
+
+    diagnosticQuestionCategory.textContent =
+      `${question.category} • ${question.skill} • ${question.difficulty}`;
+
+
+    diagnosticQuestionText.textContent =
+      question.question;
+
+
+    diagnosticAnswerContainer.innerHTML =
+      "";
+
+
+    diagnosticAnswerFeedback.textContent =
+      "";
+
+    diagnosticAnswerFeedback.className =
+      "feedback";
+
+
+    diagnosticCheckAnswerButton.classList.remove(
+      "hidden"
+    );
+
+    diagnosticNextQuestionButton.classList.add(
+      "hidden"
+    );
+
+
+    question.choices.forEach(
+      choice => {
+
+        const button =
+          document.createElement(
+            "button"
+          );
+
+
+        button.type =
+          "button";
+
+        button.className =
+          "answer-button diagnostic-answer-button";
+
+        button.textContent =
+          choice;
+
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            if (
+              diagnosticAnswered
+            ) {
+
+              return;
+
+            }
+
+
+            diagnosticSelectedAnswer =
+              choice;
+
+
+            diagnosticAnswerContainer
+              .querySelectorAll(
+                ".diagnostic-answer-button"
+              )
+              .forEach(
+                answerButton => {
+
+                  answerButton
+                    .classList
+                    .remove(
+                      "selected"
+                    );
+
+                }
+              );
+
+
+            button.classList.add(
+              "selected"
+            );
+
+          }
+        );
+
+
+        diagnosticAnswerContainer
+          .appendChild(
+            button
+          );
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     CHECK DIAGNOSTIC ANSWER
+     ======================================================= */
+
+  function checkDiagnosticAnswer() {
+
+    if (
+      diagnosticAnswered
+    ) {
+
+      return;
+
+    }
+
+
+    if (
+      diagnosticSelectedAnswer ===
+      null
+    ) {
+
+      diagnosticAnswerFeedback.textContent =
+        "Choose an answer before checking.";
+
+      return;
+    }
+
+
+    const question =
+      diagnosticQuestions[
+        diagnosticQuestionIndex
+      ];
+
+
+    if (!question) {
+      return;
+    }
+
+
+    diagnosticAnswered =
+      true;
+
+
+    const isCorrect =
+      answersMatch(
+        diagnosticSelectedAnswer,
+        question.answer
+      );
+
+
+    recordDiagnosticAnswer(
+      question,
+      isCorrect
+    );
+
+
+    if (isCorrect) {
+
+      diagnosticCorrectAnswers++;
+
+
+      diagnosticCorrectCount.textContent =
+        diagnosticCorrectAnswers;
+
+
+      diagnosticAnswerFeedback.textContent =
+        "Correct.";
+
+
+      diagnosticAnswerFeedback.className =
+        "feedback correct";
+
+    } else {
+
+      diagnosticAnswerFeedback.textContent =
+        `Not quite. The correct answer is ${question.answer}.`;
+
+
+      diagnosticAnswerFeedback.className =
+        "feedback incorrect";
+
+    }
+
+
+    diagnosticAnswerContainer
+      .querySelectorAll(
+        ".diagnostic-answer-button"
+      )
+      .forEach(
+        button => {
+
+          const value =
+            button.textContent;
+
+
+          if (
+            answersMatch(
+              value,
+              question.answer
+            )
+          ) {
+
+            button.classList.add(
+              "correct"
+            );
+
+          }
+
+
+          if (
+            answersMatch(
+              value,
+              diagnosticSelectedAnswer
+            ) &&
+            !isCorrect
+          ) {
+
+            button.classList.add(
+              "incorrect"
+            );
+
+          }
+
+        }
+      );
+
+
+    diagnosticCheckAnswerButton.classList.add(
+      "hidden"
+    );
+
+    diagnosticNextQuestionButton.classList.remove(
+      "hidden"
+    );
+
+
+    diagnosticNextQuestionButton.textContent =
+      diagnosticQuestionIndex ===
+      DIAGNOSTIC_LENGTH - 1
+        ? "View My Results"
+        : "Next Question";
+
+  }
+
+
+  /* =======================================================
+     NEXT DIAGNOSTIC QUESTION
+     ======================================================= */
+
+  function nextDiagnosticQuestion() {
+
+    if (
+      !diagnosticAnswered
+    ) {
+
+      return;
+
+    }
+
+
+    if (
+      diagnosticQuestionIndex <
+      diagnosticQuestions.length - 1
+    ) {
+
+      diagnosticQuestionIndex++;
+
+      renderDiagnosticQuestion();
+
+      return;
+    }
+
+
+    finishDiagnostic();
+
+  }
+
+
+  /* =======================================================
+     DIAGNOSTIC SUMMARIES
+     ======================================================= */
+
+  function getDiagnosticCategorySummaries() {
+
+    return Object.entries(
+      diagnosticCategoryResults
+    ).map(
+      ([
+        name,
+        record
+      ]) => {
+
+        const accuracy =
+          calculateAccuracy(
+            record.correct,
+            record.attempted
+          );
+
+
+        return {
+
+          name,
+
+          attempted:
+            record.attempted,
+
+          correct:
+            record.correct,
+
+          incorrect:
+            record.incorrect,
+
+          accuracy,
+
+          status:
+            getDiagnosticStatus(
+              accuracy
+            )
+
+        };
+
+      }
+    );
+
+  }
+
+
+  function getDiagnosticSkillSummaries() {
+
+    return Object.entries(
+      diagnosticSkillResults
+    ).map(
+      ([
+        name,
+        record
+      ]) => {
+
+        return {
+
+          name,
+
+          attempted:
+            record.attempted,
+
+          correct:
+            record.correct,
+
+          incorrect:
+            record.incorrect,
+
+          accuracy:
+            calculateAccuracy(
+              record.correct,
+              record.attempted
+            )
+
+        };
+
+      }
+    );
+
+  }
+
+
+  function findBestDiagnosticCategory(
+    categories
+  ) {
+
+    if (!categories.length) {
+      return null;
+    }
+
+
+    return [
+      ...categories
+    ].sort(
+      (
+        first,
+        second
+      ) => {
+
+        if (
+          second.accuracy !==
+          first.accuracy
+        ) {
+
+          return (
+            second.accuracy -
+            first.accuracy
+          );
+
+        }
+
+
+        return (
+          second.correct -
+          first.correct
+        );
+
+      }
+    )[0];
+
+  }
+
+
+  function findWeakestDiagnosticCategory(
+    categories
+  ) {
+
+    if (!categories.length) {
+      return null;
+    }
+
+
+    return [
+      ...categories
+    ].sort(
+      (
+        first,
+        second
+      ) => {
+
+        if (
+          first.accuracy !==
+          second.accuracy
+        ) {
+
+          return (
+            first.accuracy -
+            second.accuracy
+          );
+
+        }
+
+
+        return (
+          second.incorrect -
+          first.incorrect
+        );
+
+      }
+    )[0];
+
+  }
+
+
+  function findWeakestDiagnosticSkill(
+    skills
+  ) {
+
+    if (!skills.length) {
+      return null;
+    }
+
+
+    return [
+      ...skills
+    ].sort(
+      (
+        first,
+        second
+      ) => {
+
+        if (
+          first.accuracy !==
+          second.accuracy
+        ) {
+
+          return (
+            first.accuracy -
+            second.accuracy
+          );
+
+        }
+
+
+        return (
+          second.incorrect -
+          first.incorrect
+        );
+
+      }
+    )[0];
+
+  }
+
+
+  /* =======================================================
+     RENDER DIAGNOSTIC CATEGORY RESULTS
+     ======================================================= */
+
+  function renderDiagnosticCategoryResults(
+    categories
+  ) {
+
+    diagnosticCategoryResults.innerHTML =
+      "";
+
+
+    categories.forEach(
+      category => {
+
+        const item =
+          document.createElement(
+            "article"
+          );
+
+
+        item.className =
+          "progress-category-item";
+
+
+        const top =
+          document.createElement(
+            "div"
+          );
+
+
+        top.className =
+          "progress-category-top";
+
+
+        const textArea =
+          document.createElement(
+            "div"
+          );
+
+
+        const name =
+          document.createElement(
+            "h4"
+          );
+
+
+        name.className =
+          "progress-category-name";
+
+        name.textContent =
+          category.name;
+
+
+        const details =
+          document.createElement(
+            "div"
+          );
+
+
+        details.className =
+          "progress-category-details";
+
+        details.textContent =
+          `${category.correct} correct out of ${category.attempted} • ${category.accuracy}% accuracy`;
+
+
+        const badge =
+          document.createElement(
+            "span"
+          );
+
+
+        badge.className =
+          `progress-status-badge ${getBadgeClass(category.status)}`;
+
+        badge.textContent =
+          category.status;
+
+
+        const bar =
+          document.createElement(
+            "div"
+          );
+
+
+        bar.className =
+          "progress-bar";
+
+
+        const fill =
+          document.createElement(
+            "div"
+          );
+
+
+        fill.className =
+          `progress-bar-fill ${getStatusClass(category.status)}`;
+
+        fill.style.width =
+          `${safePercent(category.accuracy)}%`;
+
+
+        textArea.appendChild(
+          name
+        );
+
+        textArea.appendChild(
+          details
+        );
+
+
+        top.appendChild(
+          textArea
+        );
+
+        top.appendChild(
+          badge
+        );
+
+
+        bar.appendChild(
+          fill
+        );
+
+
+        item.appendChild(
+          top
+        );
+
+        item.appendChild(
+          bar
+        );
+
+
+        diagnosticCategoryResults.appendChild(
+          item
+        );
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     FINISH DIAGNOSTIC
+     ======================================================= */
+
+  function finishDiagnostic() {
+
+    diagnosticQuestionArea.classList.add(
+      "hidden"
+    );
+
+    diagnosticIntro.classList.add(
+      "hidden"
+    );
+
+    diagnosticResults.classList.remove(
+      "hidden"
+    );
+
+
+    const accuracy =
+      calculateAccuracy(
+        diagnosticCorrectAnswers,
+        DIAGNOSTIC_LENGTH
+      );
+
+
+    const categories =
+      getDiagnosticCategorySummaries();
+
+
+    const skills =
+      getDiagnosticSkillSummaries();
+
+
+    const strongestCategory =
+      findBestDiagnosticCategory(
+        categories
+      );
+
+
+    const weakestCategory =
+      findWeakestDiagnosticCategory(
+        categories
+      );
+
+
+    const weakestSkill =
+      findWeakestDiagnosticSkill(
+        skills
+      );
+
+
+    diagnosticRecommendedSkill =
+      weakestSkill
+        ? weakestSkill.name
+        : null;
+
+
+    diagnosticResultTotal.textContent =
+      DIAGNOSTIC_LENGTH;
+
+
+    diagnosticResultCorrect.textContent =
+      diagnosticCorrectAnswers;
+
+
+    diagnosticResultAccuracy.textContent =
+      `${accuracy}%`;
+
+
+    if (strongestCategory) {
+
+      diagnosticStrongestArea.textContent =
+        strongestCategory.name;
+
+
+      diagnosticStrongestDescription.textContent =
+        `${strongestCategory.accuracy}% accuracy with ${strongestCategory.correct} correct out of ${strongestCategory.attempted}.`;
+
+    } else {
+
+      diagnosticStrongestArea.textContent =
+        "Not enough data";
+
+
+      diagnosticStrongestDescription.textContent =
+        "Complete the diagnostic to identify a stronger area.";
+
+    }
+
+
+    if (weakestCategory) {
+
+      diagnosticWeakestArea.textContent =
+        weakestCategory.name;
+
+
+      diagnosticWeakestDescription.textContent =
+        `${weakestCategory.accuracy}% accuracy. This area offers the biggest opportunity for improvement.`;
+
+    } else {
+
+      diagnosticWeakestArea.textContent =
+        "Not enough data";
+
+
+      diagnosticWeakestDescription.textContent =
+        "Complete the diagnostic to identify an area for improvement.";
+
+    }
+
+
+    if (weakestSkill) {
+
+      diagnosticRecommendedSkillElement.textContent =
+        weakestSkill.name;
+
+
+      diagnosticRecommendedDescription.textContent =
+        `${weakestSkill.accuracy}% accuracy on the diagnostic. Begin with adaptive ${weakestSkill.name} practice.`;
+
+      diagnosticPracticeButton.disabled =
+        false;
+
+    } else {
+
+      diagnosticRecommendedSkillElement.textContent =
+        "Keep practicing";
+
+
+      diagnosticRecommendedDescription.textContent =
+        "A recommended starting skill could not be identified.";
+
+      diagnosticPracticeButton.disabled =
+        true;
+
+    }
+
+
+    renderDiagnosticCategoryResults(
+      categories
+    );
+
+
+    /*
+      Store this completed diagnostic as a completed
+      practice session in the local history.
+    */
+
+    progress.recordCompletedTest(
+      diagnosticCorrectAnswers,
+      DIAGNOSTIC_LENGTH
+    );
+
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  }
+
+
+  /* =======================================================
+     RESET DIAGNOSTIC SCREEN
+     ======================================================= */
+
+  function resetDiagnosticScreen() {
+
+    diagnosticQuestions =
+      [];
+
+    diagnosticQuestionIndex =
+      0;
+
+    diagnosticSelectedAnswer =
+      null;
+
+    diagnosticAnswered =
+      false;
+
+    diagnosticCorrectAnswers =
+      0;
+
+    diagnosticCategoryResults =
+      {};
+
+    diagnosticSkillResults =
+      {};
+
+    diagnosticRecommendedSkill =
+      null;
+
+
+    diagnosticQuestionArea.classList.add(
+      "hidden"
+    );
+
+    diagnosticResults.classList.add(
+      "hidden"
+    );
+
+    diagnosticIntro.classList.remove(
+      "hidden"
+    );
+
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  }
+
+
+  /* =======================================================
+     STANDARD PRACTICE STATE
      ======================================================= */
 
   function resetPracticeState() {
 
-    currentQuestionIndex = 0;
+    currentQuestionIndex =
+      0;
 
-    selectedAnswer = null;
+    selectedAnswer =
+      null;
 
-    correctAnswers = 0;
+    correctAnswers =
+      0;
 
-    answered = false;
+    answered =
+      false;
 
-    testStarted = true;
+    testStarted =
+      true;
 
-    testCompleted = false;
+    testCompleted =
+      false;
 
-    tutorHelpLevel = 0;
+    tutorHelpLevel =
+      0;
 
-    tutorIsLoading = false;
+    tutorIsLoading =
+      false;
 
     tutorUseRecordedForQuestion =
       false;
 
-    correctStreak = 0;
+    correctStreak =
+      0;
 
-    incorrectStreak = 0;
+    incorrectStreak =
+      0;
 
     pendingDifficultyMessage =
       "";
@@ -523,33 +2015,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     TUTOR USE TRACKING
-     ======================================================= */
+  function getCurrentQuestion() {
 
-  function recordTutorUseOnce() {
-
-    const question =
-      getCurrentQuestion();
-
-
-    if (
-      !question ||
-      tutorUseRecordedForQuestion
-    ) {
-
-      return;
-
+    if (!currentTest.length) {
+      return null;
     }
 
 
-    progress.recordTutorUse(
-      question
+    return (
+      currentTest[
+        currentQuestionIndex
+      ] || null
     );
-
-
-    tutorUseRecordedForQuestion =
-      true;
 
   }
 
@@ -580,9 +2057,11 @@ document.addEventListener("DOMContentLoaded", () => {
     adaptiveDifficulty =
       "Intermediate";
 
-    correctStreak = 0;
+    correctStreak =
+      0;
 
-    incorrectStreak = 0;
+    incorrectStreak =
+      0;
 
     pendingDifficultyMessage =
       "";
@@ -605,7 +2084,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
 
-    const previousDifficulty =
+    const previous =
       adaptiveDifficulty;
 
 
@@ -615,20 +2094,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ];
 
 
-    if (
+    pendingDifficultyMessage =
       adaptiveDifficulty !==
-      previousDifficulty
-    ) {
-
-      pendingDifficultyMessage =
-        `Great work. Your next question moves up to ${adaptiveDifficulty}.`;
-
-    } else {
-
-      pendingDifficultyMessage =
-        `You are already practicing at the ${adaptiveDifficulty} level.`;
-
-    }
+      previous
+        ? `Great work. Your next question moves up to ${adaptiveDifficulty}.`
+        : `You are already practicing at the ${adaptiveDifficulty} level.`;
 
   }
 
@@ -648,7 +2118,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
 
-    const previousDifficulty =
+    const previous =
       adaptiveDifficulty;
 
 
@@ -658,20 +2128,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ];
 
 
-    if (
+    pendingDifficultyMessage =
       adaptiveDifficulty !==
-      previousDifficulty
-    ) {
-
-      pendingDifficultyMessage =
-        `The next question moves to ${adaptiveDifficulty} so you can strengthen the foundation.`;
-
-    } else {
-
-      pendingDifficultyMessage =
-        `The next question will remain at the ${adaptiveDifficulty} level.`;
-
-    }
+      previous
+        ? `The next question moves to ${adaptiveDifficulty} so you can strengthen the foundation.`
+        : `The next question remains at the ${adaptiveDifficulty} level.`;
 
   }
 
@@ -681,11 +2142,11 @@ document.addEventListener("DOMContentLoaded", () => {
   ) {
 
     if (
-      practiceMode === "test"
+      practiceMode ===
+      "test"
     ) {
 
       return;
-
     }
 
 
@@ -693,7 +2154,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       correctStreak++;
 
-      incorrectStreak = 0;
+      incorrectStreak =
+        0;
 
 
       if (
@@ -702,7 +2164,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         moveDifficultyUp();
 
-        correctStreak = 0;
+        correctStreak =
+          0;
 
       }
 
@@ -710,7 +2173,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       incorrectStreak++;
 
-      correctStreak = 0;
+      correctStreak =
+        0;
 
 
       if (
@@ -719,7 +2183,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         moveDifficultyDown();
 
-        incorrectStreak = 0;
+        incorrectStreak =
+          0;
 
       }
 
@@ -730,24 +2195,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function generateAdaptiveQuestion() {
 
-    if (
-      typeof engine
-        .generateSkillQuestionByDifficulty ===
-      "function"
-    ) {
-
-      return engine
-        .generateSkillQuestionByDifficulty(
-          activePracticeSkill,
-          adaptiveDifficulty
-        );
-
-    }
-
-
     return engine
-      .generateSkillPracticeQuestion(
-        activePracticeSkill
+      .generateSkillQuestionByDifficulty(
+        activePracticeSkill,
+        adaptiveDifficulty
       );
 
   }
@@ -792,6 +2243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     practiceSectionTitle.textContent =
       "TSIA2 Math Practice Test";
 
+
     practiceSectionDescription.textContent =
       "Complete 20 questions covering all four TSIA2 Math areas.";
 
@@ -829,22 +2281,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    if (
-      typeof engine
-        .generateSkillPracticeQuestion !==
-      "function"
-    ) {
-
-      if (skillPracticeStatus) {
-
-        skillPracticeStatus.textContent =
-          "The skill-practice generator has not loaded. Refresh and try again.";
-
-      }
-
-
-      return false;
-    }
+    resetAdaptiveDifficulty();
 
 
     activePracticeSkill =
@@ -854,24 +2291,14 @@ document.addEventListener("DOMContentLoaded", () => {
       mode;
 
 
-    resetAdaptiveDifficulty();
-
-
     try {
 
       const firstQuestion =
-        typeof engine
-          .generateSkillQuestionByDifficulty ===
-        "function"
-          ? engine
-              .generateSkillQuestionByDifficulty(
-                activePracticeSkill,
-                adaptiveDifficulty
-              )
-          : engine
-              .generateSkillPracticeQuestion(
-                activePracticeSkill
-              );
+        engine
+          .generateSkillQuestionByDifficulty(
+            activePracticeSkill,
+            adaptiveDifficulty
+          );
 
 
       currentTest = [
@@ -905,7 +2332,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     practiceSectionDescription.textContent =
-      `This adaptive 10-question session begins at Intermediate and changes difficulty based on your answers.`;
+      "This adaptive 10-question session changes difficulty based on your answers.";
 
 
     if (skillPracticeStatus) {
@@ -918,11 +2345,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     resetPracticeState();
 
-
-    /*
-      resetPracticeState clears streaks but does not
-      change the selected difficulty.
-    */
 
     adaptiveDifficulty =
       "Intermediate";
@@ -941,10 +2363,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     MANUAL SKILL PRACTICE
-     ======================================================= */
-
   function startManualSkillPractice(
     skill
   ) {
@@ -960,10 +2378,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
-  /* =======================================================
-     RECOMMENDED SKILL PRACTICE
-     ======================================================= */
 
   function startRecommendedPractice() {
 
@@ -1006,7 +2420,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RENDER CURRENT QUESTION
+     TUTOR USE TRACKING
+     ======================================================= */
+
+  function recordTutorUseOnce() {
+
+    const question =
+      getCurrentQuestion();
+
+
+    if (
+      !question ||
+      tutorUseRecordedForQuestion
+    ) {
+
+      return;
+
+    }
+
+
+    progress.recordTutorUse(
+      question
+    );
+
+
+    tutorUseRecordedForQuestion =
+      true;
+
+  }
+
+
+  /* =======================================================
+     RENDER STANDARD QUESTION
      ======================================================= */
 
   function renderQuestion() {
@@ -1024,13 +2469,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    selectedAnswer = null;
+    selectedAnswer =
+      null;
 
-    answered = false;
+    answered =
+      false;
 
-    tutorHelpLevel = 0;
+    tutorHelpLevel =
+      0;
 
-    tutorIsLoading = false;
+    tutorIsLoading =
+      false;
 
     tutorUseRecordedForQuestion =
       false;
@@ -1050,19 +2499,8 @@ document.addEventListener("DOMContentLoaded", () => {
       correctAnswers;
 
 
-    if (
-      practiceMode === "test"
-    ) {
-
-      questionCategory.textContent =
-        `${question.category} • ${question.skill} • ${question.difficulty}`;
-
-    } else {
-
-      questionCategory.textContent =
-        `${question.category} • ${question.skill} • ${question.difficulty}`;
-
-    }
+    questionCategory.textContent =
+      `${question.category} • ${question.skill} • ${question.difficulty}`;
 
 
     questionText.textContent =
@@ -1126,7 +2564,7 @@ document.addEventListener("DOMContentLoaded", () => {
               choice;
 
 
-            document
+            answerContainer
               .querySelectorAll(
                 ".answer-button"
               )
@@ -1165,24 +2603,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     ANSWER COMPARISON
-     ======================================================= */
-
-  function answersMatch(
-    selected,
-    correct
-  ) {
-
-    return (
-      String(selected) ===
-      String(correct)
-    );
-
-  }
-
-
-  /* =======================================================
-     CHECK ANSWER
+     CHECK STANDARD ANSWER
      ======================================================= */
 
   function checkAnswer() {
@@ -1202,7 +2623,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      selectedAnswer === null
+      selectedAnswer ===
+      null
     ) {
 
       answerFeedback.textContent =
@@ -1221,7 +2643,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    answered = true;
+    answered =
+      true;
 
 
     const isCorrect =
@@ -1261,7 +2684,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
 
       answerFeedback.textContent =
-        "Not quite. That is okay. Use the AI Tutor if you want help understanding the problem.";
+        "Not quite. That is okay. Use the AI Tutor if you want help.";
 
 
       answerFeedback.className =
@@ -1270,7 +2693,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    document
+    answerContainer
       .querySelectorAll(
         ".answer-button"
       )
@@ -1325,7 +2748,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     NEXT QUESTION
+     NEXT STANDARD QUESTION
      ======================================================= */
 
   function nextQuestion() {
@@ -1336,7 +2759,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      practiceMode === "test"
+      practiceMode ===
+      "test"
     ) {
 
       if (
@@ -1365,12 +2789,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
 
-        const nextQuestion =
-          generateAdaptiveQuestion();
-
-
         currentTest.push(
-          nextQuestion
+          generateAdaptiveQuestion()
         );
 
 
@@ -1388,7 +2808,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         answerFeedback.textContent =
-          "The next question could not be generated. Try starting the session again.";
+          "The next question could not be generated.";
 
       }
 
@@ -1403,7 +2823,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     FINISH SESSION
+     FINISH STANDARD PRACTICE
      ======================================================= */
 
   function finishPracticeSession() {
@@ -1413,9 +2833,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    testCompleted = true;
+    testCompleted =
+      true;
 
-    answered = true;
+    answered =
+      true;
 
 
     const totalQuestions =
@@ -1425,11 +2847,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const percentage =
-      Math.round(
-        (
-          correctAnswers /
-          totalQuestions
-        ) * 100
+      calculateAccuracy(
+        correctAnswers,
+        totalQuestions
       );
 
 
@@ -1475,7 +2895,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     answerFeedback.textContent =
-      `You answered ${correctAnswers} out of ${totalQuestions} questions correctly (${percentage}%). Final practice level: ${adaptiveDifficulty}.`;
+      `You answered ${correctAnswers} out of ${totalQuestions} correctly (${percentage}%). Final practice level: ${adaptiveDifficulty}.`;
 
 
     checkAnswerButton.classList.add(
@@ -1574,7 +2994,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     TUTOR DISPLAY
+     BUILT-IN TUTOR
      ======================================================= */
 
   function updateTutorForQuestion() {
@@ -1642,10 +3062,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
-  /* =======================================================
-     BUILT-IN TUTOR HELP
-     ======================================================= */
 
   function giveHint() {
 
@@ -1768,7 +3184,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     LOCAL TUTOR FALLBACK
+     LIVE AI TUTOR
      ======================================================= */
 
   function getLocalTutorFallback(
@@ -1855,10 +3271,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     LIVE AI TUTOR
-     ======================================================= */
-
   async function handleTutorQuestion() {
 
     const question =
@@ -1872,7 +3284,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!question) {
 
       tutorResponse.textContent =
-        "Start a practice problem first so I know what we are working on.";
+        "Start a practice problem first.";
 
       return;
     }
@@ -1881,7 +3293,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!studentMessage) {
 
       tutorResponse.textContent =
-        "Type what you are confused about, or use one of the help buttons above.";
+        "Type what you are confused about.";
 
 
       tutorInput.focus();
@@ -1898,7 +3310,8 @@ document.addEventListener("DOMContentLoaded", () => {
     recordTutorUseOnce();
 
 
-    tutorIsLoading = true;
+    tutorIsLoading =
+      true;
 
 
     sendTutorMessageButton.disabled =
@@ -2079,7 +3492,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } finally {
 
-      tutorIsLoading = false;
+      tutorIsLoading =
+        false;
 
 
       sendTutorMessageButton.disabled =
@@ -2100,136 +3514,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     PROGRESS HELPERS
-     ======================================================= */
-
-  function safePercent(
-    value
-  ) {
-
-    const number =
-      Number(value);
-
-
-    if (
-      !Number.isFinite(
-        number
-      )
-    ) {
-
-      return 0;
-
-    }
-
-
-    return Math.max(
-      0,
-      Math.min(
-        100,
-        number
-      )
-    );
-
-  }
-
-
-  function getStatusClass(
-    status
-  ) {
-
-    switch (status) {
-
-      case "Strong":
-        return "strong";
-
-      case "Developing":
-        return "developing";
-
-      case "Needs Practice":
-        return "practice";
-
-      default:
-        return "learning";
-
-    }
-
-  }
-
-
-  function getBadgeClass(
-    status
-  ) {
-
-    switch (status) {
-
-      case "Strong":
-        return "progress-status-strong";
-
-      case "Developing":
-        return "progress-status-developing";
-
-      case "Needs Practice":
-        return "progress-status-practice";
-
-      default:
-        return "progress-status-learning";
-
-    }
-
-  }
-
-
-  function createEmptyState(
-    title,
-    description
-  ) {
-
-    const wrapper =
-      document.createElement(
-        "div"
-      );
-
-
-    wrapper.className =
-      "progress-empty-state";
-
-
-    const heading =
-      document.createElement(
-        "h4"
-      );
-
-
-    heading.textContent =
-      title;
-
-
-    const paragraph =
-      document.createElement(
-        "p"
-      );
-
-
-    paragraph.textContent =
-      description;
-
-
-    wrapper.appendChild(
-      heading
-    );
-
-    wrapper.appendChild(
-      paragraph
-    );
-
-
-    return wrapper;
-
-  }
-
-
-  /* =======================================================
-     CATEGORY PROGRESS
+     PROGRESS DASHBOARD
      ======================================================= */
 
   function renderCategoryProgress(
@@ -2308,15 +3593,6 @@ document.addEventListener("DOMContentLoaded", () => {
           `${category.correct} correct out of ${category.attempted} attempted • Tutor help: ${category.tutorUses}`;
 
 
-        textArea.appendChild(
-          name
-        );
-
-        textArea.appendChild(
-          details
-        );
-
-
         const badge =
           document.createElement(
             "span"
@@ -2328,15 +3604,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         badge.textContent =
           category.status;
-
-
-        top.appendChild(
-          textArea
-        );
-
-        top.appendChild(
-          badge
-        );
 
 
         const bar =
@@ -2362,6 +3629,24 @@ document.addEventListener("DOMContentLoaded", () => {
           `${safePercent(category.accuracy)}%`;
 
 
+        textArea.appendChild(
+          name
+        );
+
+        textArea.appendChild(
+          details
+        );
+
+
+        top.appendChild(
+          textArea
+        );
+
+        top.appendChild(
+          badge
+        );
+
+
         bar.appendChild(
           fill
         );
@@ -2376,20 +3661,15 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 
-        progressCategoryList
-          .appendChild(
-            item
-          );
+        progressCategoryList.appendChild(
+          item
+        );
 
       }
     );
 
   }
 
-
-  /* =======================================================
-     SKILL PROGRESS
-     ======================================================= */
 
   function renderSkillProgress(
     skills
@@ -2414,18 +3694,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sortedSkills =
       [...skills].sort(
-        (first, second) => {
-
-          const firstAccuracy =
-            first.accuracy ?? 0;
-
-          const secondAccuracy =
-            second.accuracy ?? 0;
-
+        (
+          first,
+          second
+        ) => {
 
           return (
-            firstAccuracy -
-            secondAccuracy
+            (first.accuracy ?? 0) -
+            (second.accuracy ?? 0)
           );
 
         }
@@ -2464,15 +3740,8 @@ document.addEventListener("DOMContentLoaded", () => {
         stats.className =
           "progress-skill-stats";
 
-
-        const accuracy =
-          skill.accuracy === null
-            ? 0
-            : skill.accuracy;
-
-
         stats.textContent =
-          `${accuracy}% accuracy • ${skill.correct}/${skill.attempted} correct • Tutor help: ${skill.tutorUses}`;
+          `${skill.accuracy ?? 0}% accuracy • ${skill.correct}/${skill.attempted} correct • Tutor help: ${skill.tutorUses}`;
 
 
         const badge =
@@ -2508,7 +3777,7 @@ document.addEventListener("DOMContentLoaded", () => {
           `progress-bar-fill ${getStatusClass(skill.status)}`;
 
         fill.style.width =
-          `${safePercent(accuracy)}%`;
+          `${safePercent(skill.accuracy)}%`;
 
 
         bar.appendChild(
@@ -2533,20 +3802,15 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 
-        progressSkillList
-          .appendChild(
-            item
-          );
+        progressSkillList.appendChild(
+          item
+        );
 
       }
     );
 
   }
 
-
-  /* =======================================================
-     TEST HISTORY
-     ======================================================= */
 
   function renderTestHistory(
     history
@@ -2560,7 +3824,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       progressTestHistory.appendChild(
         createEmptyState(
-          "No completed tests yet",
+          "No completed sessions yet",
           "Finish a practice session to add it to your history."
         )
       );
@@ -2569,113 +3833,110 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    const recentHistory =
-      [...history]
-        .reverse()
-        .slice(
-          0,
-          10
-        );
+    [
+      ...history
+    ]
+      .reverse()
+      .slice(
+        0,
+        10
+      )
+      .forEach(
+        (
+          test,
+          index
+        ) => {
+
+          const item =
+            document.createElement(
+              "article"
+            );
 
 
-    recentHistory.forEach(
-      (test, index) => {
+          item.className =
+            "progress-history-item";
 
-        const item =
-          document.createElement(
-            "article"
+
+          const main =
+            document.createElement(
+              "div"
+            );
+
+
+          main.className =
+            "progress-history-main";
+
+
+          const heading =
+            document.createElement(
+              "strong"
+            );
+
+
+          heading.textContent =
+            `Practice Session ${history.length - index}`;
+
+
+          const date =
+            document.createElement(
+              "span"
+            );
+
+
+          const completedDate =
+            new Date(
+              test.completedAt
+            );
+
+
+          date.textContent =
+            Number.isNaN(
+              completedDate.getTime()
+            )
+              ? `${test.correct} out of ${test.total} correct`
+              : `${completedDate.toLocaleDateString()} • ${test.correct} out of ${test.total} correct`;
+
+
+          main.appendChild(
+            heading
+          );
+
+          main.appendChild(
+            date
           );
 
 
-        item.className =
-          "progress-history-item";
+          const score =
+            document.createElement(
+              "div"
+            );
 
 
-        const main =
-          document.createElement(
-            "div"
+          score.className =
+            "progress-history-score";
+
+          score.textContent =
+            `${test.score}%`;
+
+
+          item.appendChild(
+            main
+          );
+
+          item.appendChild(
+            score
           );
 
 
-        main.className =
-          "progress-history-main";
-
-
-        const heading =
-          document.createElement(
-            "strong"
-          );
-
-
-        heading.textContent =
-          `Practice Session ${history.length - index}`;
-
-
-        const date =
-          document.createElement(
-            "span"
-          );
-
-
-        const completedDate =
-          new Date(
-            test.completedAt
-          );
-
-
-        date.textContent =
-          Number.isNaN(
-            completedDate.getTime()
-          )
-            ? `${test.correct} out of ${test.total} correct`
-            : `${completedDate.toLocaleDateString()} • ${test.correct} out of ${test.total} correct`;
-
-
-        main.appendChild(
-          heading
-        );
-
-        main.appendChild(
-          date
-        );
-
-
-        const score =
-          document.createElement(
-            "div"
-          );
-
-
-        score.className =
-          "progress-history-score";
-
-        score.textContent =
-          `${test.score}%`;
-
-
-        item.appendChild(
-          main
-        );
-
-        item.appendChild(
-          score
-        );
-
-
-        progressTestHistory
-          .appendChild(
+          progressTestHistory.appendChild(
             item
           );
 
-      }
-    );
+        }
+      );
 
   }
 
-
-  /* =======================================================
-     PROGRESS DASHBOARD
-     ======================================================= */
 
   function renderProgressDashboard() {
 
@@ -2714,25 +3975,21 @@ document.addEventListener("DOMContentLoaded", () => {
         dashboard.strongestCategory;
 
 
-      progressStrongestCategory
-        .textContent =
-          strongest.name;
+      progressStrongestCategory.textContent =
+        strongest.name;
 
 
-      progressStrongestDescription
-        .textContent =
-          `${strongest.accuracy}% accuracy with ${strongest.correct} correct out of ${strongest.attempted} attempted.`;
+      progressStrongestDescription.textContent =
+        `${strongest.accuracy}% accuracy with ${strongest.correct} correct out of ${strongest.attempted}.`;
 
     } else {
 
-      progressStrongestCategory
-        .textContent =
-          "Complete a few questions first";
+      progressStrongestCategory.textContent =
+        "Complete a few questions first";
 
 
-      progressStrongestDescription
-        .textContent =
-          "Your strongest TSIA2 category will appear here.";
+      progressStrongestDescription.textContent =
+        "Your strongest area will appear here.";
 
     }
 
@@ -2745,25 +4002,21 @@ document.addEventListener("DOMContentLoaded", () => {
         dashboard.weakestCategory;
 
 
-      progressWeakestCategory
-        .textContent =
-          weakest.name;
+      progressWeakestCategory.textContent =
+        weakest.name;
 
 
-      progressWeakestDescription
-        .textContent =
-          `${weakest.accuracy}% accuracy. This area should receive extra practice.`;
+      progressWeakestDescription.textContent =
+        `${weakest.accuracy}% accuracy. This area should receive extra practice.`;
 
     } else {
 
-      progressWeakestCategory
-        .textContent =
-          "Complete a few questions first";
+      progressWeakestCategory.textContent =
+        "Complete a few questions first";
 
 
-      progressWeakestDescription
-        .textContent =
-          "The category needing the most attention will appear here.";
+      progressWeakestDescription.textContent =
+        "The area needing attention will appear here.";
 
     }
 
@@ -2772,27 +4025,20 @@ document.addEventListener("DOMContentLoaded", () => {
       dashboard.weakestSkill
     ) {
 
-      const weakestSkill =
-        dashboard.weakestSkill;
-
-
       recommendedSkill =
-        weakestSkill.name;
+        dashboard.weakestSkill.name;
 
 
-      progressWeakestSkill
-        .textContent =
-          weakestSkill.name;
+      progressWeakestSkill.textContent =
+        recommendedSkill;
 
 
-      progressNextDescription
-        .textContent =
-          `${weakestSkill.accuracy}% accuracy across ${weakestSkill.attempted} attempts. Practice this skill next.`;
+      progressNextDescription.textContent =
+        `${dashboard.weakestSkill.accuracy}% accuracy across ${dashboard.weakestSkill.attempted} attempts. Practice this skill next.`;
 
 
-      practiceRecommendedButton
-        .disabled =
-          false;
+      practiceRecommendedButton.disabled =
+        false;
 
     } else {
 
@@ -2800,19 +4046,16 @@ document.addEventListener("DOMContentLoaded", () => {
         null;
 
 
-      progressWeakestSkill
-        .textContent =
-          "Keep practicing";
+      progressWeakestSkill.textContent =
+        "Keep practicing";
 
 
-      progressNextDescription
-        .textContent =
-          "Your recommended individual skill will appear here.";
+      progressNextDescription.textContent =
+        "Your recommended skill will appear here.";
 
 
-      practiceRecommendedButton
-        .disabled =
-          true;
+      practiceRecommendedButton.disabled =
+        true;
 
     }
 
@@ -2833,10 +4076,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
-  /* =======================================================
-     RESET PROGRESS
-     ======================================================= */
 
   function handleResetProgress() {
 
@@ -2874,8 +4113,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function calculateExpression() {
 
     const expression =
-      calculatorDisplay.value
-        .trim();
+      calculatorDisplay.value.trim();
 
 
     if (!expression) {
@@ -2963,11 +4201,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
 
       calculatorDisplay.value =
-        calculatorDisplay.value
-          .slice(
-            0,
-            -1
-          );
+        calculatorDisplay.value.slice(
+          0,
+          -1
+        );
 
       return;
     }
@@ -2997,55 +4234,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  calculatorButtons.addEventListener(
-    "click",
-    event => {
-
-      const button =
-        event.target.closest(
-          "button"
-        );
-
-
-      if (
-        !button ||
-        !calculatorButtons.contains(
-          button
-        )
-      ) {
-
-        return;
-
-      }
-
-
-      handleCalculatorButton(
-        button
-      );
-
-    }
-  );
-
-
-  calculatorDisplay.addEventListener(
-    "keydown",
-    event => {
-
-      if (
-        event.key ===
-        "Enter"
-      ) {
-
-        event.preventDefault();
-
-        calculateExpression();
-
-      }
-
-    }
-  );
-
-
   /* =======================================================
      EVENT LISTENERS
      ======================================================= */
@@ -3053,6 +4241,18 @@ document.addEventListener("DOMContentLoaded", () => {
   newTestButton.addEventListener(
     "click",
     startNewTest
+  );
+
+
+  homeDiagnosticButton.addEventListener(
+    "click",
+    () => {
+
+      showSection(
+        "diagnostic"
+      );
+
+    }
   );
 
 
@@ -3068,6 +4268,64 @@ document.addEventListener("DOMContentLoaded", () => {
 
       showSection(
         "skills"
+      );
+
+    }
+  );
+
+
+  startDiagnosticButton.addEventListener(
+    "click",
+    startDiagnostic
+  );
+
+
+  diagnosticCheckAnswerButton.addEventListener(
+    "click",
+    checkDiagnosticAnswer
+  );
+
+
+  diagnosticNextQuestionButton.addEventListener(
+    "click",
+    nextDiagnosticQuestion
+  );
+
+
+  retakeDiagnosticButton.addEventListener(
+    "click",
+    resetDiagnosticScreen
+  );
+
+
+  diagnosticPracticeButton.addEventListener(
+    "click",
+    () => {
+
+      if (
+        !diagnosticRecommendedSkill
+      ) {
+
+        return;
+
+      }
+
+
+      createAdaptiveSkillSession(
+        diagnosticRecommendedSkill,
+        "recommended"
+      );
+
+    }
+  );
+
+
+  diagnosticViewProgressButton.addEventListener(
+    "click",
+    () => {
+
+      showSection(
+        "progress"
       );
 
     }
@@ -3166,23 +4424,72 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 
-  practiceRecommendedButton
-    .addEventListener(
-      "click",
-      startRecommendedPractice
-    );
+  practiceRecommendedButton.addEventListener(
+    "click",
+    startRecommendedPractice
+  );
 
 
-  resetProgressButton
-    .addEventListener(
-      "click",
-      handleResetProgress
-    );
+  resetProgressButton.addEventListener(
+    "click",
+    handleResetProgress
+  );
+
+
+  calculatorButtons.addEventListener(
+    "click",
+    event => {
+
+      const button =
+        event.target.closest(
+          "button"
+        );
+
+
+      if (
+        !button ||
+        !calculatorButtons.contains(
+          button
+        )
+      ) {
+
+        return;
+
+      }
+
+
+      handleCalculatorButton(
+        button
+      );
+
+    }
+  );
+
+
+  calculatorDisplay.addEventListener(
+    "keydown",
+    event => {
+
+      if (
+        event.key ===
+        "Enter"
+      ) {
+
+        event.preventDefault();
+
+        calculateExpression();
+
+      }
+
+    }
+  );
 
 
   /* =======================================================
      INITIAL APP STATE
      ======================================================= */
+
+  resetDiagnosticScreen();
 
   renderProgressDashboard();
 
