@@ -69,43 +69,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let recommendedCategory = null;
 
+  let recommendedSkill = null;
+
 
   /* =======================================================
      GENERAL ELEMENTS
      ======================================================= */
 
   const newTestButton =
-    document.getElementById("new-test-btn");
+    document.getElementById(
+      "new-test-btn"
+    );
 
   const homeStartTestButton =
-    document.getElementById("home-start-test");
+    document.getElementById(
+      "home-start-test"
+    );
 
   const homePracticeButton =
-    document.getElementById("home-practice");
+    document.getElementById(
+      "home-practice"
+    );
 
   const navButtons =
-    document.querySelectorAll(".nav-button");
+    document.querySelectorAll(
+      ".nav-button"
+    );
 
 
   const sections = {
 
     home:
-      document.getElementById("home-section"),
+      document.getElementById(
+        "home-section"
+      ),
 
     test:
-      document.getElementById("test-section"),
+      document.getElementById(
+        "test-section"
+      ),
 
     tutor:
-      document.getElementById("tutor-section"),
+      document.getElementById(
+        "tutor-section"
+      ),
 
     progress:
-      document.getElementById("progress-section"),
+      document.getElementById(
+        "progress-section"
+      ),
 
     calculator:
-      document.getElementById("calculator-section"),
+      document.getElementById(
+        "calculator-section"
+      ),
 
     resources:
-      document.getElementById("resources-section")
+      document.getElementById(
+        "resources-section"
+      )
 
   };
 
@@ -115,31 +137,49 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================= */
 
   const questionProgress =
-    document.getElementById("question-progress");
+    document.getElementById(
+      "question-progress"
+    );
 
   const correctCount =
-    document.getElementById("correct-count");
+    document.getElementById(
+      "correct-count"
+    );
 
   const questionCategory =
-    document.getElementById("question-category");
+    document.getElementById(
+      "question-category"
+    );
 
   const questionText =
-    document.getElementById("question-text");
+    document.getElementById(
+      "question-text"
+    );
 
   const answerContainer =
-    document.getElementById("answer-container");
+    document.getElementById(
+      "answer-container"
+    );
 
   const answerFeedback =
-    document.getElementById("answer-feedback");
+    document.getElementById(
+      "answer-feedback"
+    );
 
   const checkAnswerButton =
-    document.getElementById("check-answer-btn");
+    document.getElementById(
+      "check-answer-btn"
+    );
 
   const questionHelpButton =
-    document.getElementById("question-help-btn");
+    document.getElementById(
+      "question-help-btn"
+    );
 
   const nextQuestionButton =
-    document.getElementById("next-question-btn");
+    document.getElementById(
+      "next-question-btn"
+    );
 
 
   /* =======================================================
@@ -147,22 +187,34 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================= */
 
   const tutorQuestion =
-    document.getElementById("tutor-question");
+    document.getElementById(
+      "tutor-question"
+    );
 
   const tutorResponse =
-    document.getElementById("tutor-response");
+    document.getElementById(
+      "tutor-response"
+    );
 
   const hintButton =
-    document.getElementById("hint-btn");
+    document.getElementById(
+      "hint-btn"
+    );
 
   const stepButton =
-    document.getElementById("step-btn");
+    document.getElementById(
+      "step-btn"
+    );
 
   const explainButton =
-    document.getElementById("explain-btn");
+    document.getElementById(
+      "explain-btn"
+    );
 
   const exampleButton =
-    document.getElementById("example-btn");
+    document.getElementById(
+      "example-btn"
+    );
 
   const dontUnderstandButton =
     document.getElementById(
@@ -170,7 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   const tutorInput =
-    document.getElementById("tutor-input");
+    document.getElementById(
+      "tutor-input"
+    );
 
   const sendTutorMessageButton =
     document.getElementById(
@@ -292,14 +346,19 @@ document.addEventListener("DOMContentLoaded", () => {
      NAVIGATION
      ======================================================= */
 
-  function showSection(sectionName) {
+  function showSection(
+    sectionName
+  ) {
 
-    Object.entries(sections).forEach(
+    Object.entries(
+      sections
+    ).forEach(
       ([name, section]) => {
 
         if (!section) {
           return;
         }
+
 
         section.classList.toggle(
           "hidden",
@@ -310,18 +369,23 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    navButtons.forEach(button => {
+    navButtons.forEach(
+      button => {
 
-      button.classList.toggle(
-        "active",
-        button.dataset.section ===
-          sectionName
-      );
+        button.classList.toggle(
+          "active",
+          button.dataset.section ===
+            sectionName
+        );
 
-    });
+      }
+    );
 
 
-    if (sectionName === "progress") {
+    if (
+      sectionName ===
+      "progress"
+    ) {
 
       renderProgressDashboard();
 
@@ -336,20 +400,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  navButtons.forEach(button => {
+  navButtons.forEach(
+    button => {
 
-    button.addEventListener(
-      "click",
-      () => {
+      button.addEventListener(
+        "click",
+        () => {
 
-        showSection(
-          button.dataset.section
-        );
+          showSection(
+            button.dataset.section
+          );
 
-      }
-    );
+        }
+      );
 
-  });
+    }
+  );
 
 
   /* =======================================================
@@ -358,9 +424,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getCurrentQuestion() {
 
-    if (!currentTest.length) {
+    if (
+      !currentTest.length
+    ) {
+
       return null;
+
     }
+
 
     return (
       currentTest[
@@ -385,7 +456,9 @@ document.addEventListener("DOMContentLoaded", () => {
       !question ||
       tutorUseRecordedForQuestion
     ) {
+
       return;
+
     }
 
 
@@ -396,6 +469,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorUseRecordedForQuestion =
       true;
+
+  }
+
+
+  /* =======================================================
+     RESET TEST STATE
+     ======================================================= */
+
+  function resetTestState() {
+
+    currentQuestionIndex = 0;
+
+    selectedAnswer = null;
+
+    correctAnswers = 0;
+
+    answered = false;
+
+    testStarted = true;
+
+    testCompleted = false;
+
+    tutorHelpLevel = 0;
+
+    tutorIsLoading = false;
+
+    tutorUseRecordedForQuestion =
+      false;
+
+
+    correctCount.textContent =
+      "0";
 
   }
 
@@ -418,6 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
         error
       );
 
+
       questionText.textContent =
         "There was a problem creating the test.";
 
@@ -425,31 +531,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    practiceMode = "test";
+    practiceMode =
+      "test";
 
-    currentQuestionIndex = 0;
+    recommendedCategory =
+      null;
 
-    selectedAnswer = null;
-
-    correctAnswers = 0;
-
-    answered = false;
-
-    testStarted = true;
-
-    testCompleted = false;
-
-    tutorHelpLevel = 0;
-
-    tutorIsLoading = false;
-
-    tutorUseRecordedForQuestion = false;
+    recommendedSkill =
+      null;
 
 
-    correctCount.textContent = "0";
+    resetTestState();
 
 
-    showSection("test");
+    showSection(
+      "test"
+    );
+
 
     renderQuestion();
 
@@ -457,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     START RECOMMENDED PRACTICE
+     START SKILL-SPECIFIC PRACTICE
      ======================================================= */
 
   function startRecommendedPractice() {
@@ -469,11 +567,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const weakestCategory =
       dashboard.weakestCategory;
 
+    const weakestSkill =
+      dashboard.weakestSkill;
 
-    if (!weakestCategory) {
+
+    if (
+      !weakestCategory ||
+      !weakestSkill
+    ) {
 
       progressStatusMessage.textContent =
-        "Answer a few questions first so the platform can recommend an area.";
+        "Answer a few questions first so the platform can recommend a skill.";
+
+      return;
+    }
+
+
+    if (
+      typeof engine
+        .generateSkillPracticeQuestion !==
+      "function"
+    ) {
+
+      progressStatusMessage.textContent =
+        "The skill-specific question generator has not loaded yet. Refresh the page and try again.";
 
       return;
     }
@@ -482,6 +599,9 @@ document.addEventListener("DOMContentLoaded", () => {
     recommendedCategory =
       weakestCategory.name;
 
+    recommendedSkill =
+      weakestSkill.name;
+
 
     try {
 
@@ -489,49 +609,42 @@ document.addEventListener("DOMContentLoaded", () => {
         Array.from(
           { length: 10 },
           () =>
-            engine.generatePracticeQuestion(
-              recommendedCategory
-            )
+            engine
+              .generateSkillPracticeQuestion(
+                recommendedSkill
+              )
         );
 
     } catch (error) {
 
       console.error(
-        "Could not create recommended practice:",
+        "Could not create skill practice:",
         error
       );
 
+
       progressStatusMessage.textContent =
-        "Recommended practice could not be created.";
+        "Recommended skill practice could not be created.";
 
       return;
     }
 
 
-    practiceMode = "recommended";
-
-    currentQuestionIndex = 0;
-
-    selectedAnswer = null;
-
-    correctAnswers = 0;
-
-    answered = false;
-
-    testStarted = true;
-
-    testCompleted = false;
-
-    tutorHelpLevel = 0;
-
-    tutorIsLoading = false;
-
-    tutorUseRecordedForQuestion = false;
+    practiceMode =
+      "recommended";
 
 
-    correctCount.textContent = "0";
+    progressStatusMessage.textContent =
+      "";
 
-    showSection("test");
+
+    resetTestState();
+
+
+    showSection(
+      "test"
+    );
+
 
     renderQuestion();
 
@@ -565,7 +678,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorIsLoading = false;
 
-    tutorUseRecordedForQuestion = false;
+    tutorUseRecordedForQuestion =
+      false;
 
 
     questionProgress.textContent =
@@ -577,17 +691,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     questionCategory.textContent =
-      question.category;
+      practiceMode === "recommended"
+        ? `${question.category} • ${question.skill}`
+        : question.category;
 
 
     questionText.textContent =
       question.question;
 
 
-    answerContainer.innerHTML = "";
+    answerContainer.innerHTML =
+      "";
 
 
-    answerFeedback.textContent = "";
+    answerFeedback.textContent =
+      "";
 
     answerFeedback.className =
       "feedback";
@@ -602,58 +720,69 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    question.choices.forEach(choice => {
+    question.choices.forEach(
+      choice => {
 
-      const button =
-        document.createElement("button");
-
-
-      button.type = "button";
-
-      button.className =
-        "answer-button";
-
-      button.textContent = choice;
-
-
-      button.addEventListener(
-        "click",
-        () => {
-
-          if (answered) {
-            return;
-          }
-
-
-          selectedAnswer = choice;
-
-
-          document
-            .querySelectorAll(
-              ".answer-button"
-            )
-            .forEach(answerButton => {
-
-              answerButton.classList.remove(
-                "selected"
-              );
-
-            });
-
-
-          button.classList.add(
-            "selected"
+        const button =
+          document.createElement(
+            "button"
           );
 
-        }
-      );
+
+        button.type =
+          "button";
+
+        button.className =
+          "answer-button";
+
+        button.textContent =
+          choice;
 
 
-      answerContainer.appendChild(
-        button
-      );
+        button.addEventListener(
+          "click",
+          () => {
 
-    });
+            if (answered) {
+              return;
+            }
+
+
+            selectedAnswer =
+              choice;
+
+
+            document
+              .querySelectorAll(
+                ".answer-button"
+              )
+              .forEach(
+                answerButton => {
+
+                  answerButton
+                    .classList
+                    .remove(
+                      "selected"
+                    );
+
+                }
+              );
+
+
+            button.classList.add(
+              "selected"
+            );
+
+          }
+        );
+
+
+        answerContainer.appendChild(
+          button
+        );
+
+      }
+    );
 
 
     updateTutorForQuestion();
@@ -694,11 +823,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (answered) {
+
       return;
+
     }
 
 
-    if (selectedAnswer === null) {
+    if (
+      selectedAnswer === null
+    ) {
 
       answerFeedback.textContent =
         "Choose an answer before checking.";
@@ -736,11 +869,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       correctAnswers++;
 
+
       correctCount.textContent =
         correctAnswers;
 
+
       answerFeedback.textContent =
         "Correct! Nice work.";
+
 
       answerFeedback.className =
         "feedback correct";
@@ -749,6 +885,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       answerFeedback.textContent =
         "Not quite. That is okay. Use the AI Tutor if you want help understanding the problem.";
+
 
       answerFeedback.className =
         "feedback incorrect";
@@ -760,41 +897,43 @@ document.addEventListener("DOMContentLoaded", () => {
       .querySelectorAll(
         ".answer-button"
       )
-      .forEach(button => {
+      .forEach(
+        button => {
 
-        const value =
-          button.textContent;
+          const value =
+            button.textContent;
 
 
-        if (
-          answersMatch(
-            value,
-            question.answer
-          )
-        ) {
+          if (
+            answersMatch(
+              value,
+              question.answer
+            )
+          ) {
 
-          button.classList.add(
-            "correct"
-          );
+            button.classList.add(
+              "correct"
+            );
+
+          }
+
+
+          if (
+            answersMatch(
+              value,
+              selectedAnswer
+            ) &&
+            !isCorrect
+          ) {
+
+            button.classList.add(
+              "incorrect"
+            );
+
+          }
 
         }
-
-
-        if (
-          answersMatch(
-            value,
-            selectedAnswer
-          ) &&
-          !isCorrect
-        ) {
-
-          button.classList.add(
-            "incorrect"
-          );
-
-        }
-
-      });
+      );
 
 
     checkAnswerButton.classList.add(
@@ -878,17 +1017,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     questionCategory.textContent =
       practiceMode === "recommended"
-        ? "Recommended Practice Complete"
+        ? "Skill Practice Complete"
         : "Test Complete";
 
 
     questionText.textContent =
       practiceMode === "recommended"
-        ? `You completed targeted practice in ${recommendedCategory}.`
+        ? `You completed targeted practice in ${recommendedSkill}.`
         : "You finished your TSIA2 Math practice test.";
 
 
-    answerContainer.innerHTML = "";
+    answerContainer.innerHTML =
+      "";
 
 
     answerFeedback.className =
@@ -909,10 +1049,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const progressButton =
-      document.createElement("button");
+      document.createElement(
+        "button"
+      );
 
 
-    progressButton.type = "button";
+    progressButton.type =
+      "button";
 
     progressButton.className =
       "primary-button";
@@ -925,28 +1068,50 @@ document.addEventListener("DOMContentLoaded", () => {
       "click",
       () => {
 
-        showSection("progress");
+        showSection(
+          "progress"
+        );
 
       }
     );
 
 
     const restartButton =
-      document.createElement("button");
+      document.createElement(
+        "button"
+      );
 
 
-    restartButton.type = "button";
+    restartButton.type =
+      "button";
 
     restartButton.className =
       "secondary-button";
 
     restartButton.textContent =
-      "Start Another Test";
+      practiceMode === "recommended"
+        ? `Practice ${recommendedSkill} Again`
+        : "Start Another Test";
 
 
     restartButton.addEventListener(
       "click",
-      startNewTest
+      () => {
+
+        if (
+          practiceMode ===
+          "recommended"
+        ) {
+
+          startRecommendedPractice();
+
+        } else {
+
+          startNewTest();
+
+        }
+
+      }
     );
 
 
@@ -976,6 +1141,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tutorQuestion.textContent =
         "Start a practice question to use the tutor.";
 
+
       tutorResponse.textContent =
         "When you need help, I will work through the problem with you.";
 
@@ -1001,10 +1167,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!question) {
 
-      showSection("tutor");
+      showSection(
+        "tutor"
+      );
+
 
       tutorQuestion.textContent =
         "Start a practice test first.";
+
 
       tutorResponse.textContent =
         "Once you have a math problem, I can help you break it into smaller steps.";
@@ -1015,9 +1185,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     recordTutorUseOnce();
 
+
     updateTutorForQuestion();
 
-    showSection("tutor");
+
+    showSection(
+      "tutor"
+    );
 
   }
 
@@ -1039,10 +1213,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     recordTutorUseOnce();
 
+
     tutorHelpLevel++;
 
 
-    if (tutorHelpLevel === 1) {
+    if (
+      tutorHelpLevel === 1
+    ) {
 
       tutorResponse.textContent =
         question.hint;
@@ -1069,11 +1246,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const question =
       getCurrentQuestion();
 
+
     if (!question) {
       return;
     }
 
+
     recordTutorUseOnce();
+
 
     tutorResponse.textContent =
       question.nextStep;
@@ -1086,11 +1266,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const question =
       getCurrentQuestion();
 
+
     if (!question) {
       return;
     }
 
+
     recordTutorUseOnce();
+
 
     tutorResponse.textContent =
       question.explanation;
@@ -1103,11 +1286,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const question =
       getCurrentQuestion();
 
+
     if (!question) {
       return;
     }
 
+
     recordTutorUseOnce();
+
 
     tutorResponse.textContent =
       question.example;
@@ -1120,11 +1306,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const question =
       getCurrentQuestion();
 
+
     if (!question) {
       return;
     }
 
+
     recordTutorUseOnce();
+
 
     tutorResponse.textContent =
       `No problem. Let us back up.\n\n${question.foundation}`;
@@ -1145,7 +1334,11 @@ document.addEventListener("DOMContentLoaded", () => {
       studentMessage.toLowerCase();
 
 
-    if (message.includes("example")) {
+    if (
+      message.includes(
+        "example"
+      )
+    ) {
 
       return question.example;
 
@@ -1159,8 +1352,12 @@ document.addEventListener("DOMContentLoaded", () => {
       message.includes(
         "dont understand"
       ) ||
-      message.includes("confused") ||
-      message.includes("lost")
+      message.includes(
+        "confused"
+      ) ||
+      message.includes(
+        "lost"
+      )
     ) {
 
       return (
@@ -1172,8 +1369,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      message.includes("why") ||
-      message.includes("explain")
+      message.includes(
+        "why"
+      ) ||
+      message.includes(
+        "explain"
+      )
     ) {
 
       return question.explanation;
@@ -1182,9 +1383,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     if (
-      message.includes("next step") ||
-      message.includes("where") ||
-      message.includes("start")
+      message.includes(
+        "next step"
+      ) ||
+      message.includes(
+        "where"
+      ) ||
+      message.includes(
+        "start"
+      )
     ) {
 
       return question.nextStep;
@@ -1230,6 +1437,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tutorResponse.textContent =
         "Type what you are confused about, or use one of the help buttons above.";
 
+
       tutorInput.focus();
 
       return;
@@ -1246,13 +1454,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorIsLoading = true;
 
+
     sendTutorMessageButton.disabled =
       true;
 
     sendTutorMessageButton.textContent =
       "Tutor is thinking...";
 
-    tutorInput.disabled = true;
+
+    tutorInput.disabled =
+      true;
 
 
     tutorResponse.textContent =
@@ -1300,7 +1511,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const timeoutId =
       window.setTimeout(
-        () => controller.abort(),
+        () => {
+
+          controller.abort();
+
+        },
         75000
       );
 
@@ -1311,7 +1526,9 @@ document.addEventListener("DOMContentLoaded", () => {
         await fetch(
           TUTOR_API_URL,
           {
-            method: "POST",
+
+            method:
+              "POST",
 
             headers: {
               "Content-Type":
@@ -1325,14 +1542,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             signal:
               controller.signal
+
           }
         );
 
 
-      window.clearTimeout(timeoutId);
+      window.clearTimeout(
+        timeoutId
+      );
 
 
-      let data = null;
+      let data =
+        null;
 
 
       try {
@@ -1342,7 +1563,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       } catch (error) {
 
-        data = null;
+        data =
+          null;
 
       }
 
@@ -1378,11 +1600,14 @@ document.addEventListener("DOMContentLoaded", () => {
         data.reply.trim();
 
 
-      tutorInput.value = "";
+      tutorInput.value =
+        "";
 
     } catch (error) {
 
-      window.clearTimeout(timeoutId);
+      window.clearTimeout(
+        timeoutId
+      );
 
 
       console.error(
@@ -1400,7 +1625,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       tutorResponse.textContent =
         error &&
-        error.name === "AbortError"
+        error.name ===
+          "AbortError"
           ? "The live tutor took too long to respond.\n\n" +
             fallback
           : fallback;
@@ -1409,13 +1635,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       tutorIsLoading = false;
 
+
       sendTutorMessageButton.disabled =
         false;
 
       sendTutorMessageButton.textContent =
         "Ask Tutor";
 
-      tutorInput.disabled = false;
+
+      tutorInput.disabled =
+        false;
 
       tutorInput.focus();
 
@@ -1425,29 +1654,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     PROGRESS DASHBOARD HELPERS
+     PROGRESS HELPERS
      ======================================================= */
 
-  function safePercent(value) {
+  function safePercent(
+    value
+  ) {
 
     const number =
       Number(value);
 
 
-    if (!Number.isFinite(number)) {
+    if (
+      !Number.isFinite(
+        number
+      )
+    ) {
+
       return 0;
+
     }
 
 
     return Math.max(
       0,
-      Math.min(100, number)
+      Math.min(
+        100,
+        number
+      )
     );
 
   }
 
 
-  function getStatusClass(status) {
+  function getStatusClass(
+    status
+  ) {
 
     switch (status) {
 
@@ -1468,7 +1710,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  function getBadgeClass(status) {
+  function getBadgeClass(
+    status
+  ) {
 
     switch (status) {
 
@@ -1495,7 +1739,9 @@ document.addEventListener("DOMContentLoaded", () => {
   ) {
 
     const wrapper =
-      document.createElement("div");
+      document.createElement(
+        "div"
+      );
 
 
     wrapper.className =
@@ -1503,23 +1749,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const heading =
-      document.createElement("h4");
+      document.createElement(
+        "h4"
+      );
 
 
-    heading.textContent = title;
+    heading.textContent =
+      title;
 
 
     const paragraph =
-      document.createElement("p");
+      document.createElement(
+        "p"
+      );
 
 
     paragraph.textContent =
       description;
 
 
-    wrapper.appendChild(heading);
+    wrapper.appendChild(
+      heading
+    );
 
-    wrapper.appendChild(paragraph);
+    wrapper.appendChild(
+      paragraph
+    );
 
 
     return wrapper;
@@ -1535,7 +1790,8 @@ document.addEventListener("DOMContentLoaded", () => {
     categories
   ) {
 
-    progressCategoryList.innerHTML = "";
+    progressCategoryList.innerHTML =
+      "";
 
 
     if (!categories.length) {
@@ -1551,103 +1807,136 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    categories.forEach(category => {
+    categories.forEach(
+      category => {
 
-      const item =
-        document.createElement("article");
-
-
-      item.className =
-        "progress-category-item";
-
-
-      const top =
-        document.createElement("div");
+        const item =
+          document.createElement(
+            "article"
+          );
 
 
-      top.className =
-        "progress-category-top";
+        item.className =
+          "progress-category-item";
 
 
-      const textArea =
-        document.createElement("div");
+        const top =
+          document.createElement(
+            "div"
+          );
 
 
-      const name =
-        document.createElement("h4");
+        top.className =
+          "progress-category-top";
 
 
-      name.className =
-        "progress-category-name";
-
-      name.textContent =
-        category.name;
-
-
-      const details =
-        document.createElement("div");
+        const textArea =
+          document.createElement(
+            "div"
+          );
 
 
-      details.className =
-        "progress-category-details";
-
-      details.textContent =
-        `${category.correct} correct out of ${category.attempted} attempted • Tutor help: ${category.tutorUses}`;
-
-
-      textArea.appendChild(name);
-
-      textArea.appendChild(details);
+        const name =
+          document.createElement(
+            "h4"
+          );
 
 
-      const badge =
-        document.createElement("span");
+        name.className =
+          "progress-category-name";
+
+        name.textContent =
+          category.name;
 
 
-      badge.className =
-        `progress-status-badge ${getBadgeClass(category.status)}`;
-
-      badge.textContent =
-        category.status;
-
-
-      top.appendChild(textArea);
-
-      top.appendChild(badge);
+        const details =
+          document.createElement(
+            "div"
+          );
 
 
-      const bar =
-        document.createElement("div");
+        details.className =
+          "progress-category-details";
+
+        details.textContent =
+          `${category.correct} correct out of ${category.attempted} attempted • Tutor help: ${category.tutorUses}`;
 
 
-      bar.className =
-        "progress-bar";
+        textArea.appendChild(
+          name
+        );
+
+        textArea.appendChild(
+          details
+        );
 
 
-      const fill =
-        document.createElement("div");
+        const badge =
+          document.createElement(
+            "span"
+          );
 
 
-      fill.className =
-        `progress-bar-fill ${getStatusClass(category.status)}`;
+        badge.className =
+          `progress-status-badge ${getBadgeClass(category.status)}`;
 
-      fill.style.width =
-        `${safePercent(category.accuracy)}%`;
-
-
-      bar.appendChild(fill);
+        badge.textContent =
+          category.status;
 
 
-      item.appendChild(top);
+        top.appendChild(
+          textArea
+        );
 
-      item.appendChild(bar);
+        top.appendChild(
+          badge
+        );
 
 
-      progressCategoryList.appendChild(
-        item
-      );
+        const bar =
+          document.createElement(
+            "div"
+          );
 
-    });
+
+        bar.className =
+          "progress-bar";
+
+
+        const fill =
+          document.createElement(
+            "div"
+          );
+
+
+        fill.className =
+          `progress-bar-fill ${getStatusClass(category.status)}`;
+
+        fill.style.width =
+          `${safePercent(category.accuracy)}%`;
+
+
+        bar.appendChild(
+          fill
+        );
+
+
+        item.appendChild(
+          top
+        );
+
+        item.appendChild(
+          bar
+        );
+
+
+        progressCategoryList
+          .appendChild(
+            item
+          );
+
+      }
+    );
 
   }
 
@@ -1656,9 +1945,12 @@ document.addEventListener("DOMContentLoaded", () => {
      SKILL DASHBOARD
      ======================================================= */
 
-  function renderSkillProgress(skills) {
+  function renderSkillProgress(
+    skills
+  ) {
 
-    progressSkillList.innerHTML = "";
+    progressSkillList.innerHTML =
+      "";
 
 
     if (!skills.length) {
@@ -1676,114 +1968,146 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sortedSkills =
       [...skills].sort(
-        (a, b) => {
+        (first, second) => {
 
-          const aAccuracy =
-            a.accuracy ?? 0;
+          const firstAccuracy =
+            first.accuracy ?? 0;
 
-          const bAccuracy =
-            b.accuracy ?? 0;
+          const secondAccuracy =
+            second.accuracy ?? 0;
 
-          return aAccuracy - bAccuracy;
+
+          return (
+            firstAccuracy -
+            secondAccuracy
+          );
 
         }
       );
 
 
-    sortedSkills.forEach(skill => {
+    sortedSkills.forEach(
+      skill => {
 
-      const item =
-        document.createElement("article");
-
-
-      item.className =
-        "progress-skill-item";
-
-
-      const heading =
-        document.createElement("h4");
+        const item =
+          document.createElement(
+            "article"
+          );
 
 
-      heading.textContent =
-        skill.name;
+        item.className =
+          "progress-skill-item";
 
 
-      const stats =
-        document.createElement("div");
+        const heading =
+          document.createElement(
+            "h4"
+          );
 
 
-      stats.className =
-        "progress-skill-stats";
+        heading.textContent =
+          skill.name;
 
 
-      const accuracy =
-        skill.accuracy === null
-          ? 0
-          : skill.accuracy;
+        const stats =
+          document.createElement(
+            "div"
+          );
 
 
-      stats.textContent =
-        `${accuracy}% accuracy • ${skill.correct}/${skill.attempted} correct • Tutor help: ${skill.tutorUses}`;
+        stats.className =
+          "progress-skill-stats";
 
 
-      const badge =
-        document.createElement("span");
+        const accuracy =
+          skill.accuracy === null
+            ? 0
+            : skill.accuracy;
 
 
-      badge.className =
-        `progress-status-badge ${getBadgeClass(skill.status)}`;
-
-      badge.textContent =
-        skill.status;
+        stats.textContent =
+          `${accuracy}% accuracy • ${skill.correct}/${skill.attempted} correct • Tutor help: ${skill.tutorUses}`;
 
 
-      const bar =
-        document.createElement("div");
+        const badge =
+          document.createElement(
+            "span"
+          );
 
 
-      bar.className =
-        "progress-bar";
+        badge.className =
+          `progress-status-badge ${getBadgeClass(skill.status)}`;
+
+        badge.textContent =
+          skill.status;
 
 
-      const fill =
-        document.createElement("div");
+        const bar =
+          document.createElement(
+            "div"
+          );
 
 
-      fill.className =
-        `progress-bar-fill ${getStatusClass(skill.status)}`;
-
-      fill.style.width =
-        `${safePercent(accuracy)}%`;
+        bar.className =
+          "progress-bar";
 
 
-      bar.appendChild(fill);
+        const fill =
+          document.createElement(
+            "div"
+          );
 
 
-      item.appendChild(heading);
+        fill.className =
+          `progress-bar-fill ${getStatusClass(skill.status)}`;
 
-      item.appendChild(stats);
-
-      item.appendChild(badge);
-
-      item.appendChild(bar);
+        fill.style.width =
+          `${safePercent(accuracy)}%`;
 
 
-      progressSkillList.appendChild(
-        item
-      );
+        bar.appendChild(
+          fill
+        );
 
-    });
+
+        item.appendChild(
+          heading
+        );
+
+        item.appendChild(
+          stats
+        );
+
+        item.appendChild(
+          badge
+        );
+
+        item.appendChild(
+          bar
+        );
+
+
+        progressSkillList
+          .appendChild(
+            item
+          );
+
+      }
+    );
 
   }
 
 
   /* =======================================================
-     TEST HISTORY DASHBOARD
+     TEST HISTORY
      ======================================================= */
 
-  function renderTestHistory(history) {
+  function renderTestHistory(
+    history
+  ) {
 
-    progressTestHistory.innerHTML = "";
+    progressTestHistory.innerHTML =
+      "";
 
 
     if (!history.length) {
@@ -1802,14 +2126,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const recentHistory =
       [...history]
         .reverse()
-        .slice(0, 10);
+        .slice(
+          0,
+          10
+        );
 
 
     recentHistory.forEach(
       (test, index) => {
 
         const item =
-          document.createElement("article");
+          document.createElement(
+            "article"
+          );
 
 
         item.className =
@@ -1817,7 +2146,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         const main =
-          document.createElement("div");
+          document.createElement(
+            "div"
+          );
 
 
         main.className =
@@ -1825,7 +2156,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         const heading =
-          document.createElement("strong");
+          document.createElement(
+            "strong"
+          );
 
 
         heading.textContent =
@@ -1833,11 +2166,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         const date =
-          document.createElement("span");
+          document.createElement(
+            "span"
+          );
 
 
         const completedDate =
-          new Date(test.completedAt);
+          new Date(
+            test.completedAt
+          );
 
 
         date.textContent =
@@ -1848,13 +2185,19 @@ document.addEventListener("DOMContentLoaded", () => {
             : `${completedDate.toLocaleDateString()} • ${test.correct} out of ${test.total} correct`;
 
 
-        main.appendChild(heading);
+        main.appendChild(
+          heading
+        );
 
-        main.appendChild(date);
+        main.appendChild(
+          date
+        );
 
 
         const score =
-          document.createElement("div");
+          document.createElement(
+            "div"
+          );
 
 
         score.className =
@@ -1864,14 +2207,19 @@ document.addEventListener("DOMContentLoaded", () => {
           `${test.score}%`;
 
 
-        item.appendChild(main);
-
-        item.appendChild(score);
-
-
-        progressTestHistory.appendChild(
-          item
+        item.appendChild(
+          main
         );
+
+        item.appendChild(
+          score
+        );
+
+
+        progressTestHistory
+          .appendChild(
+            item
+          );
 
       }
     );
@@ -1880,7 +2228,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RENDER COMPLETE DASHBOARD
+     COMPLETE PROGRESS DASHBOARD
      ======================================================= */
 
   function renderProgressDashboard() {
@@ -1898,7 +2246,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     progressOverallAccuracy.textContent =
-      dashboard.overallAccuracy === null
+      dashboard.overallAccuracy ===
+      null
         ? "0%"
         : `${dashboard.overallAccuracy}%`;
 
@@ -1911,32 +2260,40 @@ document.addEventListener("DOMContentLoaded", () => {
       dashboard.tutorUses;
 
 
-    if (dashboard.strongestCategory) {
+    if (
+      dashboard.strongestCategory
+    ) {
 
       const strongest =
         dashboard.strongestCategory;
 
 
-      progressStrongestCategory.textContent =
-        strongest.name;
+      progressStrongestCategory
+        .textContent =
+          strongest.name;
 
 
-      progressStrongestDescription.textContent =
-        `${strongest.accuracy}% accuracy with ${strongest.correct} correct out of ${strongest.attempted} attempted.`;
+      progressStrongestDescription
+        .textContent =
+          `${strongest.accuracy}% accuracy with ${strongest.correct} correct out of ${strongest.attempted} attempted.`;
 
     } else {
 
-      progressStrongestCategory.textContent =
-        "Complete a few questions first";
+      progressStrongestCategory
+        .textContent =
+          "Complete a few questions first";
 
 
-      progressStrongestDescription.textContent =
-        "Your strongest TSIA2 category will appear here.";
+      progressStrongestDescription
+        .textContent =
+          "Your strongest TSIA2 category will appear here.";
 
     }
 
 
-    if (dashboard.weakestCategory) {
+    if (
+      dashboard.weakestCategory
+    ) {
 
       const weakest =
         dashboard.weakestCategory;
@@ -1946,55 +2303,78 @@ document.addEventListener("DOMContentLoaded", () => {
         weakest.name;
 
 
-      progressWeakestCategory.textContent =
-        weakest.name;
+      progressWeakestCategory
+        .textContent =
+          weakest.name;
 
 
-      progressWeakestDescription.textContent =
-        `${weakest.accuracy}% accuracy. This area should receive extra practice.`;
+      progressWeakestDescription
+        .textContent =
+          `${weakest.accuracy}% accuracy. This area should receive extra practice.`;
 
     } else {
 
-      recommendedCategory = null;
+      recommendedCategory =
+        null;
 
 
-      progressWeakestCategory.textContent =
-        "Complete a few questions first";
+      progressWeakestCategory
+        .textContent =
+          "Complete a few questions first";
 
 
-      progressWeakestDescription.textContent =
-        "The category needing the most attention will appear here.";
+      progressWeakestDescription
+        .textContent =
+          "The category needing the most attention will appear here.";
 
     }
 
 
-    if (dashboard.weakestSkill) {
+    if (
+      dashboard.weakestSkill
+    ) {
 
       const weakestSkill =
         dashboard.weakestSkill;
 
 
-      progressWeakestSkill.textContent =
+      recommendedSkill =
         weakestSkill.name;
 
 
-      progressNextDescription.textContent =
-        `${weakestSkill.accuracy}% accuracy across ${weakestSkill.attempted} attempts. Practice this skill next.`;
+      progressWeakestSkill
+        .textContent =
+          weakestSkill.name;
 
-      practiceRecommendedButton.disabled =
-        false;
+
+      progressNextDescription
+        .textContent =
+          `${weakestSkill.accuracy}% accuracy across ${weakestSkill.attempted} attempts. Practice this skill next.`;
+
+
+      practiceRecommendedButton
+        .disabled =
+          false;
 
     } else {
 
-      progressWeakestSkill.textContent =
-        "Keep practicing";
+      recommendedSkill =
+        null;
 
 
-      progressNextDescription.textContent =
-        "Your recommended individual skill will appear here.";
+      progressWeakestSkill
+        .textContent =
+          "Keep practicing";
 
-      practiceRecommendedButton.disabled =
-        true;
+
+      progressNextDescription
+        .textContent =
+          "Your recommended individual skill will appear here.";
+
+
+      practiceRecommendedButton
+        .disabled =
+          true;
 
     }
 
@@ -2036,6 +2416,13 @@ document.addEventListener("DOMContentLoaded", () => {
     progress.resetProgress();
 
 
+    recommendedCategory =
+      null;
+
+    recommendedSkill =
+      null;
+
+
     progressStatusMessage.textContent =
       "Your saved progress has been reset.";
 
@@ -2052,7 +2439,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function calculateExpression() {
 
     const expression =
-      calculatorDisplay.value.trim();
+      calculatorDisplay.value
+        .trim();
 
 
     if (!expression) {
@@ -2068,7 +2456,11 @@ document.addEventListener("DOMContentLoaded", () => {
       /^[0-9+\-*/().\s]+$/;
 
 
-    if (!safePattern.test(expression)) {
+    if (
+      !safePattern.test(
+        expression
+      )
+    ) {
 
       calculatorResult.textContent =
         "Please use numbers and calculator symbols only.";
@@ -2086,8 +2478,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
       calculatorResult.textContent =
-        typeof result === "number" &&
-        Number.isFinite(result)
+        typeof result ===
+          "number" &&
+        Number.isFinite(
+          result
+        )
           ? `Result: ${result}`
           : "That calculation could not be completed.";
 
@@ -2101,7 +2496,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  function handleCalculatorButton(button) {
+  function handleCalculatorButton(
+    button
+  ) {
 
     const action =
       button.dataset.calc;
@@ -2110,29 +2507,41 @@ document.addEventListener("DOMContentLoaded", () => {
       button.dataset.value;
 
 
-    if (action === "clear") {
-
-      calculatorDisplay.value = "";
-
-      calculatorResult.textContent = "";
-
-      return;
-    }
-
-
-    if (action === "backspace") {
+    if (
+      action ===
+      "clear"
+    ) {
 
       calculatorDisplay.value =
-        calculatorDisplay.value.slice(
-          0,
-          -1
-        );
+        "";
+
+      calculatorResult.textContent =
+        "";
 
       return;
     }
 
 
-    if (action === "equals") {
+    if (
+      action ===
+      "backspace"
+    ) {
+
+      calculatorDisplay.value =
+        calculatorDisplay.value
+          .slice(
+            0,
+            -1
+          );
+
+      return;
+    }
+
+
+    if (
+      action ===
+      "equals"
+    ) {
 
       calculateExpression();
 
@@ -2140,9 +2549,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    if (typeof value === "string") {
+    if (
+      typeof value ===
+      "string"
+    ) {
 
-      calculatorDisplay.value += value;
+      calculatorDisplay.value +=
+        value;
 
     }
 
@@ -2156,20 +2569,27 @@ document.addEventListener("DOMContentLoaded", () => {
       event => {
 
         const button =
-          event.target.closest("button");
+          event.target.closest(
+            "button"
+          );
 
 
         if (
           !button ||
-          !calculatorButtons.contains(
-            button
-          )
+          !calculatorButtons
+            .contains(
+              button
+            )
         ) {
+
           return;
+
         }
 
 
-        handleCalculatorButton(button);
+        handleCalculatorButton(
+          button
+        );
 
       }
     );
@@ -2181,7 +2601,10 @@ document.addEventListener("DOMContentLoaded", () => {
     "keydown",
     event => {
 
-      if (event.key === "Enter") {
+      if (
+        event.key ===
+        "Enter"
+      ) {
 
         event.preventDefault();
 
@@ -2274,7 +2697,8 @@ document.addEventListener("DOMContentLoaded", () => {
     event => {
 
       if (
-        event.key === "Enter" &&
+        event.key ===
+          "Enter" &&
         !event.shiftKey
       ) {
 
@@ -2288,16 +2712,18 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
 
-  practiceRecommendedButton.addEventListener(
-    "click",
-    startRecommendedPractice
-  );
+  practiceRecommendedButton
+    .addEventListener(
+      "click",
+      startRecommendedPractice
+    );
 
 
-  resetProgressButton.addEventListener(
-    "click",
-    handleResetProgress
-  );
+  resetProgressButton
+    .addEventListener(
+      "click",
+      handleResetProgress
+    );
 
 
   /* =======================================================
@@ -2306,6 +2732,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderProgressDashboard();
 
-  showSection("home");
+  showSection(
+    "home"
+  );
 
 });
