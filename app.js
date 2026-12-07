@@ -8,19 +8,18 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   /* =======================================================
-     SETTINGS
+     SETTINGS AND ENGINES
      ======================================================= */
 
   const TUTOR_API_URL =
     "https://tsi2-ai-math-tutor.onrender.com/api/tutor";
 
-
-  /* =======================================================
-     QUESTION ENGINE CHECK
-     ======================================================= */
-
   const engine =
     window.TSIA2QuestionEngine;
+
+  const progress =
+    window.TSIA2Progress;
+
 
   if (!engine) {
 
@@ -32,8 +31,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  if (!progress) {
+
+    console.error(
+      "TSIA2 Progress Engine was not loaded."
+    );
+
+    return;
+  }
+
+
   /* =======================================================
-     APP STATE
+     APPLICATION STATE
      ======================================================= */
 
   let currentTest = [];
@@ -48,9 +57,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let testStarted = false;
 
+  let testCompleted = false;
+
   let tutorHelpLevel = 0;
 
   let tutorIsLoading = false;
+
+  let tutorUseRecordedForQuestion = false;
 
 
   /* =======================================================
@@ -232,33 +245,19 @@ document.addEventListener("DOMContentLoaded", () => {
     sectionName
   ) {
 
-    Object.keys(
+    Object.entries(
       sections
     ).forEach(
-      key => {
-
-        const section =
-          sections[key];
+      ([name, section]) => {
 
         if (!section) {
           return;
         }
 
-        if (
-          key === sectionName
-        ) {
-
-          section.classList.remove(
-            "hidden"
-          );
-
-        } else {
-
-          section.classList.add(
-            "hidden"
-          );
-
-        }
+        section.classList.toggle(
+          "hidden",
+          name !== sectionName
+        );
 
       }
     );
@@ -267,12 +266,9 @@ document.addEventListener("DOMContentLoaded", () => {
     navButtons.forEach(
       button => {
 
-        const buttonSection =
-          button.dataset.section;
-
         button.classList.toggle(
           "active",
-          buttonSection ===
+          button.dataset.section ===
             sectionName
         );
 
@@ -318,11 +314,41 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     }
 
+
     return (
       currentTest[
         currentQuestionIndex
       ] || null
     );
+
+  }
+
+
+  /* =======================================================
+     PROGRESS TRACKING HELPERS
+     ======================================================= */
+
+  function recordTutorUseOnce() {
+
+    const question =
+      getCurrentQuestion();
+
+
+    if (
+      !question ||
+      tutorUseRecordedForQuestion
+    ) {
+      return;
+    }
+
+
+    progress.recordTutorUse(
+      question
+    );
+
+
+    tutorUseRecordedForQuestion =
+      true;
 
   }
 
@@ -362,9 +388,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     testStarted = true;
 
+    testCompleted = false;
+
     tutorHelpLevel = 0;
 
     tutorIsLoading = false;
+
+    tutorUseRecordedForQuestion =
+      false;
 
 
     correctCount.textContent =
@@ -382,7 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RENDER QUESTION
+     RENDER CURRENT QUESTION
      ======================================================= */
 
   function renderQuestion() {
@@ -407,6 +438,9 @@ document.addEventListener("DOMContentLoaded", () => {
     tutorHelpLevel = 0;
 
     tutorIsLoading = false;
+
+    tutorUseRecordedForQuestion =
+      false;
 
 
     questionProgress.textContent =
@@ -452,6 +486,7 @@ document.addEventListener("DOMContentLoaded", () => {
           document.createElement(
             "button"
           );
+
 
         button.type =
           "button";
@@ -515,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     COMPARE ANSWERS
+     ANSWER COMPARISON
      ======================================================= */
 
   function answersMatch(
@@ -546,6 +581,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    /*
+      This prevents the same question from being
+      counted more than once.
+    */
+
     if (answered) {
       return;
     }
@@ -574,14 +614,24 @@ document.addEventListener("DOMContentLoaded", () => {
     answered = true;
 
 
-    const correct =
+    const isCorrect =
       answersMatch(
         selectedAnswer,
         question.answer
       );
 
 
-    if (correct) {
+    /*
+      Store this answer in the progress engine.
+    */
+
+    progress.recordAnswer(
+      question,
+      isCorrect
+    );
+
+
+    if (isCorrect) {
 
       correctAnswers++;
 
@@ -605,49 +655,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    const answerButtons =
-      document.querySelectorAll(
+    document
+      .querySelectorAll(
         ".answer-button"
+      )
+      .forEach(
+        button => {
+
+          const value =
+            button.textContent;
+
+
+          if (
+            answersMatch(
+              value,
+              question.answer
+            )
+          ) {
+
+            button.classList.add(
+              "correct"
+            );
+
+          }
+
+
+          if (
+            answersMatch(
+              value,
+              selectedAnswer
+            ) &&
+            !isCorrect
+          ) {
+
+            button.classList.add(
+              "incorrect"
+            );
+
+          }
+
+        }
       );
-
-
-    answerButtons.forEach(
-      button => {
-
-        const value =
-          button.textContent;
-
-
-        if (
-          answersMatch(
-            value,
-            question.answer
-          )
-        ) {
-
-          button.classList.add(
-            "correct"
-          );
-
-        }
-
-
-        if (
-          answersMatch(
-            value,
-            selectedAnswer
-          ) &&
-          !correct
-        ) {
-
-          button.classList.add(
-            "incorrect"
-          );
-
-        }
-
-      }
-    );
 
 
     checkAnswerButton.classList.add(
@@ -696,10 +744,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function finishTest() {
 
+    if (testCompleted) {
+      return;
+    }
+
+
+    testCompleted = true;
+
     answered = true;
+
 
     const totalQuestions =
       currentTest.length;
+
 
     const percentage =
       Math.round(
@@ -708,6 +765,16 @@ document.addEventListener("DOMContentLoaded", () => {
           totalQuestions
         ) * 100
       );
+
+
+    /*
+      Save this completed test to progress history.
+    */
+
+    progress.recordCompletedTest(
+      correctAnswers,
+      totalQuestions
+    );
 
 
     questionProgress.textContent =
@@ -747,6 +814,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.createElement(
         "button"
       );
+
 
     restartButton.type =
       "button";
@@ -829,6 +897,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    recordTutorUseOnce();
+
     updateTutorForQuestion();
 
     showSection(
@@ -857,6 +927,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    recordTutorUseOnce();
+
     tutorHelpLevel++;
 
 
@@ -883,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     tutorResponse.textContent =
-      `${question.hint} ${question.nextStep}`;
+      `${question.hint}\n\n${question.nextStep}`;
 
   }
 
@@ -902,6 +974,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+
+    recordTutorUseOnce();
 
     tutorResponse.textContent =
       question.nextStep;
@@ -924,6 +998,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    recordTutorUseOnce();
+
     tutorResponse.textContent =
       question.explanation;
 
@@ -944,6 +1020,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+
+    recordTutorUseOnce();
 
     tutorResponse.textContent =
       question.example;
@@ -966,16 +1044,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    recordTutorUseOnce();
+
     tutorResponse.textContent =
-      `No problem. Let us back up. ${question.foundation}`;
+      `No problem. Let us back up.\n\n${question.foundation}`;
 
   }
 
 
   /* =======================================================
-     LOCAL FALLBACK TUTOR
-
-     This runs if the AI backend is unavailable.
+     LOCAL TUTOR FALLBACK
      ======================================================= */
 
   function getLocalTutorFallback(
@@ -1014,7 +1092,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
 
       return (
-        "That is okay. Let us slow down. " +
+        "That is okay. Let us slow down.\n\n" +
         question.foundation
       );
 
@@ -1054,9 +1132,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return (
       "The live AI tutor is temporarily unavailable, " +
-      "but I can still help. " +
+      "but I can still help.\n\n" +
       question.hint +
-      " " +
+      "\n\n" +
       question.nextStep
     );
 
@@ -1064,7 +1142,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     REAL AI TUTOR REQUEST
+     LIVE AI TUTOR
      ======================================================= */
 
   async function handleTutorQuestion() {
@@ -1102,6 +1180,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    recordTutorUseOnce();
+
+
     tutorIsLoading = true;
 
 
@@ -1117,7 +1198,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     tutorResponse.textContent =
-      "The AI tutor is thinking. The first request may take longer if the learning service is waking up.";
+      "The AI tutor is thinking.\n\nThe first request may take longer if the learning service is waking up.";
 
 
     const attemptWasCorrect =
@@ -1230,6 +1311,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? data.error
             : "The AI tutor request failed.";
 
+
         throw new Error(
           serverMessage
         );
@@ -1285,7 +1367,8 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
 
         tutorResponse.textContent =
-          `The live tutor took too long to respond. ${fallback}`;
+          "The live tutor took too long to respond.\n\n" +
+          fallback;
 
       } else {
 
@@ -1446,10 +1529,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* =======================================================
-     CALCULATOR EVENTS
-     ======================================================= */
-
   if (calculatorButtons) {
 
     calculatorButtons.addEventListener(
@@ -1501,7 +1580,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     MAIN BUTTON EVENTS
+     MAIN EVENTS
      ======================================================= */
 
   newTestButton.addEventListener(
@@ -1553,10 +1632,6 @@ document.addEventListener("DOMContentLoaded", () => {
     openTutor
   );
 
-
-  /* =======================================================
-     TUTOR EVENTS
-     ======================================================= */
 
   hintButton.addEventListener(
     "click",
