@@ -992,25 +992,7 @@ document.addEventListener("DOMContentLoaded", () => {
   "";
 
 
-/*
-  Hide the Study Plan before handing control to the
-  existing adaptive-practice button.
-*/
 
-studyPlanSection.classList.add(
-  "hidden"
-);
-
-
-window.setTimeout(
-  () => {
-
-    matchingButton.click();
-
-  },
-  0
-);
-  }
 
 
   /* =======================================================
