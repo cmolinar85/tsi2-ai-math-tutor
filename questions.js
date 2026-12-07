@@ -1,16 +1,26 @@
 /* =========================================================
    TSIA2 AI MATH TUTOR
-   QUESTION ENGINE V2
+   COMPLETE QUESTION ENGINE V3
+   TRUE ADAPTIVE DIFFICULTY
    ========================================================= */
 
 "use strict";
 
 
 /* =========================================================
-   SETTINGS
+   CORE SETTINGS
    ========================================================= */
 
 const TEST_LENGTH = 20;
+
+const QUESTION_HISTORY_KEY =
+  "tsi2_seen_questions_v3";
+
+const DIFFICULTIES = [
+  "Foundational",
+  "Intermediate",
+  "Advanced"
+];
 
 const TSIA2_CATEGORIES = {
   QUANTITATIVE:
@@ -26,40 +36,65 @@ const TSIA2_CATEGORIES = {
     "Probability & Statistics"
 };
 
-const QUESTION_HISTORY_KEY =
-  "tsi2_seen_questions_v2";
-
 
 /* =========================================================
-   RANDOM HELPERS
+   GENERAL HELPERS
    ========================================================= */
 
-function randomInt(min, max) {
+function randomInt(
+  minimum,
+  maximum
+) {
+
   return Math.floor(
-    Math.random() * (max - min + 1)
-  ) + min;
+    Math.random() *
+    (
+      maximum -
+      minimum +
+      1
+    )
+  ) + minimum;
+
 }
 
 
-function randomItem(items) {
+function randomItem(
+  items
+) {
+
   return items[
-    randomInt(0, items.length - 1)
+    randomInt(
+      0,
+      items.length - 1
+    )
   ];
+
 }
 
 
-function shuffle(items) {
-  const copy = [...items];
+function shuffle(
+  items
+) {
+
+  const copy =
+    [...items];
+
 
   for (
-    let index = copy.length - 1;
+    let index =
+      copy.length - 1;
+
     index > 0;
+
     index--
   ) {
+
     const randomIndex =
       Math.floor(
-        Math.random() * (index + 1)
+        Math.random() *
+        (index + 1)
       );
+
 
     [
       copy[index],
@@ -68,35 +103,67 @@ function shuffle(items) {
       copy[randomIndex],
       copy[index]
     ];
+
   }
 
+
   return copy;
+
 }
 
 
-function roundNumber(value, places = 2) {
+function roundNumber(
+  value,
+  decimalPlaces = 2
+) {
+
   const multiplier =
-    Math.pow(10, places);
+    Math.pow(
+      10,
+      decimalPlaces
+    );
+
 
   return Math.round(
     value * multiplier
   ) / multiplier;
+
 }
 
 
-function greatestCommonFactor(a, b) {
-  let first = Math.abs(a);
-  let second = Math.abs(b);
+function greatestCommonFactor(
+  firstNumber,
+  secondNumber
+) {
+
+  let first =
+    Math.abs(
+      firstNumber
+    );
+
+  let second =
+    Math.abs(
+      secondNumber
+    );
+
 
   while (second) {
+
     const remainder =
       first % second;
 
-    first = second;
-    second = remainder;
+
+    first =
+      second;
+
+    second =
+      remainder;
+
   }
 
+
   return first || 1;
+
 }
 
 
@@ -104,16 +171,32 @@ function simplifyFraction(
   numerator,
   denominator
 ) {
+
   const factor =
     greatestCommonFactor(
       numerator,
       denominator
     );
 
+
   return (
     `${numerator / factor}/` +
     `${denominator / factor}`
   );
+
+}
+
+
+function normalizeDifficulty(
+  difficulty
+) {
+
+  return DIFFICULTIES.includes(
+    difficulty
+  )
+    ? difficulty
+    : "Intermediate";
+
 }
 
 
@@ -122,26 +205,45 @@ function simplifyFraction(
    ========================================================= */
 
 function loadQuestionHistory() {
+
   try {
-    const stored =
+
+    const saved =
       localStorage.getItem(
         QUESTION_HISTORY_KEY
       );
 
-    if (!stored) {
+
+    if (!saved) {
+
       return new Set();
+
     }
 
-    const parsed =
-      JSON.parse(stored);
 
-    return Array.isArray(parsed)
+    const parsed =
+      JSON.parse(
+        saved
+      );
+
+
+    return Array.isArray(
+      parsed
+    )
       ? new Set(parsed)
       : new Set();
 
   } catch (error) {
+
+    console.warn(
+      "Question history could not be loaded."
+    );
+
+
     return new Set();
+
   }
+
 }
 
 
@@ -152,122 +254,251 @@ let sessionQuestionHistory =
   new Set();
 
 
-function rememberQuestion(id) {
-  savedQuestionHistory.add(id);
-  sessionQuestionHistory.add(id);
+function questionAlreadyUsed(
+  questionId
+) {
 
-  try {
-    localStorage.setItem(
-      QUESTION_HISTORY_KEY,
-      JSON.stringify(
-        Array.from(
-          savedQuestionHistory
-        ).slice(-3000)
-      )
-    );
-  } catch (error) {
-    console.warn(
-      "Question history could not be saved."
-    );
-  }
+  return (
+    savedQuestionHistory.has(
+      questionId
+    ) ||
+    sessionQuestionHistory.has(
+      questionId
+    )
+  );
+
 }
 
 
-function questionAlreadyUsed(id) {
-  return (
-    savedQuestionHistory.has(id) ||
-    sessionQuestionHistory.has(id)
+function rememberQuestion(
+  questionId
+) {
+
+  savedQuestionHistory.add(
+    questionId
   );
+
+  sessionQuestionHistory.add(
+    questionId
+  );
+
+
+  try {
+
+    const recentHistory =
+      Array.from(
+        savedQuestionHistory
+      ).slice(
+        -4000
+      );
+
+
+    localStorage.setItem(
+      QUESTION_HISTORY_KEY,
+      JSON.stringify(
+        recentHistory
+      )
+    );
+
+  } catch (error) {
+
+    console.warn(
+      "Question history could not be saved."
+    );
+
+  }
+
 }
 
 
 /* =========================================================
-   ANSWER CHOICE HELPERS
+   ANSWER-CHOICE HELPERS
    ========================================================= */
 
 function makeNumberChoices(
-  answer,
+  correctAnswer,
   variation = 6,
   allowNegative = false
 ) {
+
   const choices =
-    new Set([answer]);
+    new Set([
+      correctAnswer
+    ]);
+
 
   let attempts = 0;
 
+
   while (
     choices.size < 4 &&
-    attempts < 200
+    attempts < 250
   ) {
+
     attempts++;
 
-    let wrong;
 
-    if (Number.isInteger(answer)) {
-      wrong =
-        answer +
+    let wrongAnswer;
+
+
+    if (
+      Number.isInteger(
+        correctAnswer
+      )
+    ) {
+
+      wrongAnswer =
+        correctAnswer +
         randomInt(
           -variation,
           variation
         );
+
     } else {
-      wrong =
+
+      wrongAnswer =
         roundNumber(
-          answer +
+          correctAnswer +
           randomInt(
             -variation * 10,
             variation * 10
-          ) / 10
+          ) / 10,
+          2
         );
+
     }
 
-    if (wrong === answer) {
+
+    if (
+      wrongAnswer ===
+      correctAnswer
+    ) {
+
       continue;
+
     }
+
 
     if (
       !allowNegative &&
-      wrong < 0
+      wrongAnswer < 0
     ) {
+
       continue;
+
     }
 
-    choices.add(wrong);
-  }
 
-  let fallback = 1;
-
-  while (choices.size < 4) {
     choices.add(
-      Number.isInteger(answer)
-        ? answer + fallback
-        : roundNumber(
-            answer + fallback
-          )
+      wrongAnswer
     );
 
-    fallback++;
   }
 
+
+  let fallback =
+    1;
+
+
+  while (
+    choices.size < 4
+  ) {
+
+    const fallbackAnswer =
+      Number.isInteger(
+        correctAnswer
+      )
+        ? correctAnswer +
+          fallback
+        : roundNumber(
+            correctAnswer +
+            fallback,
+            2
+          );
+
+
+    if (
+      allowNegative ||
+      fallbackAnswer >= 0
+    ) {
+
+      choices.add(
+        fallbackAnswer
+      );
+
+    }
+
+
+    fallback++;
+
+  }
+
+
   return shuffle(
-    Array.from(choices)
+    Array.from(
+      choices
+    )
   );
+
 }
 
 
 function makeTextChoices(
-  answer,
+  correctAnswer,
   wrongAnswers
 ) {
-  return shuffle([
-    answer,
-    ...wrongAnswers
-      .filter(
-        value =>
-          value !== answer
+
+  const uniqueChoices =
+    new Set([
+      String(
+        correctAnswer
       )
-      .slice(0, 3)
-  ]);
+    ]);
+
+
+  wrongAnswers.forEach(
+    wrongAnswer => {
+
+      if (
+        uniqueChoices.size <
+        4
+      ) {
+
+        uniqueChoices.add(
+          String(
+            wrongAnswer
+          )
+        );
+
+      }
+
+    }
+  );
+
+
+  let fallback =
+    1;
+
+
+  while (
+    uniqueChoices.size < 4
+  ) {
+
+    uniqueChoices.add(
+      `Choice ${fallback}`
+    );
+
+    fallback++;
+
+  }
+
+
+  return shuffle(
+    Array.from(
+      uniqueChoices
+    )
+  );
+
 }
 
 
@@ -289,46 +520,266 @@ function createQuestion({
   example,
   foundation
 }) {
+
   return {
+
     id,
+
     category,
+
     skill,
-    difficulty,
+
+    difficulty:
+      normalizeDifficulty(
+        difficulty
+      ),
+
     question,
+
     choices,
+
     answer,
+
     hint,
+
     nextStep,
+
     explanation,
+
     example,
+
     foundation
+
   };
+
 }
 
 
 /* =========================================================
-   QUANTITATIVE REASONING
+   1. PERCENT
    ========================================================= */
 
-function generatePercentQuestion() {
-  const percent =
+function generatePercentQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const percent =
+      randomItem([
+        10,
+        20,
+        25,
+        50,
+        75
+      ]);
+
+
+    const whole =
+      randomInt(
+        2,
+        20
+      ) * 10;
+
+
+    const answer =
+      roundNumber(
+        whole *
+        percent /
+        100
+      );
+
+
+    return createQuestion({
+
+      id:
+        `percent-foundational-${percent}-${whole}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Percent",
+
+      difficulty,
+
+      question:
+        `What is ${percent}% of ${whole}?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          12
+        ),
+
+      answer,
+
+      hint:
+        `Change ${percent}% into a decimal.`,
+
+      nextStep:
+        `Multiply ${whole} × ${percent / 100}.`,
+
+      explanation:
+        "Percent means an amount out of 100.",
+
+      example:
+        "For example, 25% of 80 is 0.25 × 80.",
+
+      foundation:
+        "A percent compares an amount with 100."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const originalPrice =
+      randomInt(
+        4,
+        30
+      ) * 10;
+
+
+    const discount =
+      randomItem([
+        10,
+        15,
+        20,
+        25,
+        30,
+        40
+      ]);
+
+
+    const discountAmount =
+      roundNumber(
+        originalPrice *
+        discount /
+        100
+      );
+
+
+    const answer =
+      roundNumber(
+        originalPrice -
+        discountAmount
+      );
+
+
+    return createQuestion({
+
+      id:
+        `percent-intermediate-${originalPrice}-${discount}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Percent",
+
+      difficulty,
+
+      question:
+        `An item costs $${originalPrice} and is discounted by ${discount}%. What is the sale price?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          25
+        ),
+
+      answer,
+
+      hint:
+        "First find the amount of the discount.",
+
+      nextStep:
+        `Calculate ${originalPrice} × ${discount / 100}, then subtract the result from ${originalPrice}.`,
+
+      explanation:
+        "A discount is subtracted from the original price.",
+
+      example:
+        "A 20% discount on $100 takes away $20, leaving $80.",
+
+      foundation:
+        "A discount means the price becomes smaller."
+
+    });
+
+  }
+
+
+  const originalValue =
+    randomInt(
+      5,
+      25
+    ) * 10;
+
+
+  const percentIncrease =
     randomItem([
-      5, 10, 15, 20,
-      25, 30, 40, 50,
-      60, 75
+      12,
+      15,
+      18,
+      22,
+      28,
+      35
     ]);
 
-  const whole =
-    randomInt(2, 40) * 10;
+
+  const increasedValue =
+    roundNumber(
+      originalValue *
+      (
+        1 +
+        percentIncrease /
+        100
+      ),
+      2
+    );
+
+
+  const secondChange =
+    randomItem([
+      5,
+      10,
+      12,
+      15
+    ]);
+
 
   const answer =
     roundNumber(
-      whole * percent / 100
+      increasedValue *
+      (
+        1 -
+        secondChange /
+        100
+      ),
+      2
     );
 
+
   return createQuestion({
+
     id:
-      `percent-${percent}-${whole}`,
+      `percent-advanced-${originalValue}-${percentIncrease}-${secondChange}`,
 
     category:
       TSIA2_CATEGORIES.QUANTITATIVE,
@@ -336,122 +787,253 @@ function generatePercentQuestion() {
     skill:
       "Percent",
 
-    difficulty:
-      percent % 10 === 0
-        ? "Foundational"
-        : "Intermediate",
+    difficulty,
 
     question:
-      `What is ${percent}% of ${whole}?`,
+      `A value of ${originalValue} increases by ${percentIncrease}% and then decreases by ${secondChange}%. What is the final value?`,
 
     choices:
       makeNumberChoices(
         answer,
+        25
+      ),
+
+    answer,
+
+    hint:
+      "Apply the two percent changes one at a time.",
+
+    nextStep:
+      `First multiply ${originalValue} by ${1 + percentIncrease / 100}. Then multiply that result by ${1 - secondChange / 100}.`,
+
+    explanation:
+      "Successive percent changes use the updated value after the first change.",
+
+    example:
+      "A 10% increase followed by a 10% decrease does not return to the original value.",
+
+    foundation:
+      "Each percent change is based on the value that exists at that moment."
+
+  });
+
+}
+
+
+/* =========================================================
+   2. RATES
+   ========================================================= */
+
+function generateRatesQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const rate =
+      randomInt(
+        2,
         15
-      ),
-
-    answer,
-
-    hint:
-      `Change ${percent}% into a decimal.`,
-
-    nextStep:
-      `Compute ${percent} ÷ 100, then multiply by ${whole}.`,
-
-    explanation:
-      "Percent means an amount out of 100.",
-
-    example:
-      "For 25% of 80, use 0.25 × 80.",
-
-    foundation:
-      "A percent is a fraction with 100 as the whole."
-  });
-}
+      );
 
 
-function generatePercentChangeQuestion() {
-  const original =
-    randomInt(4, 30) * 10;
+    const time =
+      randomInt(
+        2,
+        18
+      );
 
-  const percent =
-    randomItem([
-      10, 20, 25, 30, 40
-    ]);
 
-  const direction =
-    randomItem([
-      "increase",
-      "decrease"
-    ]);
+    const answer =
+      rate *
+      time;
 
-  const change =
-    original * percent / 100;
+
+    return createQuestion({
+
+      id:
+        `rates-foundational-${rate}-${time}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Rates",
+
+      difficulty,
+
+      question:
+        `A machine makes ${rate} parts per minute. How many parts does the machine make in ${time} minutes?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          18
+        ),
+
+      answer,
+
+      hint:
+        "Multiply the amount made each minute by the number of minutes.",
+
+      nextStep:
+        `Use ${rate} × ${time}.`,
+
+      explanation:
+        "Rate × time gives the total amount.",
+
+      example:
+        "Five parts per minute for four minutes gives 5 × 4.",
+
+      foundation:
+        "A rate tells how much happens during one unit."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const numberOfItems =
+      randomInt(
+        3,
+        12
+      );
+
+
+    const unitCost =
+      randomInt(
+        2,
+        18
+      );
+
+
+    const totalCost =
+      numberOfItems *
+      unitCost;
+
+
+    const requestedItems =
+      randomInt(
+        2,
+        10
+      );
+
+
+    const answer =
+      requestedItems *
+      unitCost;
+
+
+    return createQuestion({
+
+      id:
+        `rates-intermediate-${numberOfItems}-${totalCost}-${requestedItems}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Rates",
+
+      difficulty,
+
+      question:
+        `${numberOfItems} identical items cost $${totalCost}. At the same rate, how much will ${requestedItems} items cost?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          15
+        ),
+
+      answer,
+
+      hint:
+        "Find the price of one item first.",
+
+      nextStep:
+        `Divide ${totalCost} by ${numberOfItems}, then multiply by ${requestedItems}.`,
+
+      explanation:
+        "Find the unit rate before scaling to a new quantity.",
+
+      example:
+        "If 4 items cost $20, one item costs $5.",
+
+      foundation:
+        "A unit rate tells the amount for exactly one unit."
+
+    });
+
+  }
+
+
+  const firstRate =
+    randomInt(
+      3,
+      10
+    );
+
+
+  const secondRate =
+    randomInt(
+      2,
+      8
+    );
+
+
+  const firstHours =
+    randomInt(
+      2,
+      6
+    );
+
+
+  const secondHours =
+    randomInt(
+      2,
+      6
+    );
+
+
+  const totalDistance =
+    firstRate *
+    firstHours +
+    secondRate *
+    secondHours;
+
+
+  const totalTime =
+    firstHours +
+    secondHours;
+
 
   const answer =
-    direction === "increase"
-      ? original + change
-      : original - change;
+    roundNumber(
+      totalDistance /
+      totalTime,
+      2
+    );
+
 
   return createQuestion({
+
     id:
-      `percent-change-${original}-${percent}-${direction}`,
-
-    category:
-      TSIA2_CATEGORIES.QUANTITATIVE,
-
-    skill:
-      "Percent Change",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `A value of ${original} is changed by a ${percent}% ${direction}. What is the new value?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        30
-      ),
-
-    answer,
-
-    hint:
-      `First find ${percent}% of ${original}.`,
-
-    nextStep:
-      `${original} × ${percent / 100} gives the amount of change.`,
-
-    explanation:
-      `After finding the change, ${
-        direction === "increase"
-          ? "add it to"
-          : "subtract it from"
-      } the original value.`,
-
-    example:
-      "A 20% increase on 100 adds 20, producing 120.",
-
-    foundation:
-      "A percent change compares the change with the original amount."
-  });
-}
-
-
-function generateRateQuestion() {
-  const rate =
-    randomInt(2, 18);
-
-  const time =
-    randomInt(2, 20);
-
-  const answer =
-    rate * time;
-
-  return createQuestion({
-    id:
-      `rate-${rate}-${time}`,
+      `rates-advanced-${firstRate}-${firstHours}-${secondRate}-${secondHours}`,
 
     category:
       TSIA2_CATEGORIES.QUANTITATIVE,
@@ -459,66 +1041,10 @@ function generateRateQuestion() {
     skill:
       "Rates",
 
-    difficulty:
-      "Foundational",
+    difficulty,
 
     question:
-      `A machine makes ${rate} parts per minute. How many parts does it make in ${time} minutes?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        20
-      ),
-
-    answer,
-
-    hint:
-      "Multiply the amount made each minute by the number of minutes.",
-
-    nextStep:
-      `Use ${rate} × ${time}.`,
-
-    explanation:
-      "Rate × time gives the total amount.",
-
-    example:
-      "Five items per minute for four minutes is 5 × 4.",
-
-    foundation:
-      "A rate tells how much happens during one unit."
-  });
-}
-
-
-function generateUnitRateQuestion() {
-  const units =
-    randomInt(3, 12);
-
-  const unitRate =
-    randomInt(2, 15);
-
-  const cost =
-    units * unitRate;
-
-  const answer =
-    unitRate;
-
-  return createQuestion({
-    id:
-      `unit-rate-${units}-${cost}`,
-
-    category:
-      TSIA2_CATEGORIES.QUANTITATIVE,
-
-    skill:
-      "Unit Rates",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `${units} identical items cost $${cost}. What is the cost per item?`,
+      `A cyclist travels at ${firstRate} miles per hour for ${firstHours} hours, then at ${secondRate} miles per hour for ${secondHours} hours. What is the cyclist's average speed for the entire trip?`,
 
     choices:
       makeNumberChoices(
@@ -529,97 +1055,227 @@ function generateUnitRateQuestion() {
     answer,
 
     hint:
-      "Divide the total cost by the number of items.",
+      "Average speed equals total distance divided by total time.",
 
     nextStep:
-      `Use ${cost} ÷ ${units}.`,
+      `Find both distances, add them, and divide by ${totalTime} total hours.`,
 
     explanation:
-      "A unit rate gives the amount for one item or one unit.",
+      "The two speeds cannot simply be averaged unless the travel times are equal.",
 
     example:
-      "If 4 items cost $20, each item costs 20 ÷ 4.",
+      "Calculate each part of the trip separately before combining them.",
 
     foundation:
-      "The word per often means divide."
+      "Average speed compares the full distance with the full time."
+
   });
+
 }
 
 
-function generateRatioQuestion() {
-  const first =
-    randomInt(2, 12);
+/* =========================================================
+   3. PROPORTIONS
+   ========================================================= */
 
-  const second =
-    randomInt(2, 12);
+function generateProportionsQuestion(
+  requestedDifficulty
+) {
 
-  const scale =
-    randomInt(2, 6);
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
 
-  const answer =
-    first * scale;
 
-  return createQuestion({
-    id:
-      `ratio-${first}-${second}-${scale}`,
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
 
-    category:
-      TSIA2_CATEGORIES.QUANTITATIVE,
+    const first =
+      randomInt(
+        2,
+        10
+      );
 
-    skill:
-      "Ratios",
 
-    difficulty:
-      "Foundational",
+    const second =
+      randomInt(
+        2,
+        10
+      );
 
-    question:
-      `The ratio of red objects to blue objects is ${first}:${second}. If there are ${second * scale} blue objects, how many red objects are there?`,
 
-    choices:
-      makeNumberChoices(
-        answer,
+    const scale =
+      randomInt(
+        2,
+        6
+      );
+
+
+    const answer =
+      second *
+      scale;
+
+
+    return createQuestion({
+
+      id:
+        `proportions-foundational-${first}-${second}-${scale}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Proportions",
+
+      difficulty,
+
+      question:
+        `Solve the proportion: ${first}/${second} = ${first * scale}/x`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          8
+        ),
+
+      answer,
+
+      hint:
+        `Find what multiplied ${first} to produce ${first * scale}.`,
+
+      nextStep:
+        `Multiply ${second} by the same number.`,
+
+      explanation:
+        "Equivalent ratios use the same scale factor.",
+
+      example:
+        "If 2/3 = 6/x, multiply 3 by 3.",
+
+      foundation:
+        "A proportion states that two ratios are equal."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const scaleDistance =
+      randomInt(
+        2,
         8
-      ),
-
-    answer,
-
-    hint:
-      `Determine what multiplied ${second} to produce ${second * scale}.`,
-
-    nextStep:
-      `Multiply ${first} by the same scale factor.`,
-
-    explanation:
-      "Equivalent ratios multiply both parts by the same number.",
-
-    example:
-      "If 2:3 becomes ?:9, both parts were multiplied by 3.",
-
-    foundation:
-      "A ratio compares two quantities."
-  });
-}
+      );
 
 
-function generateProportionQuestion() {
-  const top =
-    randomInt(2, 12);
+    const realDistance =
+      randomInt(
+        10,
+        40
+      );
 
-  const bottom =
-    randomInt(2, 12);
 
-  const scale =
-    randomInt(2, 8);
+    const mapDistance =
+      randomInt(
+        2,
+        10
+      );
 
-  const newTop =
-    top * scale;
+
+    const answer =
+      roundNumber(
+        realDistance *
+        mapDistance /
+        scaleDistance,
+        2
+      );
+
+
+    return createQuestion({
+
+      id:
+        `proportions-intermediate-${scaleDistance}-${realDistance}-${mapDistance}`,
+
+      category:
+        TSIA2_CATEGORIES.QUANTITATIVE,
+
+      skill:
+        "Proportions",
+
+      difficulty,
+
+      question:
+        `On a map, ${scaleDistance} centimeters represents ${realDistance} miles. How many miles does ${mapDistance} centimeters represent?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          15
+        ),
+
+      answer,
+
+      hint:
+        "Set up equivalent ratios using map distance over real distance.",
+
+      nextStep:
+        `Use ${scaleDistance}/${realDistance} = ${mapDistance}/x.`,
+
+      explanation:
+        "The map and real-world measurements must use the same scale factor.",
+
+      example:
+        "If 2 cm represents 10 miles, then 4 cm represents 20 miles.",
+
+      foundation:
+        "Scale drawings use proportional relationships."
+
+    });
+
+  }
+
+
+  const firstWorkerCount =
+    randomInt(
+      2,
+      6
+    );
+
+
+  const firstTime =
+    randomInt(
+      8,
+      20
+    );
+
+
+  const secondWorkerCount =
+    randomInt(
+      firstWorkerCount + 1,
+      firstWorkerCount + 6
+    );
+
 
   const answer =
-    bottom * scale;
+    roundNumber(
+      firstWorkerCount *
+      firstTime /
+      secondWorkerCount,
+      2
+    );
+
 
   return createQuestion({
+
     id:
-      `proportion-${top}-${bottom}-${scale}`,
+      `proportions-advanced-${firstWorkerCount}-${firstTime}-${secondWorkerCount}`,
 
     category:
       TSIA2_CATEGORIES.QUANTITATIVE,
@@ -627,166 +1283,211 @@ function generateProportionQuestion() {
     skill:
       "Proportions",
 
-    difficulty:
-      "Intermediate",
+    difficulty,
 
     question:
-      `Solve the proportion: ${top}/${bottom} = ${newTop}/x`,
+      `${firstWorkerCount} workers can complete a job in ${firstTime} hours. At the same individual work rate, how many hours should ${secondWorkerCount} workers need?`,
 
     choices:
       makeNumberChoices(
         answer,
-        10
+        6
       ),
 
     answer,
 
     hint:
-      `Find the scale factor from ${top} to ${newTop}.`,
+      "More workers should require less time.",
 
     nextStep:
-      `Multiply ${bottom} by that same factor.`,
+      `Use the inverse relationship: ${firstWorkerCount} × ${firstTime} = ${secondWorkerCount} × x.`,
 
     explanation:
-      "Equivalent ratios use the same multiplier.",
+      "When worker count increases at the same rate, required time decreases.",
 
     example:
-      "If 2/3 = 6/x, multiply 3 by 3.",
+      "If twice as many workers perform the same job, the time is cut in half.",
 
     foundation:
-      "A proportion states that two ratios are equal."
+      "Inverse proportions move in opposite directions."
+
   });
-}
 
-
-function generateFractionDecimalQuestion() {
-  const pairs = [
-    ["1/2", 0.5],
-    ["1/4", 0.25],
-    ["3/4", 0.75],
-    ["1/5", 0.2],
-    ["2/5", 0.4],
-    ["3/5", 0.6],
-    ["4/5", 0.8],
-    ["1/8", 0.125],
-    ["3/8", 0.375],
-    ["5/8", 0.625]
-  ];
-
-  const [fraction, answer] =
-    randomItem(pairs);
-
-  return createQuestion({
-    id:
-      `fraction-decimal-${fraction}`,
-
-    category:
-      TSIA2_CATEGORIES.QUANTITATIVE,
-
-    skill:
-      "Fractions and Decimals",
-
-    difficulty:
-      "Foundational",
-
-    question:
-      `Which decimal is equivalent to ${fraction}?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        1
-      ),
-
-    answer,
-
-    hint:
-      "Divide the numerator by the denominator.",
-
-    nextStep:
-      `Calculate ${fraction.replace("/", " ÷ ")}.`,
-
-    explanation:
-      "A fraction is also a division problem.",
-
-    example:
-      "1/2 means 1 ÷ 2, which equals 0.5.",
-
-    foundation:
-      "The top number is divided by the bottom number."
-  });
 }
 
 
 /* =========================================================
-   ALGEBRAIC REASONING
+   4. LINEAR EQUATIONS
    ========================================================= */
 
-function generateLinearEquation() {
+function generateLinearEquationsQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const answer =
+      randomInt(
+        2,
+        15
+      );
+
+
+    const constant =
+      randomInt(
+        2,
+        20
+      );
+
+
+    const result =
+      answer +
+      constant;
+
+
+    return createQuestion({
+
+      id:
+        `linear-foundational-${constant}-${result}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Linear Equations",
+
+      difficulty,
+
+      question:
+        `Solve for x: x + ${constant} = ${result}`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          6
+        ),
+
+      answer,
+
+      hint:
+        `Undo the + ${constant}.`,
+
+      nextStep:
+        `Subtract ${constant} from both sides.`,
+
+      explanation:
+        "Use the opposite operation to isolate x.",
+
+      example:
+        "For x + 5 = 12, subtract 5.",
+
+      foundation:
+        "Solving means getting the variable by itself."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const answer =
+      randomInt(
+        -8,
+        18
+      );
+
+
+    const coefficient =
+      randomInt(
+        2,
+        9
+      );
+
+
+    const constant =
+      randomInt(
+        2,
+        20
+      );
+
+
+    const result =
+      coefficient *
+      answer +
+      constant;
+
+
+    return createQuestion({
+
+      id:
+        `linear-intermediate-${coefficient}-${constant}-${result}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Linear Equations",
+
+      difficulty,
+
+      question:
+        `Solve for x: ${coefficient}x + ${constant} = ${result}`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          7,
+          true
+        ),
+
+      answer,
+
+      hint:
+        `Undo the + ${constant} first.`,
+
+      nextStep:
+        `Subtract ${constant}, then divide by ${coefficient}.`,
+
+      explanation:
+        "Reverse the order of operations to isolate x.",
+
+      example:
+        "For 3x + 5 = 20, subtract 5 and divide by 3.",
+
+      foundation:
+        "Both sides of an equation must remain equal."
+
+    });
+
+  }
+
+
   const answer =
-    randomInt(-8, 20);
+    randomInt(
+      2,
+      15
+    );
 
-  const coefficient =
-    randomInt(2, 10);
-
-  const constant =
-    randomInt(1, 25);
-
-  const result =
-    coefficient * answer +
-    constant;
-
-  return createQuestion({
-    id:
-      `linear-${coefficient}-${constant}-${result}`,
-
-    category:
-      TSIA2_CATEGORIES.ALGEBRA,
-
-    skill:
-      "Linear Equations",
-
-    difficulty:
-      answer < 0
-        ? "Intermediate"
-        : "Foundational",
-
-    question:
-      `Solve for x: ${coefficient}x + ${constant} = ${result}`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        7,
-        true
-      ),
-
-    answer,
-
-    hint:
-      `Undo the + ${constant} first.`,
-
-    nextStep:
-      `Subtract ${constant} from both sides, then divide by ${coefficient}.`,
-
-    explanation:
-      "Use opposite operations to isolate x.",
-
-    example:
-      "For 3x + 5 = 20, subtract 5 and then divide by 3.",
-
-    foundation:
-      "Solving means getting the variable by itself."
-  });
-}
-
-
-function generateTwoSidedEquation() {
-  const answer =
-    randomInt(2, 12);
 
   const leftCoefficient =
-    randomInt(4, 10);
+    randomInt(
+      5,
+      12
+    );
+
 
   const rightCoefficient =
     randomInt(
@@ -794,48 +1495,54 @@ function generateTwoSidedEquation() {
       leftCoefficient - 1
     );
 
+
   const rightConstant =
-    randomInt(1, 15);
+    randomInt(
+      3,
+      24
+    );
+
 
   const leftConstant =
-    rightCoefficient * answer +
+    rightCoefficient *
+    answer +
     rightConstant -
-    leftCoefficient * answer;
+    leftCoefficient *
+    answer;
 
-  const leftText =
+
+  const leftConstantText =
     leftConstant >= 0
       ? `+ ${leftConstant}`
       : `- ${Math.abs(leftConstant)}`;
 
-  const answerChoices =
-    makeNumberChoices(
-      answer,
-      6
-    );
 
   return createQuestion({
+
     id:
-      `two-sided-${leftCoefficient}-${leftConstant}-${rightCoefficient}-${rightConstant}`,
+      `linear-advanced-${leftCoefficient}-${leftConstant}-${rightCoefficient}-${rightConstant}`,
 
     category:
       TSIA2_CATEGORIES.ALGEBRA,
 
     skill:
-      "Two-Sided Equations",
+      "Linear Equations",
 
-    difficulty:
-      "Advanced",
+    difficulty,
 
     question:
-      `Solve for x: ${leftCoefficient}x ${leftText} = ${rightCoefficient}x + ${rightConstant}`,
+      `Solve for x: ${leftCoefficient}x ${leftConstantText} = ${rightCoefficient}x + ${rightConstant}`,
 
     choices:
-      answerChoices,
+      makeNumberChoices(
+        answer,
+        7
+      ),
 
     answer,
 
     hint:
-      "Move the smaller x-term to the side with the larger x-term.",
+      "Move the smaller x-term to the side containing the larger x-term.",
 
     nextStep:
       `Subtract ${rightCoefficient}x from both sides.`,
@@ -847,87 +1554,240 @@ function generateTwoSidedEquation() {
       "For 5x + 2 = 2x + 11, subtract 2x first.",
 
     foundation:
-      "Whatever operation you perform on one side must also be performed on the other."
+      "Perform the same operation on both sides."
+
   });
+
 }
 
 
-function generateInequalityQuestion() {
-  const coefficient =
-    randomInt(2, 8);
+/* =========================================================
+   5. DISTRIBUTIVE PROPERTY
+   ========================================================= */
 
-  const boundary =
-    randomInt(2, 15);
+function generateDistributivePropertyQuestion(
+  requestedDifficulty
+) {
 
-  const constant =
-    randomInt(1, 12);
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
 
-  const result =
-    coefficient * boundary +
-    constant;
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const outside =
+      randomInt(
+        2,
+        8
+      );
+
+
+    const inside =
+      randomInt(
+        2,
+        12
+      );
+
+
+    const answer =
+      `${outside}x + ${outside * inside}`;
+
+
+    return createQuestion({
+
+      id:
+        `distributive-foundational-${outside}-${inside}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Distributive Property",
+
+      difficulty,
+
+      question:
+        `Which expression is equivalent to ${outside}(x + ${inside})?`,
+
+      choices:
+        makeTextChoices(
+          answer,
+          [
+            `${outside}x + ${inside}`,
+            `${outside + inside}x`,
+            `${outside * inside}x + ${inside}`
+          ]
+        ),
+
+      answer,
+
+      hint:
+        `Multiply ${outside} by both terms inside.`,
+
+      nextStep:
+        `Calculate ${outside} × x and ${outside} × ${inside}.`,
+
+      explanation:
+        "The outside factor multiplies every inside term.",
+
+      example:
+        "3(x + 4) becomes 3x + 12.",
+
+      foundation:
+        "The outside number is shared with everything inside."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const outside =
+      randomInt(
+        2,
+        8
+      );
+
+
+    const coefficient =
+      randomInt(
+        2,
+        7
+      );
+
+
+    const constant =
+      randomInt(
+        2,
+        10
+      );
+
+
+    const xCoefficient =
+      outside *
+      coefficient;
+
+
+    const resultConstant =
+      outside *
+      constant;
+
+
+    const answer =
+      `${xCoefficient}x - ${resultConstant}`;
+
+
+    return createQuestion({
+
+      id:
+        `distributive-intermediate-${outside}-${coefficient}-${constant}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Distributive Property",
+
+      difficulty,
+
+      question:
+        `Which expression is equivalent to ${outside}(${coefficient}x - ${constant})?`,
+
+      choices:
+        makeTextChoices(
+          answer,
+          [
+            `${xCoefficient}x - ${constant}`,
+            `${outside + coefficient}x - ${resultConstant}`,
+            `${xCoefficient}x + ${resultConstant}`
+          ]
+        ),
+
+      answer,
+
+      hint:
+        "Distribute the outside number to both terms, including the negative term.",
+
+      nextStep:
+        `Calculate ${outside} × ${coefficient}x and ${outside} × (-${constant}).`,
+
+      explanation:
+        "The sign attached to each term must be preserved while distributing.",
+
+      example:
+        "2(3x - 4) becomes 6x - 8.",
+
+      foundation:
+        "A negative sign belongs to the term that follows it."
+
+    });
+
+  }
+
+
+  const firstOutside =
+    randomInt(
+      2,
+      7
+    );
+
+
+  const secondOutside =
+    randomInt(
+      2,
+      7
+    );
+
+
+  const firstConstant =
+    randomInt(
+      2,
+      9
+    );
+
+
+  const secondConstant =
+    randomInt(
+      2,
+      9
+    );
+
+
+  const xCoefficient =
+    firstOutside +
+    secondOutside;
+
+
+  const resultConstant =
+    firstOutside *
+    firstConstant -
+    secondOutside *
+    secondConstant;
+
+
+  const sign =
+    resultConstant >= 0
+      ? "+"
+      : "-";
+
 
   const answer =
-    `x < ${boundary}`;
+    `${xCoefficient}x ${sign} ${Math.abs(resultConstant)}`;
+
 
   return createQuestion({
+
     id:
-      `inequality-${coefficient}-${constant}-${result}`,
-
-    category:
-      TSIA2_CATEGORIES.ALGEBRA,
-
-    skill:
-      "Inequalities",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `Solve the inequality: ${coefficient}x + ${constant} < ${result}`,
-
-    choices:
-      makeTextChoices(
-        answer,
-        [
-          `x > ${boundary}`,
-          `x ≤ ${boundary}`,
-          `x ≥ ${boundary}`
-        ]
-      ),
-
-    answer,
-
-    hint:
-      "Solve it like an equation while keeping the inequality symbol.",
-
-    nextStep:
-      `Subtract ${constant}, then divide by ${coefficient}.`,
-
-    explanation:
-      "Dividing by a positive number does not reverse the inequality.",
-
-    example:
-      "For 2x < 10, divide by 2 to get x < 5.",
-
-    foundation:
-      "An inequality describes a range of possible values."
-  });
-}
-
-
-function generateDistributiveQuestion() {
-  const outside =
-    randomInt(2, 9);
-
-  const inside =
-    randomInt(2, 12);
-
-  const answer =
-    `${outside}x + ${outside * inside}`;
-
-  return createQuestion({
-    id:
-      `distribute-${outside}-${inside}`,
+      `distributive-advanced-${firstOutside}-${firstConstant}-${secondOutside}-${secondConstant}`,
 
     category:
       TSIA2_CATEGORIES.ALGEBRA,
@@ -935,64 +1795,258 @@ function generateDistributiveQuestion() {
     skill:
       "Distributive Property",
 
-    difficulty:
-      "Foundational",
+    difficulty,
 
     question:
-      `Which expression is equivalent to ${outside}(x + ${inside})?`,
+      `Simplify: ${firstOutside}(x + ${firstConstant}) + ${secondOutside}(x - ${secondConstant})`,
 
     choices:
       makeTextChoices(
         answer,
         [
-          `${outside}x + ${inside}`,
-          `${outside + inside}x`,
-          `${outside * inside}x + ${inside}`
+          `${xCoefficient}x + ${firstConstant + secondConstant}`,
+          `${firstOutside * secondOutside}x ${sign} ${Math.abs(resultConstant)}`,
+          `${xCoefficient + 1}x ${sign} ${Math.abs(resultConstant)}`
         ]
       ),
 
     answer,
 
     hint:
-      `Multiply ${outside} by every term inside the parentheses.`,
+      "Distribute through both sets of parentheses before combining like terms.",
 
     nextStep:
-      `Compute ${outside} × x and ${outside} × ${inside}.`,
+      `Expand to ${firstOutside}x + ${firstOutside * firstConstant} + ${secondOutside}x - ${secondOutside * secondConstant}.`,
 
     explanation:
-      "The outside factor multiplies each inside term.",
+      "After distributing, combine the x-terms and then combine the constants.",
 
     example:
-      "3(x + 4) becomes 3x + 12.",
+      "2(x + 3) + 3(x - 1) becomes 2x + 6 + 3x - 3.",
 
     foundation:
-      "The outside number is shared with everything inside."
+      "Like terms have the same variable part."
+
   });
+
 }
 
 
-function generateSlopeQuestion() {
+/* =========================================================
+   6. SLOPE
+   ========================================================= */
+
+function generateSlopeQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const answer =
+      randomInt(
+        -5,
+        6
+      );
+
+
+    const intercept =
+      randomInt(
+        -8,
+        10
+      );
+
+
+    const interceptText =
+      intercept >= 0
+        ? `+ ${intercept}`
+        : `- ${Math.abs(intercept)}`;
+
+
+    return createQuestion({
+
+      id:
+        `slope-foundational-${answer}-${intercept}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Slope",
+
+      difficulty,
+
+      question:
+        `What is the slope of the line y = ${answer}x ${interceptText}?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          5,
+          true
+        ),
+
+      answer,
+
+      hint:
+        "In y = mx + b, the slope is m.",
+
+      nextStep:
+        "Find the number multiplying x.",
+
+      explanation:
+        "Slope-intercept form is y = mx + b.",
+
+      example:
+        "In y = 3x + 2, the slope is 3.",
+
+      foundation:
+        "Slope tells how steep a line is."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const x1 =
+      randomInt(
+        -4,
+        6
+      );
+
+
+    const y1 =
+      randomInt(
+        -5,
+        10
+      );
+
+
+    const run =
+      randomInt(
+        1,
+        5
+      );
+
+
+    const answer =
+      randomInt(
+        -5,
+        6
+      );
+
+
+    const x2 =
+      x1 +
+      run;
+
+
+    const y2 =
+      y1 +
+      answer *
+      run;
+
+
+    return createQuestion({
+
+      id:
+        `slope-intermediate-${x1}-${y1}-${x2}-${y2}`,
+
+      category:
+        TSIA2_CATEGORIES.ALGEBRA,
+
+      skill:
+        "Slope",
+
+      difficulty,
+
+      question:
+        `What is the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2})?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          5,
+          true
+        ),
+
+      answer,
+
+      hint:
+        "Use rise divided by run.",
+
+      nextStep:
+        `Calculate (${y2} - ${y1}) ÷ (${x2} - ${x1}).`,
+
+      explanation:
+        "Subtract the y-values and divide by the difference in x-values.",
+
+      example:
+        "From (1, 2) to (3, 6), the slope is 4 ÷ 2.",
+
+      foundation:
+        "Slope compares vertical change with horizontal change."
+
+    });
+
+  }
+
+
+  const knownSlope =
+    randomInt(
+      2,
+      6
+    );
+
+
   const x1 =
-    randomInt(0, 6);
+    randomInt(
+      -3,
+      5
+    );
+
 
   const y1 =
-    randomInt(0, 10);
+    randomInt(
+      -5,
+      10
+    );
 
-  const run =
-    randomInt(1, 5);
-
-  const answer =
-    randomInt(1, 5);
 
   const x2 =
-    x1 + run;
+    x1 +
+    randomInt(
+      2,
+      6
+    );
 
-  const y2 =
-    y1 + answer * run;
+
+  const answer =
+    y1 +
+    knownSlope *
+    (
+      x2 -
+      x1
+    );
+
 
   return createQuestion({
+
     id:
-      `slope-${x1}-${y1}-${x2}-${y2}`,
+      `slope-advanced-${knownSlope}-${x1}-${y1}-${x2}`,
 
     category:
       TSIA2_CATEGORIES.ALGEBRA,
@@ -1000,249 +2054,719 @@ function generateSlopeQuestion() {
     skill:
       "Slope",
 
-    difficulty:
-      "Intermediate",
+    difficulty,
 
     question:
-      `What is the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2})?`,
+      `A line has slope ${knownSlope} and passes through (${x1}, ${y1}) and (${x2}, y). What is the value of y?`,
 
     choices:
       makeNumberChoices(
         answer,
-        4
-      ),
-
-    answer,
-
-    hint:
-      "Slope means rise divided by run.",
-
-    nextStep:
-      `Use (${y2} - ${y1}) ÷ (${x2} - ${x1}).`,
-
-    explanation:
-      "Subtract the y-values and divide by the difference in x-values.",
-
-    example:
-      "From (1, 2) to (3, 6), the rise is 4 and the run is 2.",
-
-    foundation:
-      "Slope compares vertical change with horizontal change."
-  });
-}
-
-
-function generateFunctionQuestion() {
-  const coefficient =
-    randomInt(2, 8);
-
-  const constant =
-    randomInt(-6, 10);
-
-  const input =
-    randomInt(-4, 8);
-
-  const answer =
-    coefficient * input +
-    constant;
-
-  const constantText =
-    constant >= 0
-      ? `+ ${constant}`
-      : `- ${Math.abs(constant)}`;
-
-  return createQuestion({
-    id:
-      `function-${coefficient}-${constant}-${input}`,
-
-    category:
-      TSIA2_CATEGORIES.ALGEBRA,
-
-    skill:
-      "Functions",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `If f(x) = ${coefficient}x ${constantText}, what is f(${input})?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        8,
+        10,
         true
       ),
 
     answer,
 
     hint:
-      `Replace x with ${input}.`,
+      "Use the slope formula with y as the missing coordinate.",
 
     nextStep:
-      `Calculate ${coefficient} × (${input}) ${constantText}.`,
+      `Set ${knownSlope} = (y - ${y1}) ÷ (${x2} - ${x1}).`,
 
     explanation:
-      "Function notation asks for the output produced by the given input.",
+      "The known slope and horizontal change determine the vertical change.",
 
     example:
-      "If f(x) = 2x + 1, then f(3) = 2(3) + 1.",
+      "If slope is 3 and x increases by 2, y must increase by 6.",
 
     foundation:
-      "A function takes an input and produces an output."
+      "Slope equals vertical change divided by horizontal change."
+
   });
+
 }
 
 
-function generateExponentQuestion() {
-  const base =
-    randomInt(2, 6);
+/* =========================================================
+   7. AREA
+   ========================================================= */
 
-  const firstPower =
-    randomInt(2, 5);
+function generateAreaQuestion(
+  requestedDifficulty
+) {
 
-  const secondPower =
-    randomInt(2, 5);
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
 
-  const answerPower =
-    firstPower + secondPower;
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const length =
+      randomInt(
+        3,
+        20
+      );
+
+
+    const width =
+      randomInt(
+        2,
+        15
+      );
+
+
+    const answer =
+      length *
+      width;
+
+
+    return createQuestion({
+
+      id:
+        `area-foundational-${length}-${width}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Area",
+
+      difficulty,
+
+      question:
+        `A rectangle is ${length} units long and ${width} units wide. What is its area?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          20
+        ),
+
+      answer,
+
+      hint:
+        "Use area = length × width.",
+
+      nextStep:
+        `Multiply ${length} × ${width}.`,
+
+      explanation:
+        "Rectangle area is length times width.",
+
+      example:
+        "A 5 by 3 rectangle has an area of 15.",
+
+      foundation:
+        "Area measures the flat space inside a shape."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const radius =
+      randomInt(
+        2,
+        12
+      );
+
+
+    const answer =
+      `${radius * radius}π`;
+
+
+    return createQuestion({
+
+      id:
+        `area-intermediate-circle-${radius}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Area",
+
+      difficulty,
+
+      question:
+        `A circle has a radius of ${radius} units. What is its area in terms of π?`,
+
+      choices:
+        makeTextChoices(
+          answer,
+          [
+            `${radius * 2}π`,
+            `${radius}π`,
+            `${radius * radius * 2}π`
+          ]
+        ),
+
+      answer,
+
+      hint:
+        "Use A = πr².",
+
+      nextStep:
+        `Square the radius: ${radius}².`,
+
+      explanation:
+        "Circle area is π multiplied by the radius squared.",
+
+      example:
+        "A circle with radius 3 has area 9π.",
+
+      foundation:
+        "The radius runs from the center to the edge."
+
+    });
+
+  }
+
+
+  const outerLength =
+    randomInt(
+      12,
+      25
+    );
+
+
+  const outerWidth =
+    randomInt(
+      10,
+      20
+    );
+
+
+  const innerLength =
+    randomInt(
+      2,
+      outerLength - 4
+    );
+
+
+  const innerWidth =
+    randomInt(
+      2,
+      outerWidth - 4
+    );
+
 
   const answer =
-    `${base}^${answerPower}`;
+    outerLength *
+    outerWidth -
+    innerLength *
+    innerWidth;
+
 
   return createQuestion({
+
     id:
-      `exponent-${base}-${firstPower}-${secondPower}`,
+      `area-advanced-${outerLength}-${outerWidth}-${innerLength}-${innerWidth}`,
 
     category:
-      TSIA2_CATEGORIES.ALGEBRA,
+      TSIA2_CATEGORIES.GEOMETRY,
 
     skill:
-      "Exponents",
+      "Area",
 
-    difficulty:
-      "Intermediate",
+    difficulty,
 
     question:
-      `Which expression is equivalent to ${base}^${firstPower} × ${base}^${secondPower}?`,
+      `A rectangular floor is ${outerLength} feet by ${outerWidth} feet. A rectangular section measuring ${innerLength} feet by ${innerWidth} feet is not covered. What area is covered?`,
 
     choices:
-      makeTextChoices(
+      makeNumberChoices(
         answer,
-        [
-          `${base}^${firstPower * secondPower}`,
-          `${base * 2}^${answerPower}`,
-          `${base}^${Math.abs(firstPower - secondPower)}`
-        ]
+        35
       ),
 
     answer,
 
     hint:
-      "The bases are the same.",
+      "Find both rectangle areas, then subtract.",
 
     nextStep:
-      `Add the exponents: ${firstPower} + ${secondPower}.`,
+      `Calculate (${outerLength} × ${outerWidth}) - (${innerLength} × ${innerWidth}).`,
 
     explanation:
-      "When multiplying powers with the same base, add the exponents.",
+      "The covered area is the total area minus the uncovered section.",
 
     example:
-      "x² × x³ = x⁵.",
+      "For a large rectangle with a smaller rectangular cutout, subtract the smaller area.",
 
     foundation:
-      "An exponent tells how many times a base is multiplied by itself."
+      "Composite area problems can be separated into simpler shapes."
+
   });
+
 }
 
 
-function generateFactoringQuestion() {
-  const first =
-    randomInt(2, 8);
+/* =========================================================
+   8. TRIANGLE AREA
+   ========================================================= */
 
-  const second =
-    randomInt(2, 8);
+function generateTriangleAreaQuestion(
+  requestedDifficulty
+) {
 
-  const middle =
-    first + second;
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
 
-  const product =
-    first * second;
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const base =
+      randomInt(
+        2,
+        15
+      ) * 2;
+
+
+    const height =
+      randomInt(
+        2,
+        15
+      );
+
+
+    const answer =
+      base *
+      height /
+      2;
+
+
+    return createQuestion({
+
+      id:
+        `triangle-area-foundational-${base}-${height}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Triangle Area",
+
+      difficulty,
+
+      question:
+        `A triangle has a base of ${base} units and a height of ${height} units. What is its area?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          20
+        ),
+
+      answer,
+
+      hint:
+        "Use A = 1/2 × base × height.",
+
+      nextStep:
+        `Multiply ${base} × ${height}, then divide by 2.`,
+
+      explanation:
+        "A triangle has half the area of a matching rectangle.",
+
+      example:
+        "Base 10 and height 4 gives 10 × 4 ÷ 2.",
+
+      foundation:
+        "Triangle area uses the base and perpendicular height."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const base =
+      randomInt(
+        4,
+        18
+      );
+
+
+    const height =
+      randomInt(
+        3,
+        16
+      );
+
+
+    const area =
+      base *
+      height /
+      2;
+
+
+    const answer =
+      height;
+
+
+    return createQuestion({
+
+      id:
+        `triangle-area-intermediate-${base}-${area}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Triangle Area",
+
+      difficulty,
+
+      question:
+        `A triangle has an area of ${area} square units and a base of ${base} units. What is its height?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          7
+        ),
+
+      answer,
+
+      hint:
+        "Use A = 1/2bh and solve for h.",
+
+      nextStep:
+        `Set ${area} = 1/2 × ${base} × h.`,
+
+      explanation:
+        "Multiply the area by 2, then divide by the base.",
+
+      example:
+        "If the area is 20 and the base is 8, the height is 40 ÷ 8.",
+
+      foundation:
+        "The height is the perpendicular distance from the base."
+
+    });
+
+  }
+
+
+  const firstBase =
+    randomInt(
+      6,
+      18
+    );
+
+
+  const firstHeight =
+    randomInt(
+      4,
+      14
+    );
+
+
+  const secondBase =
+    randomInt(
+      4,
+      16
+    );
+
+
+  const secondHeight =
+    randomInt(
+      3,
+      12
+    );
+
+
+  const firstArea =
+    firstBase *
+    firstHeight /
+    2;
+
+
+  const secondArea =
+    secondBase *
+    secondHeight /
+    2;
+
 
   const answer =
-    `(x + ${first})(x + ${second})`;
+    roundNumber(
+      firstArea +
+      secondArea,
+      2
+    );
+
 
   return createQuestion({
+
     id:
-      `factor-${first}-${second}`,
+      `triangle-area-advanced-${firstBase}-${firstHeight}-${secondBase}-${secondHeight}`,
 
     category:
-      TSIA2_CATEGORIES.ALGEBRA,
+      TSIA2_CATEGORIES.GEOMETRY,
 
     skill:
-      "Factoring",
+      "Triangle Area",
 
-    difficulty:
-      "Advanced",
+    difficulty,
 
     question:
-      `Which expression is a factorization of x² + ${middle}x + ${product}?`,
+      `A figure is made from two nonoverlapping triangles. The first has base ${firstBase} and height ${firstHeight}. The second has base ${secondBase} and height ${secondHeight}. What is the total area?`,
 
     choices:
-      makeTextChoices(
+      makeNumberChoices(
         answer,
-        [
-          `(x + ${middle})(x + ${product})`,
-          `(x - ${first})(x - ${second})`,
-          `(x + 1)(x + ${product})`
-        ]
+        20
       ),
 
     answer,
 
     hint:
-      `Find two numbers that add to ${middle} and multiply to ${product}.`,
+      "Find the area of each triangle separately.",
 
     nextStep:
-      `Check ${first} + ${second} and ${first} × ${second}.`,
+      `Calculate 1/2(${firstBase})(${firstHeight}) and 1/2(${secondBase})(${secondHeight}), then add.`,
 
     explanation:
-      "For x² + bx + c, the factor numbers add to b and multiply to c.",
+      "The total area of nonoverlapping shapes is the sum of their individual areas.",
 
     example:
-      "x² + 5x + 6 factors as (x + 2)(x + 3).",
+      "Find each triangle's area before combining them.",
 
     foundation:
-      "Factoring rewrites an expression as multiplication."
+      "A complex figure can be divided into simpler shapes."
+
   });
+
 }
 
 
-function generateRadicalQuestion() {
-  const root =
-    randomInt(3, 15);
+/* =========================================================
+   9. RIGHT TRIANGLES
+   ========================================================= */
 
-  const square =
-    root * root;
+function generateRightTrianglesQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  const triples = [
+    [3, 4, 5],
+    [5, 12, 13],
+    [6, 8, 10],
+    [8, 15, 17],
+    [9, 12, 15]
+  ];
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const triple =
+      randomItem(
+        triples
+      );
+
+
+    const answer =
+      triple[2];
+
+
+    return createQuestion({
+
+      id:
+        `right-triangle-foundational-${triple.join("-")}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Right Triangles",
+
+      difficulty,
+
+      question:
+        `A right triangle has legs measuring ${triple[0]} and ${triple[1]}. What is the hypotenuse?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          6
+        ),
+
+      answer,
+
+      hint:
+        "Use a² + b² = c².",
+
+      nextStep:
+        `Calculate ${triple[0]}² + ${triple[1]}².`,
+
+      explanation:
+        "The hypotenuse is found by taking the square root of the sum of the legs squared.",
+
+      example:
+        "For legs 3 and 4, the hypotenuse is 5.",
+
+      foundation:
+        "The hypotenuse is the longest side of a right triangle."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const triple =
+      randomItem(
+        triples
+      );
+
+
+    const scale =
+      randomInt(
+        2,
+        4
+      );
+
+
+    const knownLeg =
+      triple[0] *
+      scale;
+
+
+    const hypotenuse =
+      triple[2] *
+      scale;
+
+
+    const answer =
+      triple[1] *
+      scale;
+
+
+    return createQuestion({
+
+      id:
+        `right-triangle-intermediate-${knownLeg}-${hypotenuse}`,
+
+      category:
+        TSIA2_CATEGORIES.GEOMETRY,
+
+      skill:
+        "Right Triangles",
+
+      difficulty,
+
+      question:
+        `A right triangle has one leg of ${knownLeg} and a hypotenuse of ${hypotenuse}. What is the other leg?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          10
+        ),
+
+      answer,
+
+      hint:
+        "Use a² + b² = c², with c as the hypotenuse.",
+
+      nextStep:
+        `Calculate √(${hypotenuse}² - ${knownLeg}²).`,
+
+      explanation:
+        "Subtract the known leg squared from the hypotenuse squared.",
+
+      example:
+        "If c = 5 and one leg is 3, the other leg is √(25 - 9).",
+
+      foundation:
+        "The hypotenuse is always c in the Pythagorean theorem."
+
+    });
+
+  }
+
+
+  const angleDegrees =
+    randomItem([
+      30,
+      45,
+      60
+    ]);
+
+
+  const adjacent =
+    randomInt(
+      4,
+      12
+    );
+
+
+  const tangentValues = {
+    30: 0.577,
+    45: 1,
+    60: 1.732
+  };
+
 
   const answer =
-    root;
+    roundNumber(
+      adjacent *
+      tangentValues[
+        angleDegrees
+      ],
+      1
+    );
+
 
   return createQuestion({
+
     id:
-      `radical-${square}`,
+      `right-triangle-advanced-${angleDegrees}-${adjacent}`,
 
     category:
-      TSIA2_CATEGORIES.ALGEBRA,
+      TSIA2_CATEGORIES.GEOMETRY,
 
     skill:
-      "Radicals",
+      "Right Triangles",
 
-    difficulty:
-      "Intermediate",
+    difficulty,
 
     question:
-      `What is √${square}?`,
+      `In a right triangle, an acute angle is ${angleDegrees}°. The side adjacent to the angle is ${adjacent} units. Approximately what is the length of the opposite side?`,
 
     choices:
       makeNumberChoices(
@@ -1253,380 +2777,831 @@ function generateRadicalQuestion() {
     answer,
 
     hint:
-      `Find the number that multiplies by itself to make ${square}.`,
+      "Use tangent = opposite ÷ adjacent.",
 
     nextStep:
-      `Look for a number n where n × n = ${square}.`,
+      `Use opposite = ${adjacent} × tan(${angleDegrees}°).`,
 
     explanation:
-      "A square root reverses squaring.",
+      "Tangent relates the opposite and adjacent sides of a right triangle.",
 
     example:
-      "√25 = 5 because 5 × 5 = 25.",
+      "For a 45° angle, tan(45°) = 1, so the opposite and adjacent sides are equal.",
 
     foundation:
-      "A square is made by multiplying a number by itself."
+      "Trigonometric ratios compare sides of a right triangle."
+
   });
+
 }
 
 
 /* =========================================================
-   GEOMETRIC AND SPATIAL REASONING
+   10. MEAN
    ========================================================= */
 
-function generateRectangleArea() {
-  const length =
-    randomInt(3, 24);
+function generateMeanQuestion(
+  requestedDifficulty
+) {
 
-  const width =
-    randomInt(2, 18);
-
-  const answer =
-    length * width;
-
-  return createQuestion({
-    id:
-      `rectangle-area-${length}-${width}`,
-
-    category:
-      TSIA2_CATEGORIES.GEOMETRY,
-
-    skill:
-      "Area",
-
-    difficulty:
-      "Foundational",
-
-    question:
-      `A rectangle is ${length} units long and ${width} units wide. What is its area?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        24
-      ),
-
-    answer,
-
-    hint:
-      "Use area = length × width.",
-
-    nextStep:
-      `Multiply ${length} × ${width}.`,
-
-    explanation:
-      "Rectangle area is length times width.",
-
-    example:
-      "A 5 by 3 rectangle has area 15.",
-
-    foundation:
-      "Area measures the flat space inside a shape."
-  });
-}
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
 
 
-function generateTriangleArea() {
-  const base =
-    randomInt(2, 16) * 2;
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
 
-  const height =
-    randomInt(2, 16);
-
-  const answer =
-    base * height / 2;
-
-  return createQuestion({
-    id:
-      `triangle-area-${base}-${height}`,
-
-    category:
-      TSIA2_CATEGORIES.GEOMETRY,
-
-    skill:
-      "Triangle Area",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `A triangle has a base of ${base} units and a height of ${height} units. What is its area?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
+    const answer =
+      randomInt(
+        6,
         25
-      ),
-
-    answer,
-
-    hint:
-      "Use 1/2 × base × height.",
-
-    nextStep:
-      `Compute ${base} × ${height}, then divide by 2.`,
-
-    explanation:
-      "A triangle occupies half the area of a matching rectangle.",
-
-    example:
-      "Base 10 and height 4 gives 10 × 4 ÷ 2.",
-
-    foundation:
-      "Triangle area uses the base and perpendicular height."
-  });
-}
+      );
 
 
-function generatePerimeterQuestion() {
-  const length =
-    randomInt(4, 20);
+    const difference1 =
+      randomInt(
+        1,
+        6
+      );
 
-  const width =
-    randomInt(3, 15);
+
+    const difference2 =
+      randomInt(
+        1,
+        6
+      );
+
+
+    const values = [
+      answer - difference1,
+      answer + difference1,
+      answer - difference2,
+      answer + difference2
+    ];
+
+
+    return createQuestion({
+
+      id:
+        `mean-foundational-${values.join("-")}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Mean",
+
+      difficulty,
+
+      question:
+        `Find the mean of ${values.join(", ")}.`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          7
+        ),
+
+      answer,
+
+      hint:
+        "Add the values and divide by how many values there are.",
+
+      nextStep:
+        "Add the four numbers, then divide by 4.",
+
+      explanation:
+        "Mean equals total divided by number of values.",
+
+      example:
+        "For 4, 6, 8, and 10, add to get 28 and divide by 4.",
+
+      foundation:
+        "Mean is another word for average."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const count =
+      randomInt(
+        4,
+        8
+      );
+
+
+    const currentMean =
+      randomInt(
+        10,
+        30
+      );
+
+
+    const newValue =
+      randomInt(
+        5,
+        40
+      );
+
+
+    const answer =
+      roundNumber(
+        (
+          count *
+          currentMean +
+          newValue
+        ) /
+        (
+          count +
+          1
+        ),
+        2
+      );
+
+
+    return createQuestion({
+
+      id:
+        `mean-intermediate-${count}-${currentMean}-${newValue}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Mean",
+
+      difficulty,
+
+      question:
+        `${count} values have a mean of ${currentMean}. If a new value of ${newValue} is added, what is the new mean?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          6
+        ),
+
+      answer,
+
+      hint:
+        "Use the current mean to find the current total.",
+
+      nextStep:
+        `Calculate ${count} × ${currentMean}, add ${newValue}, then divide by ${count + 1}.`,
+
+      explanation:
+        "When a new value is added, both the total and the number of values change.",
+
+      example:
+        "A mean of 10 across 4 values means the current total is 40.",
+
+      foundation:
+        "Mean connects a total with the number of values."
+
+    });
+
+  }
+
+
+  const firstCount =
+    randomInt(
+      2,
+      8
+    );
+
+
+  const secondCount =
+    randomInt(
+      2,
+      8
+    );
+
+
+  const firstAverage =
+    randomInt(
+      60,
+      82
+    );
+
+
+  const secondAverage =
+    randomInt(
+      83,
+      98
+    );
+
 
   const answer =
-    2 * length + 2 * width;
+    roundNumber(
+      (
+        firstCount *
+        firstAverage +
+        secondCount *
+        secondAverage
+      ) /
+      (
+        firstCount +
+        secondCount
+      ),
+      1
+    );
+
 
   return createQuestion({
+
     id:
-      `perimeter-${length}-${width}`,
+      `mean-advanced-${firstCount}-${firstAverage}-${secondCount}-${secondAverage}`,
 
     category:
-      TSIA2_CATEGORIES.GEOMETRY,
+      TSIA2_CATEGORIES.STATISTICS,
 
     skill:
-      "Perimeter",
+      "Mean",
 
-    difficulty:
-      "Foundational",
+    difficulty,
 
     question:
-      `A rectangle is ${length} units long and ${width} units wide. What is its perimeter?`,
+      `${firstCount} students have an average score of ${firstAverage}, and ${secondCount} students have an average score of ${secondAverage}. What is the combined average?`,
 
     choices:
       makeNumberChoices(
         answer,
-        15
+        7
       ),
 
     answer,
 
     hint:
-      "Add all four sides.",
+      "Find the total score for each group before combining them.",
 
     nextStep:
-      `Use 2(${length}) + 2(${width}).`,
+      `Calculate ${firstCount} × ${firstAverage} and ${secondCount} × ${secondAverage}. Add the totals and divide by ${firstCount + secondCount}.`,
 
     explanation:
-      "Perimeter measures distance around a shape.",
+      "A combined mean must account for the size of each group.",
 
     example:
-      "A 5 by 3 rectangle has perimeter 5 + 3 + 5 + 3.",
+      "Multiply each group's average by its group size before combining.",
 
     foundation:
-      "Perimeter is the total length around the outside."
+      "Larger groups contribute more to a combined average."
+
   });
+
 }
 
 
-function generateCircleAreaQuestion() {
-  const radius =
-    randomInt(2, 12);
+/* =========================================================
+   11. PROBABILITY
+   ========================================================= */
 
-  const coefficient =
-    radius * radius;
+function generateProbabilityQuestion(
+  requestedDifficulty
+) {
+
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const favorable =
+      randomInt(
+        2,
+        10
+      );
+
+
+    const other =
+      randomInt(
+        2,
+        10
+      );
+
+
+    const total =
+      favorable +
+      other;
+
+
+    const answer =
+      simplifyFraction(
+        favorable,
+        total
+      );
+
+
+    return createQuestion({
+
+      id:
+        `probability-foundational-${favorable}-${other}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Probability",
+
+      difficulty,
+
+      question:
+        `A bag contains ${favorable} red marbles and ${other} blue marbles. What is the probability of choosing a red marble?`,
+
+      choices:
+        makeTextChoices(
+          answer,
+          [
+            simplifyFraction(
+              other,
+              total
+            ),
+            `${favorable}/${other}`,
+            `${total}/${favorable}`
+          ]
+        ),
+
+      answer,
+
+      hint:
+        "Use favorable outcomes divided by total outcomes.",
+
+      nextStep:
+        `Add ${favorable} + ${other} to find the total.`,
+
+      explanation:
+        "Probability compares desired outcomes with all possible outcomes.",
+
+      example:
+        "Three red marbles out of five total gives 3/5.",
+
+      foundation:
+        "Probability describes how likely an event is."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const totalItems =
+      randomInt(
+        8,
+        16
+      );
+
+
+    const favorableItems =
+      randomInt(
+        2,
+        totalItems - 3
+      );
+
+
+    const firstProbability =
+      favorableItems /
+      totalItems;
+
+
+    const secondProbability =
+      (
+        favorableItems - 1
+      ) /
+      (
+        totalItems - 1
+      );
+
+
+    const numerator =
+      favorableItems *
+      (
+        favorableItems - 1
+      );
+
+
+    const denominator =
+      totalItems *
+      (
+        totalItems - 1
+      );
+
+
+    const answer =
+      simplifyFraction(
+        numerator,
+        denominator
+      );
+
+
+    return createQuestion({
+
+      id:
+        `probability-intermediate-${totalItems}-${favorableItems}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Probability",
+
+      difficulty,
+
+      question:
+        `A bag contains ${totalItems} objects, and ${favorableItems} are green. Two objects are selected without replacement. What is the probability that both are green?`,
+
+      choices:
+        makeTextChoices(
+          answer,
+          [
+            simplifyFraction(
+              favorableItems,
+              totalItems
+            ),
+            simplifyFraction(
+              favorableItems *
+              favorableItems,
+              totalItems *
+              totalItems
+            ),
+            simplifyFraction(
+              totalItems -
+              favorableItems,
+              totalItems
+            )
+          ]
+        ),
+
+      answer,
+
+      hint:
+        "Multiply the probability of green on the first pick by the probability of green on the second pick.",
+
+      nextStep:
+        `Use ${favorableItems}/${totalItems} × ${favorableItems - 1}/${totalItems - 1}.`,
+
+      explanation:
+        "Without replacement, both the favorable count and total count decrease after the first selection.",
+
+      example:
+        "After selecting one desired object, one fewer desired object remains.",
+
+      foundation:
+        "For two events in sequence, multiply their probabilities."
+
+    });
+
+  }
+
+
+  const firstSuccess =
+    randomInt(
+      2,
+      6
+    );
+
+
+  const firstTotal =
+    firstSuccess +
+    randomInt(
+      2,
+      6
+    );
+
+
+  const secondSuccess =
+    randomInt(
+      2,
+      6
+    );
+
+
+  const secondTotal =
+    secondSuccess +
+    randomInt(
+      2,
+      6
+    );
+
+
+  const numerator =
+    firstSuccess *
+    secondSuccess;
+
+
+  const denominator =
+    firstTotal *
+    secondTotal;
+
 
   const answer =
-    `${coefficient}π`;
+    simplifyFraction(
+      numerator,
+      denominator
+    );
+
 
   return createQuestion({
+
     id:
-      `circle-area-${radius}`,
+      `probability-advanced-${firstSuccess}-${firstTotal}-${secondSuccess}-${secondTotal}`,
 
     category:
-      TSIA2_CATEGORIES.GEOMETRY,
+      TSIA2_CATEGORIES.STATISTICS,
 
     skill:
-      "Circle Area",
+      "Probability",
 
-    difficulty:
-      "Intermediate",
+    difficulty,
 
     question:
-      `A circle has radius ${radius}. What is its area in terms of π?`,
+      `Box A contains ${firstSuccess} winning tickets out of ${firstTotal} tickets. Box B contains ${secondSuccess} winning tickets out of ${secondTotal} tickets. One ticket is selected from each box. What is the probability that both tickets are winners?`,
 
     choices:
       makeTextChoices(
         answer,
         [
-          `${radius * 2}π`,
-          `${radius}π`,
-          `${coefficient * 2}π`
+          simplifyFraction(
+            firstSuccess +
+            secondSuccess,
+            firstTotal +
+            secondTotal
+          ),
+          simplifyFraction(
+            firstSuccess,
+            firstTotal
+          ),
+          simplifyFraction(
+            secondSuccess,
+            secondTotal
+          )
         ]
       ),
 
     answer,
 
     hint:
-      "Use A = πr².",
+      "The selections come from separate boxes, so multiply the two probabilities.",
 
     nextStep:
-      `Square the radius: ${radius}².`,
+      `Use ${firstSuccess}/${firstTotal} × ${secondSuccess}/${secondTotal}.`,
 
     explanation:
-      "Circle area is π multiplied by the radius squared.",
+      "For independent events, multiply their probabilities.",
 
     example:
-      "A circle with radius 3 has area 9π.",
+      "A 1/2 chance followed by a 1/3 chance gives 1/6 for both.",
 
     foundation:
-      "The radius runs from the center to the edge."
+      "Independent events do not change each other's probabilities."
+
   });
+
 }
 
 
-function generateVolumeQuestion() {
-  const length =
-    randomInt(2, 12);
+/* =========================================================
+   12. RANGE
+   ========================================================= */
 
-  const width =
-    randomInt(2, 10);
+function generateRangeQuestion(
+  requestedDifficulty
+) {
 
-  const height =
-    randomInt(2, 9);
+  const difficulty =
+    normalizeDifficulty(
+      requestedDifficulty
+    );
+
+
+  if (
+    difficulty ===
+    "Foundational"
+  ) {
+
+    const minimum =
+      randomInt(
+        1,
+        15
+      );
+
+
+    const answer =
+      randomInt(
+        5,
+        25
+      );
+
+
+    const maximum =
+      minimum +
+      answer;
+
+
+    const values =
+      shuffle([
+        minimum,
+        randomInt(
+          minimum,
+          maximum
+        ),
+        randomInt(
+          minimum,
+          maximum
+        ),
+        maximum
+      ]);
+
+
+    return createQuestion({
+
+      id:
+        `range-foundational-${values.join("-")}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Range",
+
+      difficulty,
+
+      question:
+        `What is the range of the data set ${values.join(", ")}?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          7
+        ),
+
+      answer,
+
+      hint:
+        "Find the largest and smallest values.",
+
+      nextStep:
+        `Subtract ${minimum} from ${maximum}.`,
+
+      explanation:
+        "Range equals maximum minus minimum.",
+
+      example:
+        "For 3, 7, and 12, the range is 12 - 3.",
+
+      foundation:
+        "Range describes how far apart the extreme values are."
+
+    });
+
+  }
+
+
+  if (
+    difficulty ===
+    "Intermediate"
+  ) {
+
+    const minimum =
+      randomInt(
+        2,
+        15
+      );
+
+
+    const originalMaximum =
+      minimum +
+      randomInt(
+        8,
+        20
+      );
+
+
+    const newMaximum =
+      originalMaximum +
+      randomInt(
+        3,
+        10
+      );
+
+
+    const answer =
+      newMaximum -
+      minimum;
+
+
+    return createQuestion({
+
+      id:
+        `range-intermediate-${minimum}-${originalMaximum}-${newMaximum}`,
+
+      category:
+        TSIA2_CATEGORIES.STATISTICS,
+
+      skill:
+        "Range",
+
+      difficulty,
+
+      question:
+        `A data set has a minimum of ${minimum} and a maximum of ${originalMaximum}. A new value of ${newMaximum} is added. What is the new range?`,
+
+      choices:
+        makeNumberChoices(
+          answer,
+          7
+        ),
+
+      answer,
+
+      hint:
+        "The new value becomes the new maximum.",
+
+      nextStep:
+        `Calculate ${newMaximum} - ${minimum}.`,
+
+      explanation:
+        "The range changes when a new value falls outside the previous minimum or maximum.",
+
+      example:
+        "Adding a value larger than the old maximum increases the range.",
+
+      foundation:
+        "Only the minimum and maximum determine the range."
+
+    });
+
+  }
+
+
+  const originalMinimum =
+    randomInt(
+      5,
+      18
+    );
+
+
+  const originalMaximum =
+    originalMinimum +
+    randomInt(
+      12,
+      30
+    );
+
+
+  const addedLow =
+    originalMinimum -
+    randomInt(
+      2,
+      8
+    );
+
+
+  const addedHigh =
+    originalMaximum +
+    randomInt(
+      2,
+      8
+    );
+
 
   const answer =
-    length * width * height;
+    addedHigh -
+    addedLow;
+
 
   return createQuestion({
+
     id:
-      `volume-${length}-${width}-${height}`,
+      `range-advanced-${originalMinimum}-${originalMaximum}-${addedLow}-${addedHigh}`,
 
     category:
-      TSIA2_CATEGORIES.GEOMETRY,
+      TSIA2_CATEGORIES.STATISTICS,
 
     skill:
-      "Volume",
+      "Range",
 
-    difficulty:
-      "Intermediate",
-
-    question:
-      `A rectangular prism has length ${length}, width ${width}, and height ${height}. What is its volume?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        30
-      ),
-
-    answer,
-
-    hint:
-      "Use length × width × height.",
-
-    nextStep:
-      `Multiply ${length} × ${width} × ${height}.`,
-
-    explanation:
-      "Volume measures the space inside a three-dimensional object.",
-
-    example:
-      "A 3 by 4 by 5 prism has volume 60.",
-
-    foundation:
-      "Volume counts three-dimensional space."
-  });
-}
-
-
-function generateUnitConversionQuestion() {
-  const feet =
-    randomInt(2, 25);
-
-  const answer =
-    feet * 12;
-
-  return createQuestion({
-    id:
-      `conversion-feet-${feet}`,
-
-    category:
-      TSIA2_CATEGORIES.GEOMETRY,
-
-    skill:
-      "Unit Conversions",
-
-    difficulty:
-      "Foundational",
+    difficulty,
 
     question:
-      `How many inches are in ${feet} feet?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        24
-      ),
-
-    answer,
-
-    hint:
-      "One foot equals 12 inches.",
-
-    nextStep:
-      `Multiply ${feet} × 12.`,
-
-    explanation:
-      "Convert feet to inches by multiplying by 12.",
-
-    example:
-      "Three feet equals 3 × 12 = 36 inches.",
-
-    foundation:
-      "A conversion changes units without changing the actual length."
-  });
-}
-
-
-function generatePythagoreanQuestion() {
-  const triple =
-    randomItem([
-      [3, 4, 5],
-      [5, 12, 13],
-      [6, 8, 10],
-      [8, 15, 17],
-      [9, 12, 15]
-    ]);
-
-  const scale =
-    randomInt(1, 4);
-
-  const firstLeg =
-    triple[0] * scale;
-
-  const secondLeg =
-    triple[1] * scale;
-
-  const answer =
-    triple[2] * scale;
-
-  return createQuestion({
-    id:
-      `right-triangle-${firstLeg}-${secondLeg}`,
-
-    category:
-      TSIA2_CATEGORIES.GEOMETRY,
-
-    skill:
-      "Right Triangles",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `A right triangle has legs measuring ${firstLeg} and ${secondLeg}. What is the hypotenuse?`,
+      `A data set originally has a minimum of ${originalMinimum} and a maximum of ${originalMaximum}. The values ${addedLow} and ${addedHigh} are added. What is the new range?`,
 
     choices:
       makeNumberChoices(
@@ -1637,535 +3612,201 @@ function generatePythagoreanQuestion() {
     answer,
 
     hint:
-      "Use a² + b² = c².",
+      "Identify the new minimum and new maximum.",
 
     nextStep:
-      `Calculate ${firstLeg}² + ${secondLeg}².`,
+      `Calculate ${addedHigh} - ${addedLow}.`,
 
     explanation:
-      "Add the squares of the legs and take the square root.",
+      "Both added values extend the data set beyond its original extremes.",
 
     example:
-      "For 3 and 4, 3² + 4² = 25, so c = 5.",
+      "When both extremes change, use the new maximum and new minimum.",
 
     foundation:
-      "The hypotenuse is the longest side across from the right angle."
+      "Range depends only on the two most extreme values."
+
   });
+
 }
 
 
 /* =========================================================
-   PROBABILITY AND STATISTICS
-   ========================================================= */
-
-function generateMeanQuestion() {
-  const answer =
-    randomInt(6, 25);
-
-  const firstDifference =
-    randomInt(1, 6);
-
-  const secondDifference =
-    randomInt(1, 6);
-
-  const values = [
-    answer - firstDifference,
-    answer + firstDifference,
-    answer - secondDifference,
-    answer + secondDifference
-  ];
-
-  return createQuestion({
-    id:
-      `mean-${values.join("-")}`,
-
-    category:
-      TSIA2_CATEGORIES.STATISTICS,
-
-    skill:
-      "Mean",
-
-    difficulty:
-      "Foundational",
-
-    question:
-      `Find the mean of ${values.join(", ")}.`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        7
-      ),
-
-    answer,
-
-    hint:
-      "Add the values and divide by how many values there are.",
-
-    nextStep:
-      `Add the four numbers, then divide by 4.`,
-
-    explanation:
-      "Mean is the total divided by the number of values.",
-
-    example:
-      "For 4, 6, 8, 10, add to get 28 and divide by 4.",
-
-    foundation:
-      "Mean is another word for average."
-  });
-}
-
-
-function generateMedianQuestion() {
-  const values =
-    shuffle([
-      randomInt(1, 8),
-      randomInt(9, 15),
-      randomInt(16, 22),
-      randomInt(23, 30),
-      randomInt(31, 40)
-    ]);
-
-  const sorted =
-    [...values].sort(
-      (a, b) => a - b
-    );
-
-  const answer =
-    sorted[2];
-
-  return createQuestion({
-    id:
-      `median-${sorted.join("-")}`,
-
-    category:
-      TSIA2_CATEGORIES.STATISTICS,
-
-    skill:
-      "Median",
-
-    difficulty:
-      "Foundational",
-
-    question:
-      `What is the median of ${values.join(", ")}?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        7
-      ),
-
-    answer,
-
-    hint:
-      "Put the numbers in order from least to greatest.",
-
-    nextStep:
-      "Find the number in the middle position.",
-
-    explanation:
-      "The median is the middle value after sorting.",
-
-    example:
-      "For 2, 5, 9, the median is 5.",
-
-    foundation:
-      "Median means the middle number."
-  });
-}
-
-
-function generateRangeQuestion() {
-  const lowest =
-    randomInt(1, 15);
-
-  const answer =
-    randomInt(5, 25);
-
-  const highest =
-    lowest + answer;
-
-  const values =
-    shuffle([
-      lowest,
-      randomInt(lowest, highest),
-      randomInt(lowest, highest),
-      highest
-    ]);
-
-  return createQuestion({
-    id:
-      `range-${values.join("-")}`,
-
-    category:
-      TSIA2_CATEGORIES.STATISTICS,
-
-    skill:
-      "Range",
-
-    difficulty:
-      "Foundational",
-
-    question:
-      `What is the range of ${values.join(", ")}?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        7
-      ),
-
-    answer,
-
-    hint:
-      "Find the largest and smallest values.",
-
-    nextStep:
-      `Subtract ${lowest} from ${highest}.`,
-
-    explanation:
-      "Range = maximum − minimum.",
-
-    example:
-      "For 3, 7, 12, the range is 12 − 3.",
-
-    foundation:
-      "Range tells how far apart the largest and smallest values are."
-  });
-}
-
-
-function generateProbabilityQuestion() {
-  const favorable =
-    randomInt(2, 10);
-
-  const other =
-    randomInt(2, 10);
-
-  const total =
-    favorable + other;
-
-  const answer =
-    simplifyFraction(
-      favorable,
-      total
-    );
-
-  const wrongAnswers = [
-    simplifyFraction(
-      other,
-      total
-    ),
-    `${favorable}/${other}`,
-    `${total}/${favorable}`,
-    `${other}/${favorable}`
-  ];
-
-  return createQuestion({
-    id:
-      `probability-${favorable}-${other}`,
-
-    category:
-      TSIA2_CATEGORIES.STATISTICS,
-
-    skill:
-      "Probability",
-
-    difficulty:
-      "Intermediate",
-
-    question:
-      `A bag has ${favorable} red marbles and ${other} blue marbles. What is the probability of choosing a red marble?`,
-
-    choices:
-      makeTextChoices(
-        answer,
-        wrongAnswers
-      ),
-
-    answer,
-
-    hint:
-      "Use favorable outcomes divided by total outcomes.",
-
-    nextStep:
-      `Add ${favorable} + ${other} to find the total.`,
-
-    explanation:
-      `${favorable} outcomes are favorable out of ${total} total outcomes.`,
-
-    example:
-      "Three red out of five total gives probability 3/5.",
-
-    foundation:
-      "Probability compares desired outcomes with all possible outcomes."
-  });
-}
-
-
-function generateWeightedMeanQuestion() {
-  const firstCount =
-    randomInt(2, 8);
-
-  const secondCount =
-    randomInt(2, 8);
-
-  const firstAverage =
-    randomInt(60, 80);
-
-  const secondAverage =
-    randomInt(81, 98);
-
-  const total =
-    firstCount +
-    secondCount;
-
-  const answer =
-    roundNumber(
-      (
-        firstCount *
-        firstAverage +
-        secondCount *
-        secondAverage
-      ) / total,
-      1
-    );
-
-  return createQuestion({
-    id:
-      `weighted-${firstCount}-${firstAverage}-${secondCount}-${secondAverage}`,
-
-    category:
-      TSIA2_CATEGORIES.STATISTICS,
-
-    skill:
-      "Weighted Mean",
-
-    difficulty:
-      "Advanced",
-
-    question:
-      `${firstCount} students have an average score of ${firstAverage}, and ${secondCount} students have an average score of ${secondAverage}. What is the combined average?`,
-
-    choices:
-      makeNumberChoices(
-        answer,
-        8
-      ),
-
-    answer,
-
-    hint:
-      "The two group averages cannot simply be averaged unless the groups are the same size.",
-
-    nextStep:
-      `Find ${firstCount} × ${firstAverage} and ${secondCount} × ${secondAverage}. Add the results and divide by ${total}.`,
-
-    explanation:
-      "A weighted mean gives each group influence based on its size.",
-
-    example:
-      "Multiply each average by its group count before combining the groups.",
-
-    foundation:
-      "Larger groups contribute more to a combined average."
-  });
-}
-
-
-/* =========================================================
-   GENERATOR MAPS
+   SKILL GENERATOR MAP
    ========================================================= */
 
 const SKILL_GENERATORS = {
-  "Percent": [
+
+  "Percent":
     generatePercentQuestion,
-    generatePercentChangeQuestion
-  ],
 
-  "Rates": [
-    generateRateQuestion,
-    generateUnitRateQuestion
-  ],
+  "Rates":
+    generateRatesQuestion,
 
-  "Proportions": [
-    generateProportionQuestion,
-    generateRatioQuestion
-  ],
+  "Proportions":
+    generateProportionsQuestion,
 
-  "Linear Equations": [
-    generateLinearEquation,
-    generateTwoSidedEquation
-  ],
+  "Linear Equations":
+    generateLinearEquationsQuestion,
 
-  "Distributive Property": [
-    generateDistributiveQuestion
-  ],
+  "Distributive Property":
+    generateDistributivePropertyQuestion,
 
-  "Slope": [
-    generateSlopeQuestion
-  ],
-
-  "Area": [
-    generateRectangleArea,
-    generateCircleAreaQuestion
-  ],
-
-  "Triangle Area": [
-    generateTriangleArea
-  ],
-
-  "Right Triangles": [
-    generatePythagoreanQuestion
-  ],
-
-  "Mean": [
-    generateMeanQuestion,
-    generateWeightedMeanQuestion
-  ],
-
-  "Probability": [
-    generateProbabilityQuestion
-  ],
-
-  "Range": [
-    generateRangeQuestion
-  ]
-};
-
-
-const CATEGORY_GENERATORS = {
-  [TSIA2_CATEGORIES.QUANTITATIVE]: [
-    generatePercentQuestion,
-    generatePercentChangeQuestion,
-    generateRateQuestion,
-    generateUnitRateQuestion,
-    generateRatioQuestion,
-    generateProportionQuestion,
-    generateFractionDecimalQuestion
-  ],
-
-  [TSIA2_CATEGORIES.ALGEBRA]: [
-    generateLinearEquation,
-    generateTwoSidedEquation,
-    generateInequalityQuestion,
-    generateDistributiveQuestion,
+  "Slope":
     generateSlopeQuestion,
-    generateFunctionQuestion,
-    generateExponentQuestion,
-    generateFactoringQuestion,
-    generateRadicalQuestion
-  ],
 
-  [TSIA2_CATEGORIES.GEOMETRY]: [
-    generateRectangleArea,
-    generateTriangleArea,
-    generatePerimeterQuestion,
-    generateCircleAreaQuestion,
-    generateVolumeQuestion,
-    generateUnitConversionQuestion,
-    generatePythagoreanQuestion
-  ],
+  "Area":
+    generateAreaQuestion,
 
-  [TSIA2_CATEGORIES.STATISTICS]: [
+  "Triangle Area":
+    generateTriangleAreaQuestion,
+
+  "Right Triangles":
+    generateRightTrianglesQuestion,
+
+  "Mean":
     generateMeanQuestion,
-    generateMedianQuestion,
-    generateRangeQuestion,
+
+  "Probability":
     generateProbabilityQuestion,
-    generateWeightedMeanQuestion
-  ]
+
+  "Range":
+    generateRangeQuestion
+
 };
-
-
-const ALL_GENERATORS =
-  Object.values(
-    CATEGORY_GENERATORS
-  ).flat();
 
 
 /* =========================================================
-   UNUSED QUESTION SELECTION
+   CATEGORY SKILL MAP
    ========================================================= */
 
-function generateUnusedQuestion(
-  generator
+const CATEGORY_SKILLS = {
+
+  [TSIA2_CATEGORIES.QUANTITATIVE]: [
+    "Percent",
+    "Rates",
+    "Proportions"
+  ],
+
+  [TSIA2_CATEGORIES.ALGEBRA]: [
+    "Linear Equations",
+    "Distributive Property",
+    "Slope"
+  ],
+
+  [TSIA2_CATEGORIES.GEOMETRY]: [
+    "Area",
+    "Triangle Area",
+    "Right Triangles"
+  ],
+
+  [TSIA2_CATEGORIES.STATISTICS]: [
+    "Mean",
+    "Probability",
+    "Range"
+  ]
+
+};
+
+
+/* =========================================================
+   GUARANTEED QUESTION GENERATION
+   ========================================================= */
+
+function generateGuaranteedQuestion(
+  skill,
+  difficulty
 ) {
-  const MAX_ATTEMPTS = 300;
+
+  const generator =
+    SKILL_GENERATORS[
+      skill
+    ];
+
+
+  if (
+    typeof generator !==
+    "function"
+  ) {
+
+    throw new Error(
+      `No generator exists for skill: ${skill}`
+    );
+
+  }
+
+
+  const normalizedDifficulty =
+    normalizeDifficulty(
+      difficulty
+    );
+
+
+  const MAX_ATTEMPTS =
+    300;
+
 
   for (
     let attempt = 0;
-    attempt < MAX_ATTEMPTS;
+
+    attempt <
+    MAX_ATTEMPTS;
+
     attempt++
   ) {
+
     const question =
-      generator();
+      generator(
+        normalizedDifficulty
+      );
+
 
     if (
+      question.skill ===
+        skill &&
+      question.difficulty ===
+        normalizedDifficulty &&
       !questionAlreadyUsed(
         question.id
       )
     ) {
+
       rememberQuestion(
         question.id
       );
 
+
       return question;
+
     }
+
   }
 
+
+  /*
+    If all normal combinations have already been seen,
+    create another valid question at the requested level.
+    The unique suffix permits continued practice without
+    returning a different difficulty.
+  */
+
   const question =
-    generator();
+    generator(
+      normalizedDifficulty
+    );
+
 
   question.id =
     `${question.id}-${Date.now()}-${Math.random()}`;
+
 
   rememberQuestion(
     question.id
   );
 
+
   return question;
-}
 
-
-/* =========================================================
-   DIFFICULTY SELECTION
-   ========================================================= */
-
-function generateByDifficulty(
-  generators,
-  desiredDifficulty
-) {
-  for (
-    let attempt = 0;
-    attempt < 100;
-    attempt++
-  ) {
-    const generator =
-      randomItem(generators);
-
-    const question =
-      generator();
-
-    if (
-      question.difficulty ===
-      desiredDifficulty &&
-      !questionAlreadyUsed(
-        question.id
-      )
-    ) {
-      rememberQuestion(
-        question.id
-      );
-
-      return question;
-    }
-  }
-
-  return generateUnusedQuestion(
-    randomItem(generators)
-  );
 }
 
 
@@ -2174,50 +3815,81 @@ function generateByDifficulty(
    ========================================================= */
 
 function generateTSIA2Test() {
-  const questions = [];
 
-  Object.values(
-    CATEGORY_GENERATORS
+  const questions =
+    [];
+
+
+  const difficultyPattern = [
+    "Foundational",
+    "Foundational",
+    "Intermediate",
+    "Intermediate",
+    "Advanced"
+  ];
+
+
+  Object.entries(
+    CATEGORY_SKILLS
   ).forEach(
-    generators => {
-      questions.push(
-        generateByDifficulty(
-          generators,
-          "Foundational"
-        )
+    ([
+      category,
+      skills
+    ]) => {
+
+      difficultyPattern.forEach(
+        (
+          difficulty,
+          index
+        ) => {
+
+          const skill =
+            skills[
+              index %
+              skills.length
+            ];
+
+
+          const question =
+            generateGuaranteedQuestion(
+              skill,
+              difficulty
+            );
+
+
+          /*
+            The generator already supplies the correct
+            category. This check protects against a future
+            accidental mismatch.
+          */
+
+          if (
+            question.category !==
+            category
+          ) {
+
+            throw new Error(
+              `Category mismatch for ${skill}`
+            );
+
+          }
+
+
+          questions.push(
+            question
+          );
+
+        }
       );
 
-      questions.push(
-        generateByDifficulty(
-          generators,
-          "Foundational"
-        )
-      );
-
-      questions.push(
-        generateByDifficulty(
-          generators,
-          "Intermediate"
-        )
-      );
-
-      questions.push(
-        generateByDifficulty(
-          generators,
-          "Intermediate"
-        )
-      );
-
-      questions.push(
-        generateByDifficulty(
-          generators,
-          "Advanced"
-        )
-      );
     }
   );
 
-  return shuffle(questions);
+
+  return shuffle(
+    questions
+  );
+
 }
 
 
@@ -2228,108 +3900,129 @@ function generateTSIA2Test() {
 function generatePracticeQuestion(
   category
 ) {
-  const generators =
-    CATEGORY_GENERATORS[
+
+  const skills =
+    CATEGORY_SKILLS[
       category
     ];
 
-  if (!generators) {
-    return generateUnusedQuestion(
+
+  if (
+    !Array.isArray(
+      skills
+    ) ||
+    !skills.length
+  ) {
+
+    const fallbackSkill =
       randomItem(
-        ALL_GENERATORS
-      )
+        Object.keys(
+          SKILL_GENERATORS
+        )
+      );
+
+
+    return generateGuaranteedQuestion(
+      fallbackSkill,
+      "Intermediate"
     );
+
   }
 
-  return generateUnusedQuestion(
-    randomItem(generators)
+
+  const skill =
+    randomItem(
+      skills
+    );
+
+
+  const difficulty =
+    randomItem(
+      DIFFICULTIES
+    );
+
+
+  return generateGuaranteedQuestion(
+    skill,
+    difficulty
   );
+
 }
 
 
 /* =========================================================
-   SKILL PRACTICE
+   GENERAL SKILL PRACTICE
    ========================================================= */
 
 function generateSkillPracticeQuestion(
   skill
 ) {
-  const generators =
-    SKILL_GENERATORS[
-      skill
-    ];
 
-  if (!generators) {
-    return generateUnusedQuestion(
-      randomItem(
-        ALL_GENERATORS
-      )
-    );
-  }
-
-  return generateUnusedQuestion(
-    randomItem(generators)
+  return generateGuaranteedQuestion(
+    skill,
+    "Intermediate"
   );
+
 }
 
 
 /* =========================================================
-   SKILL + DIFFICULTY PRACTICE
+   ADAPTIVE SKILL PRACTICE
    ========================================================= */
 
 function generateSkillQuestionByDifficulty(
   skill,
   difficulty
 ) {
-  const generators =
-    SKILL_GENERATORS[
-      skill
-    ];
 
-  if (!generators) {
-    return generateUnusedQuestion(
-      randomItem(
-        ALL_GENERATORS
-      )
-    );
-  }
-
-  return generateByDifficulty(
-    generators,
+  return generateGuaranteedQuestion(
+    skill,
     difficulty
   );
+
 }
 
 
 /* =========================================================
-   RESET HISTORY
+   RESET QUESTION HISTORY
    ========================================================= */
 
 function resetQuestionHistory() {
+
   sessionQuestionHistory =
     new Set();
 
   savedQuestionHistory =
     new Set();
 
+
   try {
+
     localStorage.removeItem(
       QUESTION_HISTORY_KEY
     );
+
   } catch (error) {
+
     console.warn(
       "Question history could not be cleared."
     );
+
   }
+
 }
 
 
 /* =========================================================
-   EXPOSE ENGINE
+   EXPOSE QUESTION ENGINE
    ========================================================= */
 
 window.TSIA2QuestionEngine = {
+
   TEST_LENGTH,
+
+  difficulties:
+    [...DIFFICULTIES],
 
   categories:
     TSIA2_CATEGORIES,
@@ -2338,6 +4031,9 @@ window.TSIA2QuestionEngine = {
     Object.keys(
       SKILL_GENERATORS
     ),
+
+  categorySkills:
+    CATEGORY_SKILLS,
 
   generateTest:
     generateTSIA2Test,
@@ -2349,4 +4045,5 @@ window.TSIA2QuestionEngine = {
   generateSkillQuestionByDifficulty,
 
   resetQuestionHistory
+
 };
