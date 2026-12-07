@@ -943,24 +943,38 @@ document.addEventListener("DOMContentLoaded", () => {
      LAUNCH EXISTING ADAPTIVE PRACTICE
      ======================================================= */
 
-  function startSkillPractice(
-    skillName
+ function startSkillPractice(
+  skillName
+) {
+
+  studyPlanStatusMessage.textContent =
+    "";
+
+
+  if (
+    !window.TSIA2Practice ||
+    typeof window.TSIA2Practice.startSkill !==
+      "function"
   ) {
 
-    const matchingButton =
-      Array.from(
-        document.querySelectorAll(
-          ".skill-choice-card"
-        )
-      ).find(
-        button => {
+    studyPlanStatusMessage.textContent =
+      "Adaptive practice is not ready. Refresh the page and try again.";
 
-          return (
-            button.dataset.skill ===
-            skillName
-          );
+    return;
 
-        }
+  }
+
+
+  studyPlanSection.classList.add(
+    "hidden"
+  );
+
+
+  window.TSIA2Practice.startSkill(
+    skillName
+  );
+
+}
       );
 
 
