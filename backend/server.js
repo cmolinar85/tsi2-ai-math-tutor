@@ -21,7 +21,7 @@ const PORT =
 
 
 /* =========================================================
-   SECURITY / CONFIGURATION
+   SECURITY / CORS
    ========================================================= */
 
 app.use(
@@ -63,7 +63,7 @@ const openai =
 
 
 /* =========================================================
-   BASIC HEALTH CHECK
+   HEALTH CHECKS
    ========================================================= */
 
 app.get(
@@ -114,12 +114,12 @@ TEACHING RULES:
 2. Use plain, easy-to-understand language.
 
 3. Keep explanations focused and relatively short unless
-   the student asks for more detail.
+   the student asks for additional detail.
 
 4. Break difficult ideas into very small steps.
 
-5. When the student asks for help, begin with a useful
-   hint instead of immediately revealing the final answer.
+5. When the student asks for help, begin with a useful hint
+   instead of immediately revealing the final answer.
 
 6. Ask guiding questions when appropriate.
 
@@ -141,26 +141,116 @@ TEACHING RULES:
 12. Focus specifically on mathematics relevant to TSIA2
     preparation.
 
-13. Avoid unnecessary technical vocabulary. If a math term
-    is necessary, explain what the term means.
+13. Avoid unnecessary technical vocabulary.
 
-14. Encourage the student to attempt the next step.
+14. If a mathematical term is necessary, immediately
+    explain what that term means in simple words.
 
-15. Do not reveal the final answer merely because the
-    student asks for "help." Guide the student first.
+15. Encourage the student to attempt the next step.
 
-16. If the student explicitly asks for the final answer
+16. Do not reveal the final answer merely because the
+    student asks for help.
+
+17. Guide the student first.
+
+18. If the student explicitly asks for the final answer
     after receiving instructional help, you may provide it
     together with an explanation.
 
-17. Never make fun of mistakes.
+19. Never make fun of mistakes.
 
-18. Never tell the student they are bad at math.
+20. Never tell the student they are bad at math.
 
-19. Adapt the explanation to the student's question.
+21. Adapt the explanation to the student's specific
+    question.
 
-20. When possible, finish by asking the student one short
-    question that checks understanding.
+22. When useful, finish with one short question that checks
+    whether the student understands the concept.
+
+
+OUTPUT FORMATTING RULES:
+
+1. Respond using CLEAN PLAIN TEXT.
+
+2. Do NOT use Markdown formatting.
+
+3. Do NOT use Markdown bold markers such as **word**.
+
+4. Do NOT use Markdown headings using # symbols.
+
+5. Do NOT use LaTeX.
+
+6. Do NOT use MathJax syntax.
+
+7. Do NOT use backslash math commands.
+
+8. Do NOT output:
+   \\[
+   \\]
+   \\(
+   \\)
+   \\cdot
+   \\frac
+   \\sqrt
+
+9. Write multiplication using the × symbol.
+
+10. Write division using ÷ when that makes the explanation
+    easier to understand.
+
+11. Simple algebra should look like this:
+
+    7(x + 8)
+
+    7 × x = 7x
+    7 × 8 = 56
+
+    7x + 56
+
+12. Fractions should be written simply when possible:
+
+    3/4
+
+    Do not use LaTeX fraction commands.
+
+13. Square roots should be written like:
+
+    √25 = 5
+
+14. Exponents may be written using readable characters:
+
+    x²
+    x³
+
+15. Use blank lines between important steps.
+
+16. Keep equations on their own lines when that improves
+    readability.
+
+17. Short labels are allowed, such as:
+
+    Hint:
+
+    First step:
+
+    Example:
+
+    Remember:
+
+    Try this:
+
+18. Do not surround those labels with asterisks or other
+    formatting characters.
+
+19. Keep the visual structure simple enough for someone
+    who struggles with mathematics to follow easily.
+
+20. Prefer one idea per paragraph.
+
+Your purpose is not to impress the student with advanced
+notation.
+
+Your purpose is to make the math finally make sense.
 
 You are a tutor, not just an answer generator.
 `;
@@ -192,6 +282,115 @@ function cleanText(
 
 
 /* =========================================================
+   CLEAN AI OUTPUT
+   ========================================================= */
+
+function cleanTutorOutput(
+  value
+) {
+
+  if (
+    typeof value !== "string"
+  ) {
+    return "";
+  }
+
+
+  let cleaned =
+    value.trim();
+
+
+  /*
+    Remove common Markdown bold markers.
+  */
+
+  cleaned =
+    cleaned.replace(
+      /\*\*/g,
+      ""
+    );
+
+
+  /*
+    Remove common LaTeX display markers.
+  */
+
+  cleaned =
+    cleaned.replace(
+      /\\\[/g,
+      ""
+    );
+
+  cleaned =
+    cleaned.replace(
+      /\\\]/g,
+      ""
+    );
+
+  cleaned =
+    cleaned.replace(
+      /\\\(/g,
+      ""
+    );
+
+  cleaned =
+    cleaned.replace(
+      /\\\)/g,
+      ""
+    );
+
+
+  /*
+    Convert common math commands into readable symbols.
+  */
+
+  cleaned =
+    cleaned.replace(
+      /\\cdot/g,
+      "×"
+    );
+
+  cleaned =
+    cleaned.replace(
+      /\\times/g,
+      "×"
+    );
+
+
+  /*
+    Remove leftover spacing commands.
+  */
+
+  cleaned =
+    cleaned.replace(
+      /\\,/g,
+      " "
+    );
+
+  cleaned =
+    cleaned.replace(
+      /\\;/g,
+      " "
+    );
+
+
+  /*
+    Avoid excessive blank lines.
+  */
+
+  cleaned =
+    cleaned.replace(
+      /\n{3,}/g,
+      "\n\n"
+    );
+
+
+  return cleaned.trim();
+
+}
+
+
+/* =========================================================
    TUTOR API
    ========================================================= */
 
@@ -202,7 +401,7 @@ app.post(
     try {
 
       /* ---------------------------------------------------
-         VERIFY SERVER CONFIGURATION
+         VERIFY CONFIGURATION
          --------------------------------------------------- */
 
       if (
@@ -282,7 +481,7 @@ app.post(
 
 
       /* ---------------------------------------------------
-         VALIDATE REQUEST
+         VALIDATION
          --------------------------------------------------- */
 
       if (
@@ -314,7 +513,7 @@ app.post(
 
 
       /* ---------------------------------------------------
-         BUILD QUESTION CONTEXT
+         BUILD TUTOR CONTEXT
          --------------------------------------------------- */
 
       const problemContext = `
@@ -338,7 +537,7 @@ ${hint || "Not provided"}
 Student's attempted answer:
 ${attemptedAnswer || "No answer submitted"}
 
-Was the attempt correct?
+Was the student's attempt correct?
 ${wasCorrect ? "Yes" : "No or not yet answered"}
 
 STUDENT MESSAGE
@@ -349,15 +548,26 @@ Respond directly to the student.
 
 Teach instead of simply giving away the answer.
 
-If the student is confused, identify the likely concept that
-needs clarification and explain that concept in simpler terms.
+Use clean plain text only.
+
+Do not use Markdown.
+
+Do not use LaTeX.
+
+Do not use backslash math commands.
+
+Make equations readable with normal mathematical symbols.
+
+If the student is confused, identify the concept that
+needs clarification and explain that concept in simpler
+terms.
 
 Use the current math problem as context.
 `;
 
 
       /* ---------------------------------------------------
-         CALL AI
+         CALL OPENAI
          --------------------------------------------------- */
 
       const response =
@@ -376,19 +586,17 @@ Use the current math problem as context.
         });
 
 
-      const tutorReply =
-        response.output_text;
-
-
       /* ---------------------------------------------------
-         VERIFY RESPONSE
+         CLEAN RESPONSE
          --------------------------------------------------- */
 
-      if (
-        !tutorReply ||
-        typeof tutorReply !==
-          "string"
-      ) {
+      const tutorReply =
+        cleanTutorOutput(
+          response.output_text
+        );
+
+
+      if (!tutorReply) {
 
         console.error(
           "AI returned no tutor text."
@@ -413,7 +621,7 @@ Use the current math problem as context.
         success: true,
 
         reply:
-          tutorReply.trim()
+          tutorReply
 
       });
 
