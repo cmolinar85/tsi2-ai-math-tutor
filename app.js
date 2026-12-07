@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     APP STATE
+     APPLICATION STATE
      ======================================================= */
 
   let currentTest = [];
@@ -66,6 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let tutorUseRecordedForQuestion = false;
 
   let practiceMode = "test";
+
+  let activePracticeSkill = null;
 
   let recommendedCategory = null;
 
@@ -96,6 +98,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ".nav-button"
     );
 
+  const skillChoiceButtons =
+    document.querySelectorAll(
+      ".skill-choice-card"
+    );
+
 
   const sections = {
 
@@ -107,6 +114,11 @@ document.addEventListener("DOMContentLoaded", () => {
     test:
       document.getElementById(
         "test-section"
+      ),
+
+    skills:
+      document.getElementById(
+        "skills-section"
       ),
 
     tutor:
@@ -133,8 +145,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     TEST ELEMENTS
+     PRACTICE ELEMENTS
      ======================================================= */
+
+  const practiceSectionTitle =
+    document.getElementById(
+      "practice-section-title"
+    );
+
+  const practiceSectionDescription =
+    document.getElementById(
+      "practice-section-description"
+    );
+
+  const skillPracticeStatus =
+    document.getElementById(
+      "skill-practice-status"
+    );
 
   const questionProgress =
     document.getElementById(
@@ -443,7 +470,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     RECORD TUTOR USE ONCE
+     RESET SESSION STATE
+     ======================================================= */
+
+  function resetPracticeState() {
+
+    currentQuestionIndex = 0;
+
+    selectedAnswer = null;
+
+    correctAnswers = 0;
+
+    answered = false;
+
+    testStarted = true;
+
+    testCompleted = false;
+
+    tutorHelpLevel = 0;
+
+    tutorIsLoading = false;
+
+    tutorUseRecordedForQuestion =
+      false;
+
+
+    correctCount.textContent =
+      "0";
+
+  }
+
+
+  /* =======================================================
+     TUTOR USE TRACKING
      ======================================================= */
 
   function recordTutorUseOnce() {
@@ -469,38 +528,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     tutorUseRecordedForQuestion =
       true;
-
-  }
-
-
-  /* =======================================================
-     RESET TEST STATE
-     ======================================================= */
-
-  function resetTestState() {
-
-    currentQuestionIndex = 0;
-
-    selectedAnswer = null;
-
-    correctAnswers = 0;
-
-    answered = false;
-
-    testStarted = true;
-
-    testCompleted = false;
-
-    tutorHelpLevel = 0;
-
-    tutorIsLoading = false;
-
-    tutorUseRecordedForQuestion =
-      false;
-
-
-    correctCount.textContent =
-      "0";
 
   }
 
@@ -534,6 +561,9 @@ document.addEventListener("DOMContentLoaded", () => {
     practiceMode =
       "test";
 
+    activePracticeSkill =
+      null;
+
     recommendedCategory =
       null;
 
@@ -541,13 +571,18 @@ document.addEventListener("DOMContentLoaded", () => {
       null;
 
 
-    resetTestState();
+    practiceSectionTitle.textContent =
+      "TSIA2 Math Practice Test";
 
+    practiceSectionDescription.textContent =
+      "Complete 20 questions covering all four TSIA2 Math areas.";
+
+
+    resetPracticeState();
 
     showSection(
       "test"
     );
-
 
     renderQuestion();
 
@@ -555,7 +590,135 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     START SKILL-SPECIFIC PRACTICE
+     CREATE A SKILL PRACTICE SET
+     ======================================================= */
+
+  function createSkillPracticeSet(
+    skill
+  ) {
+
+    if (
+      typeof skill !==
+        "string" ||
+      !skill.trim()
+    ) {
+
+      return false;
+
+    }
+
+
+    if (
+      typeof engine
+        .generateSkillPracticeQuestion !==
+      "function"
+    ) {
+
+      if (skillPracticeStatus) {
+
+        skillPracticeStatus.textContent =
+          "The skill-practice generator has not loaded. Refresh the page and try again.";
+
+      }
+
+
+      return false;
+    }
+
+
+    try {
+
+      currentTest =
+        Array.from(
+          { length: 10 },
+          () =>
+            engine
+              .generateSkillPracticeQuestion(
+                skill
+              )
+        );
+
+    } catch (error) {
+
+      console.error(
+        "Could not create skill practice:",
+        error
+      );
+
+
+      if (skillPracticeStatus) {
+
+        skillPracticeStatus.textContent =
+          "This skill practice session could not be created.";
+
+      }
+
+
+      return false;
+    }
+
+
+    activePracticeSkill =
+      skill;
+
+
+    practiceMode =
+      "skill";
+
+
+    practiceSectionTitle.textContent =
+      `${skill} Practice`;
+
+    practiceSectionDescription.textContent =
+      `Complete 10 focused ${skill} questions. Tutor help is available on every question.`;
+
+
+    if (skillPracticeStatus) {
+
+      skillPracticeStatus.textContent =
+        "";
+
+    }
+
+
+    resetPracticeState();
+
+    showSection(
+      "test"
+    );
+
+    renderQuestion();
+
+
+    return true;
+
+  }
+
+
+  /* =======================================================
+     MANUAL SKILL PRACTICE
+     ======================================================= */
+
+  function startManualSkillPractice(
+    skill
+  ) {
+
+    recommendedCategory =
+      null;
+
+    recommendedSkill =
+      null;
+
+
+    createSkillPracticeSet(
+      skill
+    );
+
+  }
+
+
+  /* =======================================================
+     RECOMMENDED SKILL PRACTICE
      ======================================================= */
 
   function startRecommendedPractice() {
@@ -583,19 +746,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    if (
-      typeof engine
-        .generateSkillPracticeQuestion !==
-      "function"
-    ) {
-
-      progressStatusMessage.textContent =
-        "The skill-specific question generator has not loaded yet. Refresh the page and try again.";
-
-      return;
-    }
-
-
     recommendedCategory =
       weakestCategory.name;
 
@@ -603,50 +753,29 @@ document.addEventListener("DOMContentLoaded", () => {
       weakestSkill.name;
 
 
-    try {
-
-      currentTest =
-        Array.from(
-          { length: 10 },
-          () =>
-            engine
-              .generateSkillPracticeQuestion(
-                recommendedSkill
-              )
-        );
-
-    } catch (error) {
-
-      console.error(
-        "Could not create skill practice:",
-        error
+    const started =
+      createSkillPracticeSet(
+        recommendedSkill
       );
 
 
+    if (started) {
+
+      practiceMode =
+        "recommended";
+
+
+      practiceSectionTitle.textContent =
+        `Recommended Practice: ${recommendedSkill}`;
+
+      practiceSectionDescription.textContent =
+        `This 10-question session focuses on ${recommendedSkill}, your current recommended practice skill.`;
+
+
       progressStatusMessage.textContent =
-        "Recommended skill practice could not be created.";
+        "";
 
-      return;
     }
-
-
-    practiceMode =
-      "recommended";
-
-
-    progressStatusMessage.textContent =
-      "";
-
-
-    resetTestState();
-
-
-    showSection(
-      "test"
-    );
-
-
-    renderQuestion();
 
   }
 
@@ -690,10 +819,20 @@ document.addEventListener("DOMContentLoaded", () => {
       correctAnswers;
 
 
-    questionCategory.textContent =
+    if (
+      practiceMode === "skill" ||
       practiceMode === "recommended"
-        ? `${question.category} • ${question.skill}`
-        : question.category;
+    ) {
+
+      questionCategory.textContent =
+        `${question.category} • ${question.skill}`;
+
+    } else {
+
+      questionCategory.textContent =
+        question.category;
+
+    }
 
 
     questionText.textContent =
@@ -816,16 +955,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!testStarted) {
 
       answerFeedback.textContent =
-        "Start a test first.";
+        "Start a practice session first.";
 
       return;
     }
 
 
     if (answered) {
-
       return;
-
     }
 
 
@@ -971,16 +1108,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    finishTest();
+    finishPracticeSession();
 
   }
 
 
   /* =======================================================
-     FINISH TEST
+     FINISH PRACTICE SESSION
      ======================================================= */
 
-  function finishTest() {
+  function finishPracticeSession() {
 
     if (testCompleted) {
       return;
@@ -1015,16 +1152,27 @@ document.addEventListener("DOMContentLoaded", () => {
       `${totalQuestions} / ${totalQuestions}`;
 
 
-    questionCategory.textContent =
-      practiceMode === "recommended"
-        ? "Skill Practice Complete"
-        : "Test Complete";
+    if (
+      practiceMode === "test"
+    ) {
+
+      questionCategory.textContent =
+        "Test Complete";
 
 
-    questionText.textContent =
-      practiceMode === "recommended"
-        ? `You completed targeted practice in ${recommendedSkill}.`
-        : "You finished your TSIA2 Math practice test.";
+      questionText.textContent =
+        "You finished your TSIA2 Math practice test.";
+
+    } else {
+
+      questionCategory.textContent =
+        "Skill Practice Complete";
+
+
+      questionText.textContent =
+        `You completed targeted practice in ${activePracticeSkill}.`;
+
+    }
 
 
     answerContainer.innerHTML =
@@ -1076,43 +1224,50 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    const restartButton =
+    const practiceAgainButton =
       document.createElement(
         "button"
       );
 
 
-    restartButton.type =
+    practiceAgainButton.type =
       "button";
 
-    restartButton.className =
+    practiceAgainButton.className =
       "secondary-button";
 
-    restartButton.textContent =
-      practiceMode === "recommended"
-        ? `Practice ${recommendedSkill} Again`
-        : "Start Another Test";
+
+    if (
+      practiceMode === "test"
+    ) {
+
+      practiceAgainButton.textContent =
+        "Start Another Test";
 
 
-    restartButton.addEventListener(
-      "click",
-      () => {
+      practiceAgainButton.addEventListener(
+        "click",
+        startNewTest
+      );
 
-        if (
-          practiceMode ===
-          "recommended"
-        ) {
+    } else {
 
-          startRecommendedPractice();
+      practiceAgainButton.textContent =
+        `Practice ${activePracticeSkill} Again`;
 
-        } else {
 
-          startNewTest();
+      practiceAgainButton.addEventListener(
+        "click",
+        () => {
+
+          startManualSkillPractice(
+            activePracticeSkill
+          );
 
         }
+      );
 
-      }
-    );
+    }
 
 
     answerContainer.appendChild(
@@ -1120,7 +1275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     answerContainer.appendChild(
-      restartButton
+      practiceAgainButton
     );
 
   }
@@ -1144,6 +1299,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       tutorResponse.textContent =
         "When you need help, I will work through the problem with you.";
+
 
       return;
     }
@@ -1173,11 +1329,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
       tutorQuestion.textContent =
-        "Start a practice test first.";
+        "Start a practice session first.";
 
 
       tutorResponse.textContent =
         "Once you have a math problem, I can help you break it into smaller steps.";
+
 
       return;
     }
@@ -1185,9 +1342,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     recordTutorUseOnce();
 
-
     updateTutorForQuestion();
-
 
     showSection(
       "tutor"
@@ -1212,7 +1367,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     recordTutorUseOnce();
-
 
     tutorHelpLevel++;
 
@@ -1783,7 +1937,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     CATEGORY DASHBOARD
+     CATEGORY PROGRESS
      ======================================================= */
 
   function renderCategoryProgress(
@@ -1799,7 +1953,7 @@ document.addEventListener("DOMContentLoaded", () => {
       progressCategoryList.appendChild(
         createEmptyState(
           "No practice results yet",
-          "Answer practice questions to begin building your category report."
+          "Answer questions to begin building your category report."
         )
       );
 
@@ -1942,7 +2096,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     SKILL DASHBOARD
+     SKILL PROGRESS
      ======================================================= */
 
   function renderSkillProgress(
@@ -1958,7 +2112,7 @@ document.addEventListener("DOMContentLoaded", () => {
       progressSkillList.appendChild(
         createEmptyState(
           "No skill results yet",
-          "Individual skills will appear after you answer practice questions."
+          "Individual skills will appear after you answer questions."
         )
       );
 
@@ -2115,7 +2269,7 @@ document.addEventListener("DOMContentLoaded", () => {
       progressTestHistory.appendChild(
         createEmptyState(
           "No completed tests yet",
-          "Finish a practice test to add it to your history."
+          "Finish a practice session to add it to your history."
         )
       );
 
@@ -2162,7 +2316,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         heading.textContent =
-          `Practice Test ${history.length - index}`;
+          `Practice Session ${history.length - index}`;
 
 
         const date =
@@ -2228,7 +2382,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   /* =======================================================
-     COMPLETE PROGRESS DASHBOARD
+     PROGRESS DASHBOARD
      ======================================================= */
 
   function renderProgressDashboard() {
@@ -2562,39 +2716,34 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  if (calculatorButtons) {
+  calculatorButtons.addEventListener(
+    "click",
+    event => {
 
-    calculatorButtons.addEventListener(
-      "click",
-      event => {
-
-        const button =
-          event.target.closest(
-            "button"
-          );
-
-
-        if (
-          !button ||
-          !calculatorButtons
-            .contains(
-              button
-            )
-        ) {
-
-          return;
-
-        }
-
-
-        handleCalculatorButton(
-          button
+      const button =
+        event.target.closest(
+          "button"
         );
 
-      }
-    );
 
-  }
+      if (
+        !button ||
+        !calculatorButtons.contains(
+          button
+        )
+      ) {
+
+        return;
+
+      }
+
+
+      handleCalculatorButton(
+        button
+      );
+
+    }
+  );
 
 
   calculatorDisplay.addEventListener(
@@ -2634,7 +2783,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   homePracticeButton.addEventListener(
     "click",
-    startNewTest
+    () => {
+
+      showSection(
+        "skills"
+      );
+
+    }
+  );
+
+
+  skillChoiceButtons.forEach(
+    button => {
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          startManualSkillPractice(
+            button.dataset.skill
+          );
+
+        }
+      );
+
+    }
   );
 
 
