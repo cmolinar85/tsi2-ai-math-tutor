@@ -2,7 +2,6 @@
 <html lang="en">
 
 <head>
-
   <meta charset="UTF-8">
 
   <meta
@@ -12,147 +11,326 @@
 
   <meta
     name="description"
-    content="Independent math practice platform with adaptive practice, diagnostic assessment, personalized study plans, AI tutoring, progress tracking, calculator, and math resources."
+    content="MathTrail is an independent adaptive math practice platform with diagnostic assessment, personalized study plans, focused practice, AI tutoring, progress tracking, calculator tools, and math resources."
   >
 
-  <title>TSIA2 Math AI Tutor</title>
+  <title>MathTrail | TSIA2 Math Preparation</title>
 
   <link
     rel="stylesheet"
-    href="styles.css?v=3"
+    href="styles.css?v=4"
   >
-
 </head>
 
-
 <body>
-
 <div id="app">
 
+  <!-- ===================================================
+       ACCESSIBILITY
+       =================================================== -->
+
+  <a
+    class="skip-link"
+    href="#main-content"
+  >
+    Skip to main content
+  </a>
 
   <!-- ===================================================
-       HEADER
+       GLOBAL HEADER
        =================================================== -->
 
   <header class="main-header">
 
     <div class="brand">
 
-      <span class="brand-label">
-        AI MATH COACH
-      </span>
+      <div
+        class="brand-mark"
+        aria-hidden="true"
+      >
+        <span class="brand-trail"></span>
+        <span class="brand-peak">▲</span>
+      </div>
 
-      <h1>
-        TSIA2 Math Tutor
-      </h1>
+      <div class="brand-copy">
 
-      <p>
-        Practice. Learn. Build confidence.
-      </p>
+        <span class="brand-label">
+          INDEPENDENT MATH PRACTICE
+        </span>
+
+        <h1>
+          <span class="brand-math">Math</span><span class="brand-highlight">Trail</span>
+        </h1>
+
+        <p>
+          TSIA2 Math Preparation
+        </p>
+
+      </div>
 
     </div>
 
+    <div class="header-actions">
 
-    <button
-      id="new-test-btn"
-      class="primary-button"
-      type="button"
-    >
-      Start New Test
-    </button>
+      <button
+        id="new-test-btn"
+        class="primary-button header-test-button"
+        type="button"
+      >
+        Start New Test
+      </button>
+
+      <div class="menu-wrapper">
+
+        <button
+          id="main-menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="main-navigation"
+          aria-haspopup="true"
+        >
+          <span
+            class="menu-toggle-icon"
+            aria-hidden="true"
+          >
+            ☰
+          </span>
+
+          <span>Menu</span>
+
+          <span
+            class="menu-toggle-arrow"
+            aria-hidden="true"
+          >
+            ▾
+          </span>
+        </button>
+
+        <nav
+          id="main-navigation"
+          class="main-nav"
+          aria-label="Main navigation"
+        >
+
+          <div class="nav-menu-heading">
+            <span>Navigate MathTrail</span>
+
+            <button
+              id="main-menu-close"
+              class="menu-close"
+              type="button"
+              aria-label="Close navigation menu"
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="nav-group">
+
+            <p class="nav-group-label">
+              Learn
+            </p>
+
+            <button
+              class="nav-button active"
+              data-section="home"
+              type="button"
+              aria-current="page"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ⌂
+              </span>
+
+              <span>
+                <strong>Home</strong>
+                <small>Your learning dashboard</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="diagnostic"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ◎
+              </span>
+
+              <span>
+                <strong>Diagnostic</strong>
+                <small>Find your starting point</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="study-plan"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ▤
+              </span>
+
+              <span>
+                <strong>My Study Plan</strong>
+                <small>Follow your learning path</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="test"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ✓
+              </span>
+
+              <span>
+                <strong>Practice Test</strong>
+                <small>Complete a full session</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="skills"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ↗
+              </span>
+
+              <span>
+                <strong>Practice a Skill</strong>
+                <small>Focus on one math topic</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="tutor"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ◌
+              </span>
+
+              <span>
+                <strong>AI Tutor</strong>
+                <small>Get step-by-step help</small>
+              </span>
+            </button>
+
+          </div>
+
+          <div class="nav-group">
+
+            <p class="nav-group-label">
+              Track
+            </p>
+
+            <button
+              class="nav-button"
+              data-section="progress"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ▥
+              </span>
+
+              <span>
+                <strong>My Progress</strong>
+                <small>Review your improvement</small>
+              </span>
+            </button>
+
+          </div>
+
+          <div class="nav-group">
+
+            <p class="nav-group-label">
+              Tools
+            </p>
+
+            <button
+              class="nav-button"
+              data-section="calculator"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                #
+              </span>
+
+              <span>
+                <strong>Calculator</strong>
+                <small>Work through calculations</small>
+              </span>
+            </button>
+
+            <button
+              class="nav-button"
+              data-section="resources"
+              type="button"
+            >
+              <span
+                class="nav-icon"
+                aria-hidden="true"
+              >
+                ◫
+              </span>
+
+              <span>
+                <strong>Math Resources</strong>
+                <small>Find formulas and reminders</small>
+              </span>
+            </button>
+
+          </div>
+
+        </nav>
+
+      </div>
+
+    </div>
 
   </header>
 
+  <div
+    id="menu-overlay"
+    class="menu-overlay"
+    aria-hidden="true"
+  ></div>
 
-  <!-- ===================================================
-       NAVIGATION
-       =================================================== -->
-
-  <nav
-    class="main-nav"
-    aria-label="Main navigation"
-  >
-
-    <button
-      class="nav-button active"
-      data-section="home"
-      type="button"
-    >
-      Home
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="diagnostic"
-      type="button"
-    >
-      Diagnostic
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="study-plan"
-      type="button"
-    >
-      My Study Plan
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="test"
-      type="button"
-    >
-      Practice Test
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="skills"
-      type="button"
-    >
-      Practice a Skill
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="tutor"
-      type="button"
-    >
-      AI Tutor
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="progress"
-      type="button"
-    >
-      My Progress
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="calculator"
-      type="button"
-    >
-      Calculator
-    </button>
-
-    <button
-      class="nav-button"
-      data-section="resources"
-      type="button"
-    >
-      Math Resources
-    </button>
-
-  </nav>
-
-
-  <main>
-
+  <main id="main-content">
 
     <!-- =================================================
-         HOME
+         HOME DASHBOARD
          ================================================= -->
 
     <section
@@ -160,206 +338,482 @@
       class="app-section"
     >
 
-      <div class="hero">
+      <div class="home-hero">
 
-        <p class="eyebrow">
-          INDEPENDENT MATH PRACTICE
-        </p>
+        <div class="home-hero-copy">
 
-        <h2>
-          Math doesn't have to feel impossible.
-        </h2>
+          <p class="eyebrow">
+            YOUR PERSONALIZED MATH PATH
+          </p>
 
-        <p class="hero-text">
-          Find out where your math skills are today,
-          practice exactly what you need, and get
-          step-by-step help when something does not
-          make sense.
-        </p>
+          <h2>
+            Know where you stand.
+            <span>Practice what you need.</span>
+            Master the math.
+          </h2>
 
+          <p class="hero-text">
+            MathTrail identifies your skill gaps, builds a
+            focused study plan, and guides you through difficult
+            math one manageable step at a time.
+          </p>
 
-        <div class="hero-actions">
+          <div class="hero-actions">
 
-          <button
-            id="home-diagnostic-btn"
-            class="primary-button"
-            type="button"
+            <button
+              id="home-diagnostic-btn"
+              class="primary-button"
+              type="button"
+            >
+              Find My Math Level
+            </button>
+
+            <button
+              id="home-study-plan-btn"
+              class="secondary-button"
+              type="button"
+            >
+              Continue My Study Plan
+            </button>
+
+          </div>
+
+          <div class="hero-support-actions">
+
+            <button
+              id="home-start-test"
+              class="text-action-button"
+              type="button"
+            >
+              Start 20-Question Test
+            </button>
+
+            <button
+              id="home-practice"
+              class="text-action-button"
+              type="button"
+            >
+              Practice a Skill
+            </button>
+
+          </div>
+
+        </div>
+
+        <div
+          class="learning-trail-visual"
+          aria-label="MathTrail learning path: diagnostic, study plan, practice, and mastery"
+        >
+
+          <div
+            class="trail-sun"
+            aria-hidden="true"
+          ></div>
+
+          <div
+            class="trail-mountain"
+            aria-hidden="true"
           >
-            Find My Math Level
-          </button>
+            <span class="mountain-left"></span>
+            <span class="mountain-right"></span>
+            <span class="mountain-flag">⚑</span>
+          </div>
 
-          <button
-            id="home-study-plan-btn"
-            class="secondary-button"
-            type="button"
-          >
-            View My Study Plan
-          </button>
+          <div class="trail-path">
 
-          <button
-            id="home-start-test"
-            class="secondary-button"
-            type="button"
-          >
-            Start 20-Question Test
-          </button>
+            <div class="trail-step trail-step-one">
+              <span>1</span>
+              <strong>Diagnostic</strong>
+            </div>
 
-          <button
-            id="home-practice"
-            class="secondary-button"
-            type="button"
-          >
-            Practice a Skill
-          </button>
+            <div class="trail-step trail-step-two">
+              <span>2</span>
+              <strong>Study Plan</strong>
+            </div>
+
+            <div class="trail-step trail-step-three">
+              <span>3</span>
+              <strong>Practice</strong>
+            </div>
+
+            <div class="trail-step trail-step-four">
+              <span>4</span>
+              <strong>Mastery</strong>
+            </div>
+
+          </div>
+
+          <p class="trail-caption">
+            Diagnose • Practice • Learn • Master
+          </p>
 
         </div>
 
       </div>
 
+      <div class="home-section-heading">
 
-      <div class="feature-grid">
-
-        <article class="feature-card">
-
-          <span class="feature-number">
-            01
-          </span>
-
-          <h3>
-            Find Your Starting Point
-          </h3>
-
-          <p>
-            Take a practice diagnostic to identify
-            stronger areas and the skills needing
-            more attention.
+        <div>
+          <p class="eyebrow">
+            QUICK START
           </p>
 
-        </article>
+          <h2>
+            What would you like to do?
+          </h2>
+        </div>
 
-
-        <article class="feature-card">
-
-          <span class="feature-number">
-            02
-          </span>
-
-          <h3>
-            Personalized Study Plan
-          </h3>
-
-          <p>
-            Follow a learning path based on your
-            individual practice results.
-          </p>
-
-        </article>
-
-
-        <article class="feature-card">
-
-          <span class="feature-number">
-            03
-          </span>
-
-          <h3>
-            Adaptive Practice
-          </h3>
-
-          <p>
-            Practice gets harder or easier based
-            on how you're doing.
-          </p>
-
-        </article>
-
-
-        <article class="feature-card">
-
-          <span class="feature-number">
-            04
-          </span>
-
-          <h3>
-            AI Tutor
-          </h3>
-
-          <p>
-            Get patient, step-by-step help instead
-            of immediately being handed the answer.
-          </p>
-
-        </article>
+        <p>
+          Choose a starting point. MathTrail will help guide
+          the next step from there.
+        </p>
 
       </div>
 
+      <div class="dashboard-action-grid">
 
-      <div class="content-block">
+        <button
+          class="dashboard-action-card dashboard-action-primary"
+          data-section="diagnostic"
+          type="button"
+        >
+          <span
+            class="dashboard-action-icon"
+            aria-hidden="true"
+          >
+            ◎
+          </span>
 
-        <p class="eyebrow">
-          FOUR CORE AREAS
-        </p>
+          <span class="dashboard-action-copy">
+            <span class="dashboard-action-label">
+              START HERE
+            </span>
 
-        <h2>
-          Math Practice Areas
-        </h2>
+            <strong>
+              Take the Diagnostic
+            </strong>
 
+            <small>
+              Find your strengths and the skills needing
+              the most attention.
+            </small>
+          </span>
+
+          <span
+            class="dashboard-action-arrow"
+            aria-hidden="true"
+          >
+            →
+          </span>
+        </button>
+
+        <button
+          class="dashboard-action-card"
+          data-section="study-plan"
+          type="button"
+        >
+          <span
+            class="dashboard-action-icon"
+            aria-hidden="true"
+          >
+            ▤
+          </span>
+
+          <span class="dashboard-action-copy">
+            <span class="dashboard-action-label">
+              PERSONALIZED
+            </span>
+
+            <strong>
+              Continue My Study Plan
+            </strong>
+
+            <small>
+              Follow the skill order created from your
+              MathTrail performance.
+            </small>
+          </span>
+
+          <span
+            class="dashboard-action-arrow"
+            aria-hidden="true"
+          >
+            →
+          </span>
+        </button>
+
+        <button
+          class="dashboard-action-card"
+          data-section="skills"
+          type="button"
+        >
+          <span
+            class="dashboard-action-icon"
+            aria-hidden="true"
+          >
+            ↗
+          </span>
+
+          <span class="dashboard-action-copy">
+            <span class="dashboard-action-label">
+              FOCUSED
+            </span>
+
+            <strong>
+              Practice a Skill
+            </strong>
+
+            <small>
+              Work through a focused adaptive
+              10-question practice session.
+            </small>
+          </span>
+
+          <span
+            class="dashboard-action-arrow"
+            aria-hidden="true"
+          >
+            →
+          </span>
+        </button>
+
+        <button
+          class="dashboard-action-card"
+          data-section="tutor"
+          type="button"
+        >
+          <span
+            class="dashboard-action-icon"
+            aria-hidden="true"
+          >
+            ◌
+          </span>
+
+          <span class="dashboard-action-copy">
+            <span class="dashboard-action-label">
+              STEP-BY-STEP
+            </span>
+
+            <strong>
+              Ask the AI Tutor
+            </strong>
+
+            <small>
+              Get a helpful hint or explanation without
+              immediately being given the answer.
+            </small>
+          </span>
+
+          <span
+            class="dashboard-action-arrow"
+            aria-hidden="true"
+          >
+            →
+          </span>
+        </button>
+
+      </div>
+
+      <div class="learning-path-section">
+
+        <div class="home-section-heading">
+
+          <div>
+            <p class="eyebrow">
+              HOW MATHTRAIL WORKS
+            </p>
+
+            <h2>
+              One clear path from practice to progress
+            </h2>
+          </div>
+
+          <p>
+            MathTrail uses your activity to recommend what
+            deserves your attention next.
+          </p>
+
+        </div>
+
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+
+            <div
+              class="feature-icon"
+              aria-hidden="true"
+            >
+              ◎
+            </div>
+
+            <h3>
+              Find Your Starting Point
+            </h3>
+
+            <p>
+              Complete a diagnostic across four major math
+              areas to identify strengths and gaps.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+
+            <div
+              class="feature-icon"
+              aria-hidden="true"
+            >
+              ▤
+            </div>
+
+            <h3>
+              Follow Your Study Plan
+            </h3>
+
+            <p>
+              Focus on the skills that need attention while
+              continuing to reinforce stronger skills.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+
+            <div
+              class="feature-icon"
+              aria-hidden="true"
+            >
+              ↗
+            </div>
+
+            <h3>
+              Practice at Your Level
+            </h3>
+
+            <p>
+              Adaptive sessions become easier or harder
+              according to patterns in your performance.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-number">04</span>
+
+            <div
+              class="feature-icon"
+              aria-hidden="true"
+            >
+              ⚑
+            </div>
+
+            <h3>
+              Build Toward Mastery
+            </h3>
+
+            <p>
+              Review skill-level progress and see the next
+              recommended step in your learning path.
+            </p>
+          </article>
+
+        </div>
+
+      </div>
+
+      <div class="content-block math-area-section">
+
+        <div class="home-section-heading">
+
+          <div>
+            <p class="eyebrow">
+              FOUR CORE AREAS
+            </p>
+
+            <h2>
+              Math practice areas
+            </h2>
+          </div>
+
+          <p>
+            Practice is organized around four broad areas of
+            college-readiness mathematics.
+          </p>
+
+        </div>
 
         <div class="category-grid">
 
           <article class="category-card">
+            <span
+              class="category-icon"
+              aria-hidden="true"
+            >
+              %
+            </span>
 
             <h3>
               Quantitative Reasoning
             </h3>
 
             <p>
-              Percent, rates, proportions, ratios,
-              and quantitative relationships.
+              Percent, rates, proportions, ratios, and
+              quantitative relationships.
             </p>
-
           </article>
 
-
           <article class="category-card">
+            <span
+              class="category-icon"
+              aria-hidden="true"
+            >
+              x
+            </span>
 
             <h3>
               Algebraic Reasoning
             </h3>
 
             <p>
-              Equations, expressions, slope,
-              functions, and algebraic reasoning.
+              Equations, expressions, slope, functions,
+              and algebraic reasoning.
             </p>
-
           </article>
 
-
           <article class="category-card">
+            <span
+              class="category-icon"
+              aria-hidden="true"
+            >
+              △
+            </span>
 
             <h3>
               Geometric &amp; Spatial Reasoning
             </h3>
 
             <p>
-              Area, measurement, triangles,
-              geometry, and spatial relationships.
+              Area, measurement, triangles, geometry,
+              and spatial relationships.
             </p>
-
           </article>
 
-
           <article class="category-card">
+            <span
+              class="category-icon"
+              aria-hidden="true"
+            >
+              ▥
+            </span>
 
             <h3>
               Probability &amp; Statistics
             </h3>
 
             <p>
-              Probability, averages, range,
-              data, and statistical reasoning.
+              Probability, averages, range, data, and
+              statistical reasoning.
             </p>
-
           </article>
 
         </div>
@@ -367,7 +821,6 @@
       </div>
 
     </section>
-
 
     <!-- =================================================
          PRACTICE DIAGNOSTIC
@@ -378,24 +831,31 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          FIND YOUR STARTING POINT
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            FIND YOUR STARTING POINT
+          </p>
 
-        <h2>
-          Math Practice Diagnostic
-        </h2>
+          <h2>
+            Math Practice Diagnostic
+          </h2>
 
-        <p>
-          Answer 16 questions across four major
-          math areas. The results help identify where
-          your practice should begin.
-        </p>
+          <p>
+            Answer 16 questions across four major math areas.
+            Your results help identify where practice should begin.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ◎
+        </div>
 
       </div>
-
 
       <div
         id="diagnostic-intro"
@@ -409,16 +869,14 @@
           </p>
 
           <h3>
-            Let's find the right place to start.
+            Let’s find the right place to start.
           </h3>
 
           <p>
-            You do not need to study before taking
-            this diagnostic. The goal is to identify
-            what you already understand and what
-            needs more practice.
+            You do not need to study before taking this
+            diagnostic. The goal is to identify what you
+            already understand and what needs more practice.
           </p>
-
 
           <div class="diagnostic-rules">
 
@@ -439,7 +897,6 @@
 
           </div>
 
-
           <button
             id="start-diagnostic-btn"
             class="primary-button"
@@ -450,21 +907,22 @@
 
         </div>
 
-
         <div class="diagnostic-category-grid">
 
           <article class="diagnostic-category-card">
             <span class="diagnostic-category-number">01</span>
             <h3>Quantitative Reasoning</h3>
+
             <p>
-              Percent, rates, proportions, and
-              number relationships.
+              Percent, rates, proportions, and number
+              relationships.
             </p>
           </article>
 
           <article class="diagnostic-category-card">
             <span class="diagnostic-category-number">02</span>
             <h3>Algebraic Reasoning</h3>
+
             <p>
               Equations, expressions, slope, and
               algebraic thinking.
@@ -474,6 +932,7 @@
           <article class="diagnostic-category-card">
             <span class="diagnostic-category-number">03</span>
             <h3>Geometric &amp; Spatial Reasoning</h3>
+
             <p>
               Area, measurement, triangles, and
               geometric relationships.
@@ -483,6 +942,7 @@
           <article class="diagnostic-category-card">
             <span class="diagnostic-category-number">04</span>
             <h3>Probability &amp; Statistics</h3>
+
             <p>
               Probability, averages, range, and
               data reasoning.
@@ -491,37 +951,37 @@
 
         </div>
 
-
         <div class="diagnostic-notice">
-
           <strong>
             Independent practice diagnostic
           </strong>
 
           <p>
-            This diagnostic is an independent learning
-            tool. It is not an official examination and
-            does not provide an official test score,
-            placement decision, or college-readiness
-            classification.
+            This diagnostic is an independent learning tool.
+            It is not an official examination and does not
+            provide an official test score, placement decision,
+            or college-readiness classification.
           </p>
-
         </div>
 
       </div>
-
-
-      <!-- DIAGNOSTIC QUESTION AREA -->
 
       <div
         id="diagnostic-question-area"
         class="hidden"
       >
 
+        <div class="practice-progress-shell">
+          <div class="practice-progress-track">
+            <span class="practice-progress-fill"></span>
+          </div>
+        </div>
+
         <div class="test-stats">
 
           <div class="stat-card">
             <span>Question</span>
+
             <strong id="diagnostic-question-progress">
               1 / 16
             </strong>
@@ -529,18 +989,21 @@
 
           <div class="stat-card">
             <span>Correct</span>
-            <strong id="diagnostic-correct-count">0</strong>
+
+            <strong id="diagnostic-correct-count">
+              0
+            </strong>
           </div>
 
           <div class="stat-card">
             <span>Area</span>
+
             <strong id="diagnostic-question-category">
               Starting
             </strong>
           </div>
 
         </div>
-
 
         <div class="question-card">
 
@@ -551,21 +1014,16 @@
             Your first diagnostic question will appear here.
           </p>
 
-
           <div
             id="diagnostic-answer-container"
             class="answer-container"
-          >
-          </div>
-
+          ></div>
 
           <p
             id="diagnostic-answer-feedback"
             class="feedback"
             aria-live="polite"
-          >
-          </p>
-
+          ></p>
 
           <div class="question-actions">
 
@@ -591,9 +1049,6 @@
 
       </div>
 
-
-      <!-- DIAGNOSTIC RESULTS -->
-
       <div
         id="diagnostic-results"
         class="hidden"
@@ -611,14 +1066,13 @@
 
           <p>
             These results are independent learning
-            recommendations based only on your activity
-            in this platform. They are not an official
-            examination score, placement result, or
-            college-readiness classification.
+            recommendations based only on your activity in
+            this platform. They are not an official examination
+            score, placement result, or college-readiness
+            classification.
           </p>
 
         </div>
-
 
         <div class="progress-overview">
 
@@ -626,6 +1080,7 @@
             <span class="progress-stat-label">
               Questions
             </span>
+
             <strong
               id="diagnostic-result-total"
               class="progress-stat-number"
@@ -638,6 +1093,7 @@
             <span class="progress-stat-label">
               Correct
             </span>
+
             <strong
               id="diagnostic-result-correct"
               class="progress-stat-number"
@@ -650,6 +1106,7 @@
             <span class="progress-stat-label">
               Accuracy
             </span>
+
             <strong
               id="diagnostic-result-accuracy"
               class="progress-stat-number"
@@ -660,13 +1117,11 @@
 
         </div>
 
-
         <div class="progress-insights">
 
           <article
             class="progress-insight-card progress-strength-card"
           >
-
             <span class="progress-insight-label">
               Strongest Area
             </span>
@@ -678,14 +1133,11 @@
             <p id="diagnostic-strongest-description">
               Your strongest area will appear here.
             </p>
-
           </article>
-
 
           <article
             class="progress-insight-card progress-focus-card"
           >
-
             <span class="progress-insight-label">
               Biggest Opportunity
             </span>
@@ -698,14 +1150,11 @@
               Your biggest opportunity for improvement
               will appear here.
             </p>
-
           </article>
-
 
           <article
             class="progress-insight-card progress-next-card"
           >
-
             <span class="progress-insight-label">
               Start Here
             </span>
@@ -719,7 +1168,6 @@
               appear here.
             </p>
 
-
             <button
               id="diagnostic-practice-btn"
               class="primary-button"
@@ -727,11 +1175,9 @@
             >
               Practice My Recommended Skill
             </button>
-
           </article>
 
         </div>
-
 
         <div class="progress-section-card">
 
@@ -740,6 +1186,7 @@
               <p class="eyebrow">
                 DIAGNOSTIC BREAKDOWN
               </p>
+
               <h3>
                 Results by Math Area
               </h3>
@@ -749,11 +1196,9 @@
           <div
             id="diagnostic-category-results"
             class="progress-category-list"
-          >
-          </div>
+          ></div>
 
         </div>
-
 
         <div class="diagnostic-results-actions">
 
@@ -787,7 +1232,6 @@
 
     </section>
 
-
     <!-- =================================================
          MY STUDY PLAN
          ================================================= -->
@@ -797,24 +1241,31 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          PERSONALIZED PATH
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            PERSONALIZED PATH
+          </p>
 
-        <h2>
-          My Study Plan
-        </h2>
+          <h2>
+            My Study Plan
+          </h2>
 
-        <p>
-          Your study plan uses your practice results
-          to organize the skills that deserve your
-          attention first.
-        </p>
+          <p>
+            Your study plan uses your practice results to
+            organize the skills that deserve attention first.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ▤
+        </div>
 
       </div>
-
 
       <div class="study-plan-summary">
 
@@ -822,6 +1273,7 @@
           <span class="progress-stat-label">
             Skills Mastered
           </span>
+
           <strong
             id="study-plan-mastered-count"
             class="progress-stat-number"
@@ -834,6 +1286,7 @@
           <span class="progress-stat-label">
             Strong
           </span>
+
           <strong
             id="study-plan-strong-count"
             class="progress-stat-number"
@@ -846,6 +1299,7 @@
           <span class="progress-stat-label">
             In Progress
           </span>
+
           <strong
             id="study-plan-progress-count"
             class="progress-stat-number"
@@ -858,6 +1312,7 @@
           <span class="progress-stat-label">
             Not Started
           </span>
+
           <strong
             id="study-plan-not-started-count"
             class="progress-stat-number"
@@ -867,7 +1322,6 @@
         </article>
 
       </div>
-
 
       <article
         class="study-plan-next-card"
@@ -888,7 +1342,6 @@
             Once enough practice information is available,
             your next recommended skill will appear here.
           </p>
-
 
           <div class="study-plan-next-stats">
 
@@ -917,7 +1370,6 @@
 
         </div>
 
-
         <button
           id="study-plan-next-button"
           class="primary-button"
@@ -929,7 +1381,6 @@
 
       </article>
 
-
       <div class="progress-section-card">
 
         <div class="progress-card-heading">
@@ -937,12 +1388,12 @@
             <p class="eyebrow">
               HOW MASTERY WORKS
             </p>
+
             <h3>
               Build confidence with enough evidence
             </h3>
           </div>
         </div>
-
 
         <div class="mastery-level-grid">
 
@@ -955,14 +1406,13 @@
           <article class="mastery-level-card">
             <span class="mastery-dot mastery-learning"></span>
             <strong>Learning</strong>
-            <p>
-              Early practice or accuracy below 50%.
-            </p>
+            <p>Early practice or accuracy below 50%.</p>
           </article>
 
           <article class="mastery-level-card">
             <span class="mastery-dot mastery-developing"></span>
             <strong>Developing</strong>
+
             <p>
               Progress is being made, but more practice
               is still needed.
@@ -972,6 +1422,7 @@
           <article class="mastery-level-card">
             <span class="mastery-dot mastery-strong"></span>
             <strong>Strong</strong>
+
             <p>
               Consistent performance with enough attempts.
             </p>
@@ -980,13 +1431,13 @@
           <article class="mastery-level-card">
             <span class="mastery-dot mastery-mastered"></span>
             <strong>Mastered</strong>
+
             <p>
               High accuracy supported by repeated practice.
             </p>
           </article>
 
         </div>
-
 
         <div class="diagnostic-notice">
 
@@ -995,16 +1446,15 @@
           </strong>
 
           <p>
-            Not Started, Learning, Developing, Strong,
-            and Mastered are internal practice labels used
-            by this platform. They are not official testing,
-            placement, or college-readiness classifications.
+            Not Started, Learning, Developing, Strong, and
+            Mastered are internal practice labels used by this
+            platform. They are not official testing, placement,
+            or college-readiness classifications.
           </p>
 
         </div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1013,9 +1463,11 @@
             <p class="eyebrow">
               YOUR LEARNING PATH
             </p>
+
             <h3>
               Skills in Recommended Order
             </h3>
+
             <p class="study-plan-helper-text">
               Skills needing the most attention appear first.
               As you improve, the order updates automatically.
@@ -1023,24 +1475,21 @@
           </div>
         </div>
 
-
         <div
           id="study-plan-skill-list"
           class="study-plan-skill-list"
         >
-
           <div class="progress-empty-state">
             <h4>Building your plan</h4>
+
             <p>
               Complete the diagnostic or answer practice
               questions to personalize your learning path.
             </p>
           </div>
-
         </div>
 
       </div>
-
 
       <div class="study-plan-actions">
 
@@ -1070,18 +1519,14 @@
 
       </div>
 
-
       <p
         id="study-plan-status-message"
         class="progress-status-message"
         aria-live="polite"
-      >
-      </p>
+      ></p>
 
     </section>
-
-
-    <!-- =================================================
+        <!-- =================================================
          PRACTICE TEST / ADAPTIVE PRACTICE
          ================================================= -->
 
@@ -1090,28 +1535,43 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          PRACTICE
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            ADAPTIVE PRACTICE
+          </p>
 
-        <h2 id="practice-section-title">
-          Math Practice
-        </h2>
+          <h2 id="practice-section-title">
+            Math Practice
+          </h2>
 
-        <p id="practice-section-description">
-          Work through each problem at your own pace.
-          Help is available whenever you need it.
-        </p>
+          <p id="practice-section-description">
+            Work through each problem at your own pace.
+            Help is available whenever you need it.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ✓
+        </div>
 
       </div>
 
+      <div class="practice-progress-shell">
+        <div class="practice-progress-track">
+          <span class="practice-progress-fill"></span>
+        </div>
+      </div>
 
       <div class="test-stats">
 
         <div class="stat-card">
           <span>Question</span>
+
           <strong id="question-progress">
             1 / 20
           </strong>
@@ -1119,6 +1579,7 @@
 
         <div class="stat-card">
           <span>Correct</span>
+
           <strong id="correct-count">
             0
           </strong>
@@ -1126,6 +1587,7 @@
 
         <div class="stat-card">
           <span>Category</span>
+
           <strong id="question-category">
             Ready
           </strong>
@@ -1133,8 +1595,20 @@
 
       </div>
 
-
       <div class="question-card">
+
+        <div class="question-card-label">
+          <span
+            class="question-card-icon"
+            aria-hidden="true"
+          >
+            ?
+          </span>
+
+          <span>
+            Solve the problem
+          </span>
+        </div>
 
         <p
           id="question-text"
@@ -1146,16 +1620,13 @@
         <div
           id="answer-container"
           class="answer-container"
-        >
-        </div>
+        ></div>
 
         <p
           id="answer-feedback"
           class="feedback"
           aria-live="polite"
-        >
-        </p>
-
+        ></p>
 
         <div class="question-actions">
 
@@ -1189,7 +1660,6 @@
 
     </section>
 
-
     <!-- =================================================
          PRACTICE A SKILL
          ================================================= -->
@@ -1199,24 +1669,51 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          FOCUSED PRACTICE
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            FOCUSED PRACTICE
+          </p>
 
-        <h2>
-          Practice a Math Skill
-        </h2>
+          <h2>
+            Practice a Math Skill
+          </h2>
 
-        <p>
-          Choose exactly what you want to work on.
-          Each selection starts a focused adaptive
-          10-question practice session.
-        </p>
+          <p>
+            Choose exactly what you want to work on.
+            Each selection starts a focused adaptive
+            10-question practice session.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ↗
+        </div>
 
       </div>
 
+      <div class="skill-page-intro">
+
+        <div>
+          <p class="eyebrow">
+            CHOOSE YOUR FOCUS
+          </p>
+
+          <h3>
+            Build confidence one skill at a time
+          </h3>
+        </div>
+
+        <p>
+          Choose a skill below. MathTrail will adjust the
+          difficulty based on how you perform.
+        </p>
+
+      </div>
 
       <div class="progress-section-card">
 
@@ -1225,12 +1722,16 @@
             <p class="eyebrow">
               QUANTITATIVE REASONING
             </p>
+
             <h3>
               Numbers, Rates &amp; Proportions
             </h3>
           </div>
-        </div>
 
+          <span class="skill-group-count">
+            3 Skills
+          </span>
+        </div>
 
         <div class="skill-choice-grid">
 
@@ -1240,9 +1741,18 @@
             type="button"
           >
             <span class="skill-choice-number">01</span>
+
             <strong>Percent</strong>
+
             <span>
               Percentages and parts of a whole.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1252,9 +1762,18 @@
             type="button"
           >
             <span class="skill-choice-number">02</span>
+
             <strong>Rates</strong>
+
             <span>
               Quantities measured per unit.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1264,16 +1783,24 @@
             type="button"
           >
             <span class="skill-choice-number">03</span>
+
             <strong>Proportions</strong>
+
             <span>
               Ratios and proportional relationships.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
         </div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1282,12 +1809,16 @@
             <p class="eyebrow">
               ALGEBRAIC REASONING
             </p>
+
             <h3>
               Equations &amp; Relationships
             </h3>
           </div>
-        </div>
 
+          <span class="skill-group-count">
+            3 Skills
+          </span>
+        </div>
 
         <div class="skill-choice-grid">
 
@@ -1297,9 +1828,18 @@
             type="button"
           >
             <span class="skill-choice-number">04</span>
+
             <strong>Linear Equations</strong>
+
             <span>
               Solve equations and isolate variables.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1309,9 +1849,18 @@
             type="button"
           >
             <span class="skill-choice-number">05</span>
+
             <strong>Distributive Property</strong>
+
             <span>
               Expand and simplify expressions.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1321,16 +1870,24 @@
             type="button"
           >
             <span class="skill-choice-number">06</span>
+
             <strong>Slope</strong>
+
             <span>
               Rise, run, coordinate points, and lines.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
         </div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1339,12 +1896,16 @@
             <p class="eyebrow">
               GEOMETRIC &amp; SPATIAL REASONING
             </p>
+
             <h3>
               Shapes &amp; Right Triangles
             </h3>
           </div>
-        </div>
 
+          <span class="skill-group-count">
+            3 Skills
+          </span>
+        </div>
 
         <div class="skill-choice-grid">
 
@@ -1354,9 +1915,18 @@
             type="button"
           >
             <span class="skill-choice-number">07</span>
+
             <strong>Area</strong>
+
             <span>
               Rectangles, circles, and composite area.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1366,9 +1936,18 @@
             type="button"
           >
             <span class="skill-choice-number">08</span>
+
             <strong>Triangle Area</strong>
+
             <span>
               Base, height, and triangle area.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1378,16 +1957,25 @@
             type="button"
           >
             <span class="skill-choice-number">09</span>
+
             <strong>Right Triangles</strong>
+
             <span>
-              Pythagorean theorem and right-triangle relationships.
+              Pythagorean theorem and right-triangle
+              relationships.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
         </div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1396,12 +1984,16 @@
             <p class="eyebrow">
               PROBABILITY &amp; STATISTICS
             </p>
+
             <h3>
               Data &amp; Probability
             </h3>
           </div>
-        </div>
 
+          <span class="skill-group-count">
+            3 Skills
+          </span>
+        </div>
 
         <div class="skill-choice-grid">
 
@@ -1411,9 +2003,18 @@
             type="button"
           >
             <span class="skill-choice-number">10</span>
+
             <strong>Mean</strong>
+
             <span>
               Averages and combined averages.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1423,9 +2024,18 @@
             type="button"
           >
             <span class="skill-choice-number">11</span>
+
             <strong>Probability</strong>
+
             <span>
               Single and multiple-event probability.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1435,9 +2045,18 @@
             type="button"
           >
             <span class="skill-choice-number">12</span>
+
             <strong>Range</strong>
+
             <span>
               Minimum, maximum, and data spread.
+            </span>
+
+            <span
+              class="skill-choice-arrow"
+              aria-hidden="true"
+            >
+              →
             </span>
           </button>
 
@@ -1445,16 +2064,13 @@
 
       </div>
 
-
       <p
         id="skill-practice-status"
         class="progress-status-message"
         aria-live="polite"
-      >
-      </p>
+      ></p>
 
     </section>
-
 
     <!-- =================================================
          AI TUTOR
@@ -1465,53 +2081,127 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          YOUR MATH COACH
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            YOUR MATH COACH
+          </p>
 
-        <h2>
-          AI Tutor
-        </h2>
+          <h2>
+            AI Tutor
+          </h2>
 
-        <p>
-          Don't worry about getting something wrong.
-          Let's find where the math stopped making sense.
-        </p>
+          <p>
+            Do not worry about getting something wrong.
+            Let’s find where the math stopped making sense.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ◌
+        </div>
 
       </div>
 
+      <div class="tutor-guidance-bar">
+
+        <span
+          class="tutor-guidance-icon"
+          aria-hidden="true"
+        >
+          ✦
+        </span>
+
+        <div>
+          <strong>
+            One step at a time
+          </strong>
+
+          <p>
+            You do the thinking. MathTrail guides the way.
+          </p>
+        </div>
+
+      </div>
 
       <div class="tutor-layout">
 
-        <div class="tutor-card">
+        <aside class="tutor-card tutor-problem-card">
 
-          <h3>
-            Current Problem
-          </h3>
+          <div class="tutor-card-heading">
+
+            <span
+              class="tutor-card-icon"
+              aria-hidden="true"
+            >
+              ?
+            </span>
+
+            <div>
+              <p class="eyebrow">
+                PRACTICE CONTEXT
+              </p>
+
+              <h3>
+                Current Problem
+              </h3>
+            </div>
+
+          </div>
 
           <p id="tutor-question">
             Start a practice question to use the tutor.
           </p>
 
-        </div>
+          <div class="tutor-tip">
 
+            <strong>
+              How tutoring works
+            </strong>
+
+            <p>
+              Ask for a hint, explain what you tried, or tell
+              MathTrail exactly where you became stuck.
+            </p>
+
+          </div>
+
+        </aside>
 
         <div class="tutor-card tutor-chat">
 
-          <h3>
-            Let's Work Through It
-          </h3>
+          <div class="tutor-card-heading">
+
+            <span
+              class="tutor-card-icon"
+              aria-hidden="true"
+            >
+              ◌
+            </span>
+
+            <div>
+              <p class="eyebrow">
+                GUIDED HELP
+              </p>
+
+              <h3>
+                Let’s Work Through It
+              </h3>
+            </div>
+
+          </div>
 
           <div
             id="tutor-response"
             class="tutor-response"
             aria-live="polite"
           >
-            Tell me where you're having trouble.
+            Tell me where you’re having trouble.
           </div>
-
 
           <div class="tutor-actions">
 
@@ -1547,35 +2237,37 @@
               id="dont-understand-btn"
               type="button"
             >
-              I Still Don't Understand
+              I Still Don’t Understand
             </button>
 
           </div>
 
+          <div class="tutor-input-group">
 
-          <label for="tutor-input">
-            Ask the tutor a question
-          </label>
+            <label for="tutor-input">
+              Ask the tutor a question
+            </label>
 
-          <textarea
-            id="tutor-input"
-            rows="4"
-            maxlength="2000"
-            placeholder="Example: Why do I subtract 7 here?"
-          ></textarea>
+            <textarea
+              id="tutor-input"
+              rows="4"
+              maxlength="2000"
+              placeholder="Example: Why do I subtract 7 here?"
+            ></textarea>
 
-          <button
-            id="send-tutor-message"
-            class="primary-button"
-            type="button"
-          >
-            Ask Tutor
-          </button>
+            <button
+              id="send-tutor-message"
+              class="primary-button"
+              type="button"
+            >
+              Ask Tutor
+            </button>
+
+          </div>
 
         </div>
 
       </div>
-
 
       <div class="diagnostic-notice">
 
@@ -1585,15 +2277,14 @@
 
         <p>
           AI-generated explanations may contain errors.
-          Use the tutor as a learning aid and verify
-          important results independently. Do not enter
-          sensitive personal information into the tutor.
+          Use the tutor as a learning aid and verify important
+          results independently. Do not enter sensitive personal
+          information into the tutor.
         </p>
 
       </div>
 
     </section>
-
 
     <!-- =================================================
          MY PROGRESS
@@ -1604,25 +2295,33 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          PERSONALIZED LEARNING
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            PERSONALIZED LEARNING
+          </p>
 
-        <h2>
-          My Math Progress
-        </h2>
+          <h2>
+            My Math Progress
+          </h2>
 
-        <p>
-          Your practice results help identify what you
-          understand and what you should practice next.
-          These results apply only to activity completed
-          within this platform.
-        </p>
+          <p>
+            Your practice results help identify what you
+            understand and what should be practiced next.
+            These results apply only to activity completed
+            within this platform.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ▥
+        </div>
 
       </div>
-
 
       <div class="progress-overview">
 
@@ -1630,6 +2329,7 @@
           <span class="progress-stat-label">
             Questions Attempted
           </span>
+
           <strong
             id="progress-total-attempted"
             class="progress-stat-number"
@@ -1642,6 +2342,7 @@
           <span class="progress-stat-label">
             Correct Answers
           </span>
+
           <strong
             id="progress-total-correct"
             class="progress-stat-number"
@@ -1654,6 +2355,7 @@
           <span class="progress-stat-label">
             Overall Accuracy
           </span>
+
           <strong
             id="progress-overall-accuracy"
             class="progress-stat-number"
@@ -1666,6 +2368,7 @@
           <span class="progress-stat-label">
             Tests Completed
           </span>
+
           <strong
             id="progress-tests-completed"
             class="progress-stat-number"
@@ -1678,6 +2381,7 @@
           <span class="progress-stat-label">
             Tutor Help Used
           </span>
+
           <strong
             id="progress-tutor-uses"
             class="progress-stat-number"
@@ -1688,7 +2392,6 @@
 
       </div>
 
-
       <div class="progress-insights">
 
         <article
@@ -1697,14 +2400,15 @@
           <span class="progress-insight-label">
             Strongest Area
           </span>
+
           <h3 id="progress-strongest-category">
             Complete a few questions first
           </h3>
+
           <p id="progress-strongest-description">
             Your strongest practice category will appear here.
           </p>
         </article>
-
 
         <article
           class="progress-insight-card progress-focus-card"
@@ -1712,15 +2416,16 @@
           <span class="progress-insight-label">
             Needs the Most Practice
           </span>
+
           <h3 id="progress-weakest-category">
             Complete a few questions first
           </h3>
+
           <p id="progress-weakest-description">
             The area needing the most attention will
             appear here.
           </p>
         </article>
-
 
         <article
           class="progress-insight-card progress-next-card"
@@ -1728,9 +2433,11 @@
           <span class="progress-insight-label">
             Practice This Next
           </span>
+
           <h3 id="progress-weakest-skill">
             Keep practicing
           </h3>
+
           <p id="progress-next-description">
             Your recommended individual skill will
             appear here.
@@ -1747,7 +2454,6 @@
 
       </div>
 
-
       <div class="progress-section-card">
 
         <div class="progress-card-heading">
@@ -1755,6 +2461,7 @@
             <p class="eyebrow">
               CATEGORY BREAKDOWN
             </p>
+
             <h3>
               Performance by Math Area
             </h3>
@@ -1764,11 +2471,9 @@
         <div
           id="progress-category-list"
           class="progress-category-list"
-        >
-        </div>
+        ></div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1777,6 +2482,7 @@
             <p class="eyebrow">
               SKILL BREAKDOWN
             </p>
+
             <h3>
               Individual Math Skills
             </h3>
@@ -1786,11 +2492,9 @@
         <div
           id="progress-skill-list"
           class="progress-skill-list"
-        >
-        </div>
+        ></div>
 
       </div>
-
 
       <div class="progress-section-card">
 
@@ -1799,6 +2503,7 @@
             <p class="eyebrow">
               TEST HISTORY
             </p>
+
             <h3>
               Completed Practice Sessions
             </h3>
@@ -1808,11 +2513,9 @@
         <div
           id="progress-test-history"
           class="progress-test-history"
-        >
-        </div>
+        ></div>
 
       </div>
-
 
       <div class="progress-reset-area">
 
@@ -1820,6 +2523,7 @@
           <h3>
             Reset Progress
           </h3>
+
           <p>
             This removes saved scores and learning history
             from this browser. This action cannot be undone.
@@ -1836,16 +2540,13 @@
 
       </div>
 
-
       <p
         id="progress-status-message"
         class="progress-status-message"
         aria-live="polite"
-      >
-      </p>
+      ></p>
 
     </section>
-
 
     <!-- =================================================
          CALCULATOR
@@ -1856,80 +2557,137 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          MATH TOOL
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            MATH TOOL
+          </p>
 
-        <h2>
-          Calculator
-        </h2>
+          <h2>
+            Calculator
+          </h2>
 
-        <p>
-          Use the calculator while working through
-          supported practice problems.
-        </p>
+          <p>
+            Use the calculator while working through
+            supported practice problems.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          #
+        </div>
 
       </div>
 
+      <div class="calculator-page-layout">
 
-      <div class="calculator">
+        <div class="calculator">
 
-        <input
-          id="calculator-display"
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          placeholder="0"
-          aria-label="Calculator display"
-        >
+          <label
+            class="calculator-display-label"
+            for="calculator-display"
+          >
+            Calculator display
+          </label>
 
+          <input
+            id="calculator-display"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0"
+            aria-label="Calculator display"
+          >
 
-        <div
-          id="calculator-buttons"
-          class="calculator-buttons"
-        >
+          <div
+            id="calculator-buttons"
+            class="calculator-buttons"
+          >
+            <button type="button" data-calc="clear">C</button>
+            <button type="button" data-calc="backspace">DEL</button>
+            <button type="button" data-value="(">(</button>
+            <button type="button" data-value=")">)</button>
 
-          <button type="button" data-calc="clear">C</button>
-          <button type="button" data-calc="backspace">DEL</button>
-          <button type="button" data-value="(">(</button>
-          <button type="button" data-value=")">)</button>
+            <button type="button" data-value="7">7</button>
+            <button type="button" data-value="8">8</button>
+            <button type="button" data-value="9">9</button>
+            <button type="button" data-value="/">÷</button>
 
-          <button type="button" data-value="7">7</button>
-          <button type="button" data-value="8">8</button>
-          <button type="button" data-value="9">9</button>
-          <button type="button" data-value="/">÷</button>
+            <button type="button" data-value="4">4</button>
+            <button type="button" data-value="5">5</button>
+            <button type="button" data-value="6">6</button>
+            <button type="button" data-value="*">×</button>
 
-          <button type="button" data-value="4">4</button>
-          <button type="button" data-value="5">5</button>
-          <button type="button" data-value="6">6</button>
-          <button type="button" data-value="*">×</button>
+            <button type="button" data-value="1">1</button>
+            <button type="button" data-value="2">2</button>
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="-">−</button>
 
-          <button type="button" data-value="1">1</button>
-          <button type="button" data-value="2">2</button>
-          <button type="button" data-value="3">3</button>
-          <button type="button" data-value="-">−</button>
+            <button type="button" data-value="0">0</button>
+            <button type="button" data-value=".">.</button>
+            <button type="button" data-calc="equals">=</button>
+            <button type="button" data-value="+">+</button>
+          </div>
 
-          <button type="button" data-value="0">0</button>
-          <button type="button" data-value=".">.</button>
-          <button type="button" data-calc="equals">=</button>
-          <button type="button" data-value="+">+</button>
+          <p
+            id="calculator-result"
+            class="calculator-result"
+            aria-live="polite"
+          ></p>
 
         </div>
 
+        <aside class="calculator-reference-card">
 
-        <p
-          id="calculator-result"
-          class="calculator-result"
-          aria-live="polite"
-        >
-        </p>
+          <p class="eyebrow">
+            QUICK REMINDERS
+          </p>
+
+          <h3>
+            Helpful formulas
+          </h3>
+
+          <div class="calculator-formula-list">
+
+            <div>
+              <span>Slope</span>
+              <strong>m = (y₂ − y₁) / (x₂ − x₁)</strong>
+            </div>
+
+            <div>
+              <span>Triangle area</span>
+              <strong>A = ½bh</strong>
+            </div>
+
+            <div>
+              <span>Circle area</span>
+              <strong>A = πr²</strong>
+            </div>
+
+            <div>
+              <span>Pythagorean theorem</span>
+              <strong>a² + b² = c²</strong>
+            </div>
+
+          </div>
+
+          <button
+            class="secondary-button"
+            data-section="resources"
+            type="button"
+          >
+            View All Math Resources
+          </button>
+
+        </aside>
 
       </div>
 
     </section>
-
 
     <!-- =================================================
          MATH RESOURCES
@@ -1940,126 +2698,196 @@
       class="app-section hidden"
     >
 
-      <div class="section-heading">
+      <div class="section-banner">
 
-        <p class="eyebrow">
-          QUICK REFERENCE
-        </p>
+        <div class="section-heading">
+          <p class="eyebrow">
+            QUICK REFERENCE
+          </p>
 
-        <h2>
-          Math Resources
-        </h2>
+          <h2>
+            Math Resources
+          </h2>
 
-        <p>
-          Useful formulas and reminders while you're learning.
-        </p>
+          <p>
+            Useful formulas and reminders while you are learning.
+          </p>
+        </div>
+
+        <div
+          class="section-banner-icon"
+          aria-hidden="true"
+        >
+          ◫
+        </div>
 
       </div>
-
 
       <div class="resource-grid">
 
         <article class="resource-card">
 
-          <h3>
-            Algebra
-          </h3>
+          <div class="resource-card-heading">
 
-          <p>
-            Slope:
+            <span
+              class="resource-card-icon"
+              aria-hidden="true"
+            >
+              x
+            </span>
+
+            <h3>
+              Algebra
+            </h3>
+
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Slope</span>
+
             <strong>
               m = (y₂ − y₁) / (x₂ − x₁)
             </strong>
-          </p>
 
-          <p>
-            Slope-intercept form:
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Slope-intercept form</span>
+
             <strong>
               y = mx + b
             </strong>
-          </p>
+
+          </div>
 
         </article>
 
-
         <article class="resource-card">
 
-          <h3>
-            Geometry
-          </h3>
+          <div class="resource-card-heading">
 
-          <p>
-            Rectangle area:
+            <span
+              class="resource-card-icon"
+              aria-hidden="true"
+            >
+              △
+            </span>
+
+            <h3>
+              Geometry
+            </h3>
+
+          </div>
+
+          <div class="resource-formula">
+            <span>Rectangle area</span>
             <strong>A = lw</strong>
-          </p>
+          </div>
 
-          <p>
-            Triangle area:
+          <div class="resource-formula">
+            <span>Triangle area</span>
             <strong>A = ½bh</strong>
-          </p>
+          </div>
 
-          <p>
-            Circle area:
+          <div class="resource-formula">
+            <span>Circle area</span>
             <strong>A = πr²</strong>
-          </p>
+          </div>
 
-          <p>
-            Pythagorean theorem:
+          <div class="resource-formula">
+            <span>Pythagorean theorem</span>
             <strong>a² + b² = c²</strong>
-          </p>
+          </div>
 
         </article>
 
-
         <article class="resource-card">
 
-          <h3>
-            Percent &amp; Proportion
-          </h3>
+          <div class="resource-card-heading">
 
-          <p>
-            Percent:
+            <span
+              class="resource-card-icon"
+              aria-hidden="true"
+            >
+              %
+            </span>
+
+            <h3>
+              Percent &amp; Proportion
+            </h3>
+
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Percent</span>
+
             <strong>
               part / whole × 100
             </strong>
-          </p>
 
-          <p>
-            Proportion:
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Proportion</span>
+
             <strong>
               a / b = c / d
             </strong>
-          </p>
+
+          </div>
 
         </article>
 
-
         <article class="resource-card">
 
-          <h3>
-            Statistics &amp; Probability
-          </h3>
+          <div class="resource-card-heading">
 
-          <p>
-            Mean:
+            <span
+              class="resource-card-icon"
+              aria-hidden="true"
+            >
+              ▥
+            </span>
+
+            <h3>
+              Statistics &amp; Probability
+            </h3>
+
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Mean</span>
+
             <strong>
               sum of values / number of values
             </strong>
-          </p>
 
-          <p>
-            Range:
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Range</span>
+
             <strong>
               maximum − minimum
             </strong>
-          </p>
 
-          <p>
-            Probability:
+          </div>
+
+          <div class="resource-formula">
+
+            <span>Probability</span>
+
             <strong>
               favorable outcomes / total outcomes
             </strong>
-          </p>
+
+          </div>
 
         </article>
 
@@ -2067,46 +2895,53 @@
 
     </section>
 
-
   </main>
 
-
   <!-- ===================================================
-       FOOTER / INDEPENDENCE NOTICE
+       FOOTER
        =================================================== -->
 
   <footer class="main-footer">
 
-    <div>
+    <div class="footer-brand">
 
-      <p>
-        <strong>
-          TSIA2 Math Tutor
-        </strong>
-      </p>
+      <div
+        class="footer-brand-mark"
+        aria-hidden="true"
+      >
+        ▲
+      </div>
 
-      <p>
-        Independent math practice and tutoring platform.
-      </p>
+      <div>
+        <p class="footer-logo">
+          <span>Math</span><strong>Trail</strong>
+        </p>
+
+        <p>
+          Independent math practice and tutoring platform.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="footer-notice">
 
       <p>
         This website is an independent educational resource.
         It is not an official testing service, and practice
-        scores, mastery labels, recommendations, and
-        diagnostics generated here are not official test
-        scores, placement decisions, or college-readiness
-        classifications.
+        scores, mastery labels, recommendations, and diagnostics
+        generated here are not official test scores, placement
+        decisions, or college-readiness classifications.
       </p>
-
-    </div>
-
-
-    <div>
 
       <p>
         Learn at your pace. Getting something wrong is
         part of learning.
       </p>
+
+    </div>
+
+    <div class="footer-legal">
 
       <p>
         Copyright © 2026 Christopher Molinar.
@@ -2118,23 +2953,25 @@
         remain subject to their respective licenses and rights.
       </p>
 
-<p>
-  <a href="privacy.html">
-    Privacy Policy
-  </a>
-  &nbsp;|&nbsp;
-  <a href="terms.html">
-    Terms of Use
-  </a>
-</p>
+      <p class="footer-links">
+
+        <a href="privacy.html">
+          Privacy Policy
+        </a>
+
+        <span aria-hidden="true">•</span>
+
+        <a href="terms.html">
+          Terms of Use
+        </a>
+
+      </p>
 
     </div>
 
   </footer>
 
-
 </div>
-
 
 <!-- =====================================================
      JAVASCRIPT
@@ -2146,7 +2983,134 @@
 <script src="app.js?v=13"></script>
 <script src="study-plan.js?v=6"></script>
 
+<!-- =====================================================
+     NAVIGATION ENHANCEMENT
+     Keeps the existing app.js section behavior intact.
+     ===================================================== -->
+
+<script>
+  (function () {
+    "use strict";
+
+    const menuToggle = document.getElementById("main-menu-toggle");
+    const menuClose = document.getElementById("main-menu-close");
+    const navigation = document.getElementById("main-navigation");
+    const overlay = document.getElementById("menu-overlay");
+    const navigationButtons = document.querySelectorAll(
+      ".nav-button[data-section]"
+    );
+    const sectionButtons = document.querySelectorAll(
+      "[data-section]:not(.nav-button)"
+    );
+
+    function openMenu() {
+      if (!menuToggle || !navigation || !overlay) {
+        return;
+      }
+
+      menuToggle.setAttribute("aria-expanded", "true");
+      navigation.classList.add("open");
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+
+      const firstNavigationButton = navigation.querySelector(
+        ".nav-button"
+      );
+
+      if (firstNavigationButton) {
+        firstNavigationButton.focus();
+      }
+    }
+
+    function closeMenu(returnFocus) {
+      if (!menuToggle || !navigation || !overlay) {
+        return;
+      }
+
+      menuToggle.setAttribute("aria-expanded", "false");
+      navigation.classList.remove("open");
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+
+      if (returnFocus) {
+        menuToggle.focus();
+      }
+    }
+
+    function updateCurrentNavigation(selectedButton) {
+      navigationButtons.forEach(function (button) {
+        button.classList.remove("active");
+        button.removeAttribute("aria-current");
+      });
+
+      if (selectedButton) {
+        selectedButton.classList.add("active");
+        selectedButton.setAttribute("aria-current", "page");
+      }
+    }
+
+    if (menuToggle) {
+      menuToggle.addEventListener("click", function () {
+        const isOpen =
+          menuToggle.getAttribute("aria-expanded") === "true";
+
+        if (isOpen) {
+          closeMenu(false);
+        } else {
+          openMenu();
+        }
+      });
+    }
+
+    if (menuClose) {
+      menuClose.addEventListener("click", function () {
+        closeMenu(true);
+      });
+    }
+
+    if (overlay) {
+      overlay.addEventListener("click", function () {
+        closeMenu(true);
+      });
+    }
+
+    navigationButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        updateCurrentNavigation(button);
+        closeMenu(false);
+      });
+    });
+
+    sectionButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const destination = button.dataset.section;
+
+        const matchingNavigationButton =
+          document.querySelector(
+            '.nav-button[data-section="' +
+            destination +
+            '"]'
+          );
+
+        if (matchingNavigationButton) {
+          matchingNavigationButton.click();
+        }
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeMenu(true);
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 900) {
+        closeMenu(false);
+      }
+    });
+  })();
+</script>
 
 </body>
-
 </html>
