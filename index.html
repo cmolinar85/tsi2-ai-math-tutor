@@ -3245,7 +3245,7 @@
     const safeExpression =
       expression.replace(/\s+/g, "");
 
-    if (!/^[0-9+\-*/().]+$/.test(safeExpression)) {
+    if (!/^[0-9+\-*\/().]+$/.test(safeExpression)) {
       result.textContent =
         "Please use numbers and calculator buttons only.";
       return;
