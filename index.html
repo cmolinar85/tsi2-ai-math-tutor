@@ -3180,33 +3180,152 @@
     });
   })();
 </script>
+<script>
+(function () {
+  "use strict";
 
+  const toggle =
+    document.getElementById("floating-calculator-toggle");
+
+  const panel =
+    document.getElementById("floating-calculator-panel");
+
+  const closeButton =
+    document.getElementById("floating-calculator-close");
+
+  const display =
+    document.getElementById("floating-calculator-display");
+
+  const buttons =
+    document.getElementById("floating-calculator-buttons");
+
+  const result =
+    document.getElementById("floating-calculator-result");
+
+  if (!toggle || !panel || !closeButton || !display || !buttons || !result) {
+    return;
+  }
+
+  let expression = "";
+
+  function updateDisplay() {
+    display.value = expression || "0";
+  }
+
+  function openCalculator() {
+    panel.classList.remove("hidden");
+    panel.classList.add("open");
+    toggle.setAttribute("aria-expanded", "true");
+  }
+
+  function closeCalculator() {
+    panel.classList.remove("open");
+    panel.classList.add("hidden");
+    toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function clearCalculator() {
+    expression = "";
+    result.textContent = "";
+    updateDisplay();
+  }
+
+  function backspace() {
+    expression = expression.slice(0, -1);
+    result.textContent = "";
+    updateDisplay();
+  }
+
+  function calculate() {
+    if (!expression.trim()) {
+      result.textContent = "Enter a calculation first.";
+      return;
+    }
+
+    const safeExpression =
+      expression.replace(/\s+/g, "");
+
+    if (!/^[0-9+\-*/().]+$/.test(safeExpression)) {
+      result.textContent =
+        "Please use numbers and calculator buttons only.";
+      return;
+    }
+
+    try {
+      const calculatedValue =
+        Function(
+          '"use strict"; return (' +
+          safeExpression +
+          ");"
+        )();
+
+      if (
+        typeof calculatedValue !== "number" ||
+        !Number.isFinite(calculatedValue)
+      ) {
+        throw new Error("Invalid calculation");
+      }
+
+      result.textContent =
+        "Result: " + calculatedValue;
+
+    } catch (error) {
+      result.textContent =
+        "Check the calculation and try again.";
+    }
+  }
+
+  toggle.addEventListener("click", function () {
+    if (panel.classList.contains("hidden")) {
+      openCalculator();
+    } else {
+      closeCalculator();
+    }
+  });
+
+  closeButton.addEventListener(
+    "click",
+    closeCalculator
+  );
+
+  buttons.addEventListener("click", function (event) {
+    const button =
+      event.target.closest("button");
+
+    if (!button) {
+      return;
+    }
+
+    const value =
+      button.dataset.floatingValue;
+
+    const action =
+      button.dataset.floatingCalc;
+
+    if (value !== undefined) {
+      expression += value;
+      result.textContent = "";
+      updateDisplay();
+      return;
+    }
+
+    if (action === "clear") {
+      clearCalculator();
+      return;
+    }
+
+    if (action === "backspace") {
+      backspace();
+      return;
+    }
+
+    if (action === "equals") {
+      calculate();
+    }
+  });
+
+  updateDisplay();
+})();
+</script>
 </body>
 </html>
-/* =========================================================
-   ANSWER SELECTION VISIBILITY
-   ========================================================= */
-
-.answer-container button.selected,
-.answer-container button.active,
-.answer-container button[aria-pressed="true"],
-.answer-container label:has(input:checked) {
-  border: 3px solid #0794d1 !important;
-  background: #def5ff !important;
-  color: #07182d !important;
-  box-shadow:
-    0 0 0 4px rgba(7, 148, 209, 0.18) !important;
-  transform: translateX(4px) !important;
-}
-
-.answer-container button.selected::after,
-.answer-container button.active::after,
-.answer-container button[aria-pressed="true"]::after {
-  content: "SELECTED";
-  float: right;
-  margin-left: 12px;
-  color: #087bb7;
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-}
