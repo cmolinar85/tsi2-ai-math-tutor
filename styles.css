@@ -2972,3 +2972,31 @@ main {
     padding-top: 20px !important;
   }
 }
+/* =========================================================
+   DIAGNOSTIC SELECTED ANSWER
+   ========================================================= */
+
+#diagnostic-answer-container
+.diagnostic-answer-button.selected {
+  position: relative !important;
+  border: 3px solid #0794d1 !important;
+  background: #def5ff !important;
+  color: #07182d !important;
+  box-shadow:
+    0 0 0 4px rgba(7, 148, 209, 0.18) !important;
+  transform: translateX(4px) !important;
+  font-weight: 900 !important;
+}
+
+#diagnostic-answer-container
+.diagnostic-answer-button.selected::after {
+  content: "SELECTED";
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  color: #087bb7;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transform: translateY(-50%);
+}
