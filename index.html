@@ -18,8 +18,158 @@
 
   <link
     rel="stylesheet"
-    href="styles.css?v=9"
+    href="styles.css?v=10"
   >
+
+  <style id="scientific-calculator-styles">
+    .scientific-calculator {
+      width: min(520px, calc(100vw - 32px));
+    }
+
+    .scientific-calculator-status {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .scientific-mode-button,
+    .scientific-memory-status,
+    .scientific-answer-status {
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 850;
+    }
+
+    .scientific-mode-button {
+      color: #ffd35a;
+    }
+
+    .scientific-display-shell {
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .scientific-expression-preview {
+      min-height: 22px;
+      margin-bottom: 5px;
+      color: #8fd9f5;
+      font-size: 0.72rem;
+      overflow-wrap: anywhere;
+    }
+
+    .scientific-calculator-buttons {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .scientific-calculator-buttons .scientific-key {
+      min-height: 46px;
+      padding: 7px 4px;
+      font-size: 0.82rem;
+    }
+
+    .scientific-key-function {
+      background: rgba(24, 171, 232, 0.22) !important;
+      color: #def5ff !important;
+    }
+
+    .scientific-key-operator,
+    .scientific-key-mode {
+      background: rgba(240, 187, 41, 0.2) !important;
+      color: #ffd35a !important;
+    }
+
+    .scientific-key-mode.active {
+      background: #f0bb29 !important;
+      color: #07182d !important;
+    }
+
+    .scientific-key-danger {
+      background: #9e3030 !important;
+    }
+
+    .scientific-key-equals {
+      background: #f0bb29 !important;
+      color: #07182d !important;
+    }
+
+    .calculator-error {
+      color: #ffb8b8 !important;
+    }
+
+    .scientific-calculator-history {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .scientific-history-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #ffffff;
+      font-size: 0.78rem;
+    }
+
+    .scientific-history-clear {
+      border: 0;
+      background: transparent;
+      color: #8fd9f5;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .scientific-history-list {
+      display: grid;
+      gap: 6px;
+      max-height: 112px;
+      margin: 8px 0 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .scientific-history-item {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 0.75rem;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 620px) {
+      .scientific-calculator {
+        width: auto;
+      }
+
+      .scientific-calculator-buttons {
+        max-height: 330px;
+      }
+
+      .scientific-calculator-status {
+        grid-template-columns: auto 1fr;
+      }
+
+      .scientific-answer-status {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -2905,7 +3055,6 @@
   id="floating-calculator-toggle"
   class="floating-calculator-toggle"
   type="button"
-  onclick="event.stopImmediatePropagation(); document.getElementById('floating-calculator-panel').classList.toggle('hidden')"
   aria-expanded="false"
   aria-controls="floating-calculator-panel"
 >
@@ -2914,78 +3063,108 @@
 
   <aside
     id="floating-calculator-panel"
-    class="floating-calculator-panel hidden"
-    aria-label="Floating calculator"
+    class="floating-calculator-panel scientific-calculator hidden"
+    aria-label="Scientific calculator"
   >
-
     <div class="floating-calculator-header">
       <div>
-        <span class="floating-calculator-label">
-          MATH TOOL
-        </span>
-
-        <h3>
-          Calculator
-        </h3>
+        <span class="floating-calculator-label">MATH TOOL</span>
+        <h3>Scientific Calculator</h3>
       </div>
-
       <button
         id="floating-calculator-close"
         class="floating-calculator-close"
         type="button"
-         onclick="document.getElementById('floating-calculator-panel').classList.add('hidden')"
-  aria-label="Close calculator"
+        aria-label="Close scientific calculator"
+      >×</button>
+    </div>
+
+    <div class="scientific-calculator-status">
+      <button id="scientific-angle-mode" class="scientific-mode-button" type="button">DEG</button>
+      <span id="scientific-memory-status" class="scientific-memory-status">M: 0</span>
+      <span id="scientific-answer-status" class="scientific-answer-status">Ans: 0</span>
+    </div>
+
+    <div class="scientific-display-shell">
+      <div id="scientific-expression-preview" class="scientific-expression-preview" aria-live="polite">Enter a calculation</div>
+      <input
+        id="floating-calculator-display"
+        class="floating-calculator-display scientific-display"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder="0"
+        aria-label="Scientific calculator display"
+        readonly
       >
-        ×
-      </button>
     </div>
 
-    <input
-      id="floating-calculator-display"
-      class="floating-calculator-display"
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      placeholder="0"
-      aria-label="Floating calculator display"
-      readonly
-    >
+    <div id="floating-calculator-buttons" class="floating-calculator-buttons scientific-calculator-buttons" aria-label="Scientific calculator buttons">
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="memory-clear">MC</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="memory-recall">MR</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="memory-add">M+</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="memory-subtract">M−</button>
 
-    <div
-      id="floating-calculator-buttons"
-      class="floating-calculator-buttons"
-    >
-      <button type="button" data-floating-calc="clear">C</button>
-      <button type="button" data-floating-calc="backspace">DEL</button>
-      <button type="button" data-floating-value="(">(</button>
-      <button type="button" data-floating-value=")">)</button>
+      <button type="button" class="scientific-key scientific-key-danger" data-scientific-action="clear">C</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="backspace">DEL</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="clear-entry">CE</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="answer">Ans</button>
 
-      <button type="button" data-floating-value="7">7</button>
-      <button type="button" data-floating-value="8">8</button>
-      <button type="button" data-floating-value="9">9</button>
-      <button type="button" data-floating-value="/">÷</button>
-      <button type="button" data-floating-value="4">4</button>
-      <button type="button" data-floating-value="5">5</button>
-      <button type="button" data-floating-value="6">6</button>
-      <button type="button" data-floating-value="*">×</button>
+      <button id="scientific-inverse-mode" type="button" class="scientific-key scientific-key-mode" data-scientific-action="inverse-mode" aria-pressed="false">2nd</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-value="pi">π</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-value="e">e</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="exponent-entry">EXP</button>
 
-      <button type="button" data-floating-value="1">1</button>
-      <button type="button" data-floating-value="2">2</button>
-      <button type="button" data-floating-value="3">3</button>
-      <button type="button" data-floating-value="-">−</button>
+      <button id="scientific-sin-button" type="button" class="scientific-key scientific-key-function" data-scientific-function="sin">sin</button>
+      <button id="scientific-cos-button" type="button" class="scientific-key scientific-key-function" data-scientific-function="cos">cos</button>
+      <button id="scientific-tan-button" type="button" class="scientific-key scientific-key-function" data-scientific-function="tan">tan</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-function="abs">|x|</button>
 
-      <button type="button" data-floating-value="0">0</button>
-      <button type="button" data-floating-value=".">.</button>
-      <button type="button" data-floating-calc="equals">=</button>
-      <button type="button" data-floating-value="+">+</button>
+      <button id="scientific-log-button" type="button" class="scientific-key scientific-key-function" data-scientific-function="log">log</button>
+      <button id="scientific-ln-button" type="button" class="scientific-key scientific-key-function" data-scientific-function="ln">ln</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="square">x²</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="power">xʸ</button>
+
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-function="sqrt">√x</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="reciprocal">1/x</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="factorial">x!</button>
+      <button type="button" class="scientific-key scientific-key-function" data-scientific-action="percent">%</button>
+
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-value="(">(</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-value=")">)</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-action="toggle-sign">±</button>
+      <button type="button" class="scientific-key scientific-key-operator" data-scientific-value="/">÷</button>
+
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="7">7</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="8">8</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="9">9</button>
+      <button type="button" class="scientific-key scientific-key-operator" data-scientific-value="*">×</button>
+
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="4">4</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="5">5</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="6">6</button>
+      <button type="button" class="scientific-key scientific-key-operator" data-scientific-value="-">−</button>
+
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="1">1</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="2">2</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="3">3</button>
+      <button type="button" class="scientific-key scientific-key-operator" data-scientific-value="+">+</button>
+
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value="0">0</button>
+      <button type="button" class="scientific-key scientific-key-number" data-scientific-value=".">.</button>
+      <button type="button" class="scientific-key scientific-key-secondary" data-scientific-value=",">,</button>
+      <button type="button" class="scientific-key scientific-key-equals" data-scientific-action="equals">=</button>
     </div>
 
-    <p
-      id="floating-calculator-result"
-      class="floating-calculator-result"
-      aria-live="polite"
-    ></p>
+    <p id="floating-calculator-result" class="floating-calculator-result" aria-live="polite"></p>
 
+    <div id="scientific-calculator-history" class="scientific-calculator-history">
+      <div class="scientific-history-heading">
+        <strong>Recent calculations</strong>
+        <button id="scientific-history-clear" type="button" class="scientific-history-clear">Clear history</button>
+      </div>
+      <ol id="scientific-history-list" class="scientific-history-list" aria-live="polite"></ol>
+    </div>
   </aside>
       
   <!-- ===================================================
@@ -3202,152 +3381,277 @@
     });
   })();
 </script>
-<script>
-(function () {
-  "use strict";
+  <script>
+  (function () {
+    "use strict";
 
-  const toggle =
-    document.getElementById("floating-calculator-toggle");
+    const toggle = document.getElementById("floating-calculator-toggle");
+    const panel = document.getElementById("floating-calculator-panel");
+    const closeButton = document.getElementById("floating-calculator-close");
+    const display = document.getElementById("floating-calculator-display");
+    const buttonContainer = document.getElementById("floating-calculator-buttons");
+    const result = document.getElementById("floating-calculator-result");
+    const angleModeButton = document.getElementById("scientific-angle-mode");
+    const inverseModeButton = document.getElementById("scientific-inverse-mode");
+    const memoryStatus = document.getElementById("scientific-memory-status");
+    const answerStatus = document.getElementById("scientific-answer-status");
+    const expressionPreview = document.getElementById("scientific-expression-preview");
+    const historyList = document.getElementById("scientific-history-list");
+    const historyClear = document.getElementById("scientific-history-clear");
+    const sinButton = document.getElementById("scientific-sin-button");
+    const cosButton = document.getElementById("scientific-cos-button");
+    const tanButton = document.getElementById("scientific-tan-button");
+    const logButton = document.getElementById("scientific-log-button");
+    const lnButton = document.getElementById("scientific-ln-button");
 
-  const panel =
-    document.getElementById("floating-calculator-panel");
-
-  const closeButton =
-    document.getElementById("floating-calculator-close");
-
-  const display =
-    document.getElementById("floating-calculator-display");
-
-  const buttons =
-    document.getElementById("floating-calculator-buttons");
-
-  const result =
-    document.getElementById("floating-calculator-result");
-
-  if (!toggle || !panel || !closeButton || !display || !buttons || !result) {
-    return;
-  }
-
-  let expression = "";
-
-  function updateDisplay() {
-    display.value = expression || "0";
-  }
-
-  function openCalculator() {
-    panel.classList.remove("hidden");
-    panel.classList.add("open");
-    toggle.setAttribute("aria-expanded", "true");
-  }
-
-  function closeCalculator() {
-    panel.classList.remove("open");
-    panel.classList.add("hidden");
-    toggle.setAttribute("aria-expanded", "false");
-  }
-
-  function clearCalculator() {
-    expression = "";
-    result.textContent = "";
-    updateDisplay();
-  }
-
-  function backspace() {
-    expression = expression.slice(0, -1);
-    result.textContent = "";
-    updateDisplay();
-  }
-
-  function calculate() {
-    if (!expression.trim()) {
-      result.textContent = "Enter a calculation first.";
+    if (!toggle || !panel || !closeButton || !display || !buttonContainer || !result ||
+        !angleModeButton || !inverseModeButton || !memoryStatus || !answerStatus ||
+        !expressionPreview || !historyList || !historyClear) {
       return;
     }
 
-    const safeExpression =
-      expression.replace(/\s+/g, "");
+    let expression = "";
+    let lastAnswer = 0;
+    let memoryValue = 0;
+    let angleMode = "DEG";
+    let inverseMode = false;
+    let calculationHistory = [];
 
-    if (!/^[0-9+\-*\/().]+$/.test(safeExpression)) {
-      result.textContent =
-        "Please use numbers and calculator buttons only.";
-      return;
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) throw new Error("The result is not a finite number.");
+      if (Math.abs(value) < 1e-14) return "0";
+      return String(Number.parseFloat(value.toPrecision(14)));
     }
 
-    try {
-      const calculatedValue =
-        Function(
-          '"use strict"; return (' +
-          safeExpression +
-          ");"
-        )();
+    function updateDisplay() {
+      display.value = expression || "0";
+      expressionPreview.textContent = expression ? "Expression: " + expression : "Enter a calculation";
+      memoryStatus.textContent = "M: " + formatNumber(memoryValue);
+      answerStatus.textContent = "Ans: " + formatNumber(lastAnswer);
+    }
 
-      if (
-        typeof calculatedValue !== "number" ||
-        !Number.isFinite(calculatedValue)
-      ) {
-        throw new Error("Invalid calculation");
+    function setMessage(message, isError) {
+      result.textContent = message;
+      result.classList.toggle("calculator-error", Boolean(isError));
+    }
+
+    function clearMessage() { setMessage("", false); }
+    function toRadians(value) { return angleMode === "DEG" ? value * Math.PI / 180 : value; }
+    function fromRadians(value) { return angleMode === "DEG" ? value * 180 / Math.PI : value; }
+
+    function factorial(value) {
+      if (!Number.isInteger(value) || value < 0 || value > 170) {
+        throw new Error("Factorial requires a whole number from 0 to 170.");
+      }
+      let total = 1;
+      for (let number = 2; number <= value; number += 1) total *= number;
+      return total;
+    }
+
+    function evaluateExpression(sourceExpression) {
+      const prepared = sourceExpression.replace(/\s+/g, "").replace(/\^/g, "**");
+      const identifiers = prepared.match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+      const allowed = ["pi", "e", "sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "abs", "log", "ln", "exp", "factorial"];
+      if (identifiers.some(function (name) { return !allowed.includes(name); })) {
+        throw new Error("The expression contains an unsupported function.");
+      }
+      if (!/^[0-9A-Za-z_+\-*/().,^]*$/.test(prepared)) {
+        throw new Error("The expression contains an unsupported character.");
       }
 
-      result.textContent =
-        "Result: " + calculatedValue;
+      const sin = function (v) { return Math.sin(toRadians(v)); };
+      const cos = function (v) { return Math.cos(toRadians(v)); };
+      const tan = function (v) {
+        const rad = toRadians(v);
+        if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error("Tangent is undefined for this angle.");
+        return Math.tan(rad);
+      };
+      const asin = function (v) {
+        if (v < -1 || v > 1) throw new Error("Inverse sine requires a value from -1 to 1.");
+        return fromRadians(Math.asin(v));
+      };
+      const acos = function (v) {
+        if (v < -1 || v > 1) throw new Error("Inverse cosine requires a value from -1 to 1.");
+        return fromRadians(Math.acos(v));
+      };
+      const atan = function (v) { return fromRadians(Math.atan(v)); };
+      const sqrt = function (v) { if (v < 0) throw new Error("Square root requires a nonnegative value."); return Math.sqrt(v); };
+      const log = function (v) { if (v <= 0) throw new Error("Log requires a value greater than zero."); return Math.log10(v); };
+      const ln = function (v) { if (v <= 0) throw new Error("Natural log requires a value greater than zero."); return Math.log(v); };
 
-    } catch (error) {
-      result.textContent =
-        "Check the calculation and try again.";
+      const evaluator = Function(
+        "pi", "e", "sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "abs", "log", "ln", "exp", "factorial",
+        '"use strict"; return (' + prepared + ');'
+      );
+      const value = evaluator(Math.PI, Math.E, sin, cos, tan, asin, acos, atan, sqrt, Math.abs, log, ln, Math.exp, factorial);
+      if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("The calculation did not produce a valid number.");
+      return value;
     }
-  }
 
-  toggle.addEventListener("click", function () {
-    if (panel.classList.contains("hidden")) {
-      openCalculator();
-    } else {
-      closeCalculator();
-    }
-  });
+    function getCurrentValue() { return expression.trim() ? evaluateExpression(expression) : lastAnswer; }
+    function appendValue(value) { expression += value; clearMessage(); updateDisplay(); }
+    function clearCalculator() { expression = ""; clearMessage(); updateDisplay(); }
+    function backspace() { expression = expression.slice(0, -1); clearMessage(); updateDisplay(); }
+    function clearEntry() { expression = expression.replace(/-?\d*\.?\d+$/, ""); clearMessage(); updateDisplay(); }
 
-  closeButton.addEventListener(
-    "click",
-    closeCalculator
-  );
-
-  buttons.addEventListener("click", function (event) {
-    const button =
-      event.target.closest("button");
-
-    if (!button) {
-      return;
+    function renderHistory() {
+      historyList.innerHTML = "";
+      calculationHistory.forEach(function (item) {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scientific-history-item";
+        button.textContent = item.expression + " = " + formatNumber(item.result);
+        button.addEventListener("click", function () { expression = formatNumber(item.result); clearMessage(); updateDisplay(); });
+        li.appendChild(button);
+        historyList.appendChild(li);
+      });
     }
 
-    const value =
-      button.dataset.floatingValue;
+    function addHistory(enteredExpression, value) {
+      calculationHistory.unshift({ expression: enteredExpression, result: value });
+      calculationHistory = calculationHistory.slice(0, 6);
+      renderHistory();
+    }
 
-    const action =
-      button.dataset.floatingCalc;
+    function calculateExpression() {
+      if (!expression.trim()) { setMessage("Enter a calculation first.", true); return; }
+      try {
+        const entered = expression;
+        const value = evaluateExpression(entered);
+        lastAnswer = value;
+        expression = formatNumber(value);
+        addHistory(entered, value);
+        setMessage("Result: " + formatNumber(value), false);
+        updateDisplay();
+      } catch (error) {
+        setMessage(error.message || "Check the calculation and try again.", true);
+      }
+    }
 
-    if (value !== undefined) {
-      expression += value;
-      result.textContent = "";
+    function applyUnaryOperation(action) {
+      try {
+        const current = getCurrentValue();
+        let value;
+        if (action === "square") value = current * current;
+        if (action === "reciprocal") { if (current === 0) throw new Error("Cannot divide by zero."); value = 1 / current; }
+        if (action === "factorial") value = factorial(current);
+        if (action === "percent") value = current / 100;
+        if (value === undefined) return;
+        lastAnswer = value;
+        expression = formatNumber(value);
+        setMessage("Result: " + formatNumber(value), false);
+        updateDisplay();
+      } catch (error) {
+        setMessage(error.message || "Unable to apply that operation.", true);
+      }
+    }
+
+    function applyScientificFunction(name) {
+      const map = {
+        sin: inverseMode ? "asin" : "sin",
+        cos: inverseMode ? "acos" : "cos",
+        tan: inverseMode ? "atan" : "tan",
+        log: inverseMode ? "10^" : "log",
+        ln: inverseMode ? "exp" : "ln",
+        sqrt: "sqrt",
+        abs: "abs"
+      };
+      const selected = map[name];
+      if (!selected) return;
+      expression += selected === "10^" ? "10^(" : selected + "(";
+      clearMessage();
       updateDisplay();
-      return;
     }
 
-    if (action === "clear") {
-      clearCalculator();
-      return;
+    function toggleAngleMode() {
+      angleMode = angleMode === "DEG" ? "RAD" : "DEG";
+      angleModeButton.textContent = angleMode;
+      setMessage("Angle mode: " + angleMode, false);
+      updateDisplay();
     }
 
-    if (action === "backspace") {
-      backspace();
-      return;
+    function toggleInverseMode() {
+      inverseMode = !inverseMode;
+      inverseModeButton.classList.toggle("active", inverseMode);
+      inverseModeButton.setAttribute("aria-pressed", String(inverseMode));
+      inverseModeButton.textContent = inverseMode ? "1st" : "2nd";
+      if (sinButton) sinButton.textContent = inverseMode ? "sin⁻¹" : "sin";
+      if (cosButton) cosButton.textContent = inverseMode ? "cos⁻¹" : "cos";
+      if (tanButton) tanButton.textContent = inverseMode ? "tan⁻¹" : "tan";
+      if (logButton) logButton.textContent = inverseMode ? "10ˣ" : "log";
+      if (lnButton) lnButton.textContent = inverseMode ? "eˣ" : "ln";
+      setMessage(inverseMode ? "Inverse functions enabled." : "Standard functions enabled.", false);
     }
 
-    if (action === "equals") {
-      calculate();
+    function handleAction(action) {
+      if (action === "clear") return clearCalculator();
+      if (action === "backspace") return backspace();
+      if (action === "clear-entry") return clearEntry();
+      if (action === "equals") return calculateExpression();
+      if (action === "inverse-mode") return toggleInverseMode();
+      if (action === "answer") return appendValue(formatNumber(lastAnswer));
+      if (action === "power") return appendValue("^");
+      if (action === "square") return applyUnaryOperation("square");
+      if (action === "reciprocal" || action === "factorial" || action === "percent") return applyUnaryOperation(action);
+      if (action === "toggle-sign") { expression = expression.trim() ? "-(" + expression + ")" : "-"; clearMessage(); return updateDisplay(); }
+      if (action === "exponent-entry") { if (!expression.trim()) expression = "1"; expression += "*10^("; clearMessage(); return updateDisplay(); }
+      if (action === "memory-clear") { memoryValue = 0; setMessage("Memory cleared.", false); return updateDisplay(); }
+      if (action === "memory-recall") return appendValue(formatNumber(memoryValue));
+      if (action === "memory-add" || action === "memory-subtract") {
+        try {
+          memoryValue += (action === "memory-add" ? 1 : -1) * getCurrentValue();
+          setMessage(action === "memory-add" ? "Added to memory." : "Subtracted from memory.", false);
+          updateDisplay();
+        } catch (error) { setMessage(error.message || "Unable to update memory.", true); }
+      }
     }
-  });
 
-  updateDisplay();
-})();
-</script>
+    toggle.addEventListener("click", function (event) {
+      event.stopImmediatePropagation();
+      const opening = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !opening);
+      panel.classList.toggle("open", opening);
+      toggle.setAttribute("aria-expanded", String(opening));
+    });
+
+    closeButton.addEventListener("click", function () {
+      panel.classList.add("hidden");
+      panel.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+
+    angleModeButton.addEventListener("click", toggleAngleMode);
+
+    buttonContainer.addEventListener("click", function (event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const value = button.dataset.scientificValue;
+      const action = button.dataset.scientificAction;
+      const functionName = button.dataset.scientificFunction;
+      if (value !== undefined) return appendValue(value);
+      if (functionName) return applyScientificFunction(functionName);
+      if (action) handleAction(action);
+    });
+
+    historyClear.addEventListener("click", function () {
+      calculationHistory = [];
+      renderHistory();
+      setMessage("Calculation history cleared.", false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (panel.classList.contains("hidden")) return;
+      const allowedKeys = "0123456789.+-*/^()";
+      if (allowedKeys.includes(event.key)) { event.preventDefault(); appendValue(event.key); return; }
+      if (event.key === "Enter") { event.preventDefault(); calculateExpression(); return; }
+      if (event.key === "Backspace") { event.preventDefault(); backspace(); return; }
+      if (event.key === "Delete") { event.preventDefault(); clearCalculator(); }
+    });
+
+    updateDisplay();
+    renderHistory();
+  })();
+  </script>
 </body>
 </html>
