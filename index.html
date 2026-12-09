@@ -2897,6 +2897,75 @@
 
   </main>
 
+    <!-- ===================================================
+       FLOATING CALCULATOR
+       =================================================== -->
+
+  <button
+    id="floating-calculator-toggle"
+    class="floating-calculator-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="floating-calculator-panel"
+  >
+    🧮 Calculator
+  </button>
+
+  <aside
+    id="floating-calculator-panel"
+    class="floating-calculator-panel hidden"
+    aria-label="Floating calculator"
+  >
+
+    <div class="floating-calculator-header">
+      <div>
+        <span class="floating-calculator-label">
+          MATH TOOL
+        </span>
+
+        <h3>
+          Calculator
+        </h3>
+      </div>
+
+      <button
+        id="floating-calculator-close"
+        class="floating-calculator-close"
+        type="button"
+        aria-label="Close calculator"
+      >
+        ×
+      </button>
+    </div>
+
+    <input
+      id="floating-calculator-display"
+      class="floating-calculator-display"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      placeholder="0"
+      aria-label="Floating calculator display"
+      readonly
+    >
+
+    <div
+      id="floating-calculator-buttons"
+      class="floating-calculator-buttons"
+    >
+      <button type="button" data-floating-calc="clear">C</button>
+      <button type="button" data-floating-calc="backspace">DEL</button>
+      <button type="button" data-floating-value="(">(</button>
+      <button type="button" data-floating-value=")">)</button>
+
+      <button type="button" data-floating-value="7">7</button>
+      <button type="button" data-floating-value="8">8</button>
+      <button type="button" data-floating-value="9">9</button>
+      <button type="button" data-floating-value="/">÷</button>
+
+      <button type="button" data-floating-value="4">4</button>
+      <button type="button" data-floating
+
   <!-- ===================================================
        FOOTER
        =================================================== -->
