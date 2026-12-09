@@ -2806,3 +2806,169 @@ textarea:focus {
     box-shadow: none;
   }
 }
+/* =========================================================
+   MATHTRAIL LAYOUT REPAIR
+   ========================================================= */
+
+.skip-link {
+  position: fixed !important;
+  top: 10px !important;
+  left: 10px !important;
+  transform: translateY(-220%) !important;
+}
+
+.skip-link:focus {
+  transform: translateY(0) !important;
+}
+
+.main-header {
+  position: relative !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 92px !important;
+  padding: 18px max(24px, calc((100vw - 1240px) / 2)) !important;
+  background:
+    linear-gradient(
+      135deg,
+      #07182d,
+      #12345a
+    ) !important;
+  border-bottom: 3px solid #f0bb29 !important;
+  box-shadow: 0 14px 34px rgba(7, 24, 45, 0.18) !important;
+}
+
+.main-header .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+
+.main-header .brand-copy {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.main-header .brand h1 {
+  margin: 0 !important;
+  color: #ffffff !important;
+}
+
+.main-header .brand p {
+  margin: 4px 0 0 !important;
+  color: #cfe8f8 !important;
+}
+
+.main-header .brand-label {
+  color: #8fd9f5 !important;
+}
+
+.header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+
+.menu-wrapper {
+  position: relative !important;
+}
+
+.main-nav {
+  position: absolute !important;
+  top: calc(100% + 14px) !important;
+  right: 0 !important;
+  left: auto !important;
+  z-index: 1100 !important;
+  display: block !important;
+  width: min(390px, calc(100vw - 32px)) !important;
+  max-height: min(76vh, 720px) !important;
+  overflow-y: auto !important;
+  padding: 16px !important;
+  border: 1px solid #cfe1ec !important;
+  border-radius: 24px !important;
+  background: #ffffff !important;
+  box-shadow: 0 24px 60px rgba(7, 24, 45, 0.2) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(-8px) scale(0.985) !important;
+}
+
+.main-nav.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+.menu-overlay {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.menu-overlay.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+main {
+  display: block !important;
+  width: min(calc(100% - 40px), 1240px) !important;
+  margin: 0 auto !important;
+  padding: 42px 0 72px !important;
+}
+
+.home-hero {
+  display: grid !important;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(320px, 0.85fr) !important;
+  width: 100% !important;
+  margin: 0 0 56px !important;
+  padding: clamp(30px, 5vw, 62px) !important;
+  background:
+    radial-gradient(
+      circle at 78% 30%,
+      rgba(240, 187, 41, 0.2),
+      transparent 24%
+    ),
+    linear-gradient(
+      135deg,
+      #07182d,
+      #12345a
+    ) !important;
+}
+
+@media (max-width: 800px) {
+  .home-hero {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .main-header {
+    position: sticky !important;
+    top: 0 !important;
+    min-height: 70px !important;
+    padding: 12px 14px !important;
+  }
+
+  .main-nav {
+    position: fixed !important;
+    top: 72px !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+  }
+
+  main {
+    width: calc(100% - 22px) !important;
+    padding-top: 20px !important;
+  }
+}
