@@ -2902,14 +2902,15 @@
        =================================================== -->
 
   <button
-    id="floating-calculator-toggle"
-    class="floating-calculator-toggle"
-    type="button"
-    aria-expanded="false"
-    aria-controls="floating-calculator-panel"
-  >
-    🧮 Calculator
-  </button>
+  id="floating-calculator-toggle"
+  class="floating-calculator-toggle"
+  type="button"
+  onclick="event.stopImmediatePropagation(); document.getElementById('floating-calculator-panel').classList.toggle('hidden')"
+  aria-expanded="false"
+  aria-controls="floating-calculator-panel"
+>
+  🧮 Calculator
+</button>
 
   <aside
     id="floating-calculator-panel"
@@ -2932,7 +2933,8 @@
         id="floating-calculator-close"
         class="floating-calculator-close"
         type="button"
-        aria-label="Close calculator"
+         onclick="document.getElementById('floating-calculator-panel').classList.add('hidden')"
+  aria-label="Close calculator"
       >
         ×
       </button>
