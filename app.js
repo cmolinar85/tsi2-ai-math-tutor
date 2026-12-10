@@ -21,385 +21,233 @@ document.addEventListener("DOMContentLoaded", () => {
   const ACCESS_TOKEN_KEY =
     "mathtrail_access_token";
 
+  const TRIAL_START_KEY =
+    "mathtrail_trial_started";
+
+  const TRIAL_LENGTH_MS =
+    15 * 60 * 1000;
+
+  let trialTimerId = null;
+
   const accessGate =
-    document.getElementById(
-      "access-gate"
-    );
+    document.getElementById("access-gate");
 
   const purchaseAccessButton =
-    document.getElementById(
-      "purchase-access-btn"
-    );
+    document.getElementById("purchase-access-btn");
 
   const accessStatusMessage =
-    document.getElementById(
-      "access-status-message"
-    );
+    document.getElementById("access-status-message");
 
   function getAccessToken() {
-    return (
-      window.localStorage.getItem(
-        ACCESS_TOKEN_KEY
-      ) || ""
-    );
+    return window.localStorage.getItem(ACCESS_TOKEN_KEY) || "";
   }
 
-  function saveAccessToken(
-    token
-  ) {
-    window.localStorage.setItem(
-      ACCESS_TOKEN_KEY,
-      token
-    );
+  function saveAccessToken(token) {
+    window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
   }
 
   function removeAccessToken() {
-    window.localStorage.removeItem(
-      ACCESS_TOKEN_KEY
-    );
+    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   }
 
-  function showAccessGate(
-    message = "",
-    isError = false
-  ) {
-    if (accessGate) {
-      accessGate.classList.remove(
-        "hidden"
-      );
-    }
+  function getTrialStart() {
+    const value = Number(window.localStorage.getItem(TRIAL_START_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
 
-    document.body.classList.add(
-      "access-locked"
-    );
+  function startTrial() {
+    const existing = getTrialStart();
+    if (existing) return existing;
+    const startedAt = Date.now();
+    window.localStorage.setItem(TRIAL_START_KEY, String(startedAt));
+    return startedAt;
+  }
 
+  function getTrialRemaining() {
+    const startedAt = getTrialStart();
+    if (!startedAt) return 0;
+    return Math.max(0, TRIAL_LENGTH_MS - (Date.now() - startedAt));
+  }
+
+  function stopTrialTimer() {
+    if (!trialTimerId) return;
+    window.clearInterval(trialTimerId);
+    trialTimerId = null;
+  }
+
+  function showAccessGate(message = "", isError = false) {
+    if (accessGate) accessGate.classList.remove("hidden");
+    document.body.classList.add("access-locked");
     if (accessStatusMessage) {
-      accessStatusMessage.textContent =
-        message;
-
-      accessStatusMessage.classList.toggle(
-        "error",
-        isError
-      );
+      accessStatusMessage.textContent = message;
+      accessStatusMessage.classList.toggle("error", isError);
     }
   }
 
-  function unlockMathTrail(
-    expiresAt
-  ) {
-    if (accessGate) {
-      accessGate.classList.add(
-        "hidden"
-      );
-    }
-
-    document.body.classList.remove(
-      "access-locked"
-    );
-
-    if (
-      expiresAt &&
-      accessStatusMessage
-    ) {
-      const expirationDate =
-        new Date(
-          expiresAt
-        );
-
-      if (
-        !Number.isNaN(
-          expirationDate.getTime()
-        )
-      ) {
+  function unlockMathTrail(expiresAt) {
+    if (accessGate) accessGate.classList.add("hidden");
+    document.body.classList.remove("access-locked");
+    if (expiresAt && accessStatusMessage) {
+      const expirationDate = new Date(expiresAt);
+      if (!Number.isNaN(expirationDate.getTime())) {
         accessStatusMessage.textContent =
           `Access active through ${expirationDate.toLocaleDateString()}.`;
       }
     }
   }
 
-  async function verifySavedAccess() {
-    const accessToken =
-      getAccessToken();
+  function expireTrial() {
+    stopTrialTimer();
+    showAccessGate(
+      "Your 15-minute free trial has ended. Get 30 days of full access for $9.99."
+    );
+  }
 
-    if (!accessToken) {
+  function startTrialTimer() {
+    stopTrialTimer();
+    const updateTrial = () => {
+      if (getTrialRemaining() <= 0) expireTrial();
+    };
+    updateTrial();
+    trialTimerId = window.setInterval(updateTrial, 1000);
+  }
+
+  function activateFreeTrial() {
+    startTrial();
+    if (getTrialRemaining() <= 0) {
+      expireTrial();
       return false;
     }
+    unlockMathTrail();
+    startTrialTimer();
+    return true;
+  }
 
+  async function verifySavedAccess() {
+    const accessToken = getAccessToken();
+    if (!accessToken) return false;
     try {
-      const response =
-        await fetch(
-          `${ACCESS_API_BASE}/api/access/status`,
-          {
-            method:
-              "GET",
-            headers: {
-              Authorization:
-                `Bearer ${accessToken}`
-            }
-          }
-        );
-
+      const response = await fetch(
+        `${ACCESS_API_BASE}/api/access/status`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
       if (!response.ok) {
         removeAccessToken();
         return false;
       }
-
-      const data =
-        await response.json();
-
-      if (
-        !data ||
-        data.active !== true
-      ) {
+      const data = await response.json();
+      if (!data || data.active !== true) {
         removeAccessToken();
         return false;
       }
-
-      unlockMathTrail(
-        data.expiresAt
-      );
-
+      stopTrialTimer();
+      unlockMathTrail(data.expiresAt);
       return true;
     } catch (error) {
-      console.error(
-        "Access verification failed:",
-        error
-      );
-
+      console.error("Access verification failed:", error);
       return false;
     }
   }
 
-  async function completeStripeCheckout(
-    sessionId
-  ) {
-    if (
-      !sessionId ||
-      !sessionId.startsWith(
-        "cs_"
-      )
-    ) {
-      return false;
-    }
-
-    showAccessGate(
-      "Activating your 30-day access..."
-    );
-
+  async function completeStripeCheckout(sessionId) {
+    if (!sessionId || !sessionId.startsWith("cs_")) return false;
+    showAccessGate("Activating your 30-day access...");
     try {
-      const response =
-        await fetch(
-          `${ACCESS_API_BASE}/api/checkout/complete`,
-          {
-            method:
-              "POST",
-            headers: {
-              "Content-Type":
-                "application/json"
-            },
-            body:
-              JSON.stringify({
-                sessionId
-              })
-          }
-        );
-
-      const data =
-        await response.json();
-
+      const response = await fetch(
+        `${ACCESS_API_BASE}/api/checkout/complete`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId })
+        }
+      );
+      const data = await response.json();
       if (
-        !response.ok ||
-        !data ||
-        data.active !== true ||
-        typeof data.accessToken !==
-          "string"
+        !response.ok || !data || data.active !== true ||
+        typeof data.accessToken !== "string"
       ) {
         throw new Error(
-          data &&
-          typeof data.error ===
-            "string"
+          data && typeof data.error === "string"
             ? data.error
             : "Access could not be activated."
         );
       }
-
-      saveAccessToken(
-        data.accessToken
-      );
-
-      window.history.replaceState(
-        {},
-        document.title,
-        window.location.pathname
-      );
-
-      unlockMathTrail(
-        data.expiresAt
-      );
-
+      saveAccessToken(data.accessToken);
+      stopTrialTimer();
+      window.history.replaceState({}, document.title, window.location.pathname);
+      unlockMathTrail(data.expiresAt);
       return true;
     } catch (error) {
-      console.error(
-        "Checkout completion failed:",
-        error
-      );
-
+      console.error("Checkout completion failed:", error);
       showAccessGate(
-        "Your payment could not be verified yet. Please refresh the page and try again.",
+        "Your payment could not be verified yet. Please refresh and try again.",
         true
       );
-
       return false;
     }
   }
 
   async function startStripeCheckout() {
-    if (!purchaseAccessButton) {
-      return;
-    }
-
-    purchaseAccessButton.disabled =
-      true;
-
-    purchaseAccessButton.textContent =
-      "Opening secure checkout...";
-
+    if (!purchaseAccessButton) return;
+    purchaseAccessButton.disabled = true;
+    purchaseAccessButton.textContent = "Opening secure checkout...";
     if (accessStatusMessage) {
-      accessStatusMessage.textContent =
-        "Connecting to Stripe...";
-
-      accessStatusMessage.classList.remove(
-        "error"
-      );
+      accessStatusMessage.textContent = "Connecting to Stripe...";
+      accessStatusMessage.classList.remove("error");
     }
-
     try {
-      const response =
-        await fetch(
-          `${ACCESS_API_BASE}/api/create-checkout-session`,
-          {
-            method:
-              "POST",
-            headers: {
-              "Content-Type":
-                "application/json"
-            },
-            body:
-              JSON.stringify({})
-          }
-        );
-
-      const data =
-        await response.json();
-
-      if (
-        !response.ok ||
-        !data ||
-        typeof data.url !==
-          "string"
-      ) {
+      const response = await fetch(
+        `${ACCESS_API_BASE}/api/create-checkout-session`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({})
+        }
+      );
+      const data = await response.json();
+      if (!response.ok || !data || typeof data.url !== "string") {
         throw new Error(
-          data &&
-          typeof data.error ===
-            "string"
+          data && typeof data.error === "string"
             ? data.error
             : "Checkout could not be started."
         );
       }
-
-      window.location.assign(
-        data.url
-      );
+      window.location.assign(data.url);
     } catch (error) {
-      console.error(
-        "Stripe Checkout failed:",
-        error
-      );
-
+      console.error("Stripe Checkout failed:", error);
       showAccessGate(
         "Secure checkout is temporarily unavailable. Please try again.",
         true
       );
-
-      purchaseAccessButton.disabled =
-        false;
-
-      purchaseAccessButton.textContent =
-        "Get 30-Day Access — $9.99";
+      purchaseAccessButton.disabled = false;
+      purchaseAccessButton.textContent = "Get 30-Day Access — $9.99";
     }
   }
 
   async function initializePaidAccess() {
-    showAccessGate(
-      "Checking access..."
-    );
+    const parameters = new URLSearchParams(window.location.search);
+    const checkoutStatus = parameters.get("checkout");
+    const sessionId = parameters.get("session_id");
 
-    const parameters =
-      new URLSearchParams(
-        window.location.search
-      );
-
-    const checkoutStatus =
-      parameters.get(
-        "checkout"
-      );
-
-    const sessionId =
-      parameters.get(
-        "session_id"
-      );
-
-    if (
-      checkoutStatus ===
-        "success" &&
-      sessionId
-    ) {
-      const activated =
-        await completeStripeCheckout(
-          sessionId
-        );
-
-      if (activated) {
-        return;
-      }
+    if (checkoutStatus === "success" && sessionId) {
+      if (await completeStripeCheckout(sessionId)) return;
     }
 
-    const verified =
-      await verifySavedAccess();
+    if (await verifySavedAccess()) return;
 
-    if (verified) {
-      return;
+    if (checkoutStatus === "cancelled") {
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    if (
-      checkoutStatus ===
-      "cancelled"
-    ) {
-      window.history.replaceState(
-        {},
-        document.title,
-        window.location.pathname
-      );
-
-      showAccessGate(
-        "Checkout was cancelled. No payment was made."
-      );
-
-      return;
-    }
-
-    showAccessGate();
+    activateFreeTrial();
   }
 
   if (purchaseAccessButton) {
-    purchaseAccessButton.addEventListener(
-      "click",
-      startStripeCheckout
-    );
+    purchaseAccessButton.addEventListener("click", startStripeCheckout);
   }
 
   initializePaidAccess();
-   
+
   const SKILL_SESSION_LENGTH = 10;
 
   const DIAGNOSTIC_LENGTH = 16;
@@ -3788,11 +3636,11 @@ document.addEventListener("DOMContentLoaded", () => {
               "POST",
 
             headers: {
-  "Content-Type":
-    "application/json",
-  Authorization:
-    `Bearer ${getAccessToken()}`
-},
+              "Content-Type":
+                "application/json",
+              Authorization:
+                `Bearer ${getAccessToken()}`
+            },
 
             body:
               JSON.stringify(
