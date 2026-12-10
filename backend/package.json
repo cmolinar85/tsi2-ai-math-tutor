@@ -1,7 +1,7 @@
 {
   "name": "tsi2-ai-math-tutor-backend",
-  "version": "1.0.0",
-  "description": "Secure AI tutor backend for the TSIA2 Math Tutor platform",
+  "version": "1.1.0",
+  "description": "Secure AI tutor backend with Stripe Checkout and 30-day MathTrail access",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -12,6 +12,8 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "openai": "^6.0.0"
+    "openai": "^6.0.0",
+    "pg": "^8.23.1",
+    "stripe": "^22.6.1"
   }
 }
