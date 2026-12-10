@@ -3182,3 +3182,161 @@ button[data-floating-calc="equals"] {
     min-height: 52px;
   }
 }
+/* =========================================================
+   MATHTRAIL 30-DAY ACCESS GATE
+   ========================================================= */
+
+.access-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(
+      circle at top,
+      rgba(26, 92, 130, 0.96),
+      rgba(5, 25, 44, 0.99) 60%
+    );
+}
+
+.access-gate.hidden {
+  display: none;
+}
+
+.access-gate-card {
+  width: min(560px, 100%);
+  padding: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  background: #ffffff;
+  color: #102a43;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+}
+
+.access-gate-card .eyebrow {
+  margin-bottom: 10px;
+  color: #1678a5;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.access-gate-card h2 {
+  margin: 0 0 16px;
+  color: #0b2942;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.05;
+}
+
+.access-gate-description {
+  margin: 0 0 28px;
+  color: #526777;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.access-price {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.access-price strong {
+  color: #0b2942;
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.access-price span {
+  color: #667b89;
+  font-weight: 700;
+}
+
+.access-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.access-benefits li {
+  position: relative;
+  padding-left: 30px;
+  color: #314b5d;
+  font-weight: 650;
+}
+
+.access-benefits li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #18875b;
+  font-weight: 900;
+}
+
+.access-purchase-button {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1rem;
+}
+
+.access-purchase-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.access-status-message {
+  min-height: 24px;
+  margin: 16px 0 0;
+  color: #526777;
+  text-align: center;
+  font-weight: 700;
+}
+
+.access-status-message.error {
+  color: #a63030;
+}
+
+.access-legal {
+  margin: 20px 0 0;
+  color: #718391;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.access-legal a {
+  color: #116f9c;
+  font-weight: 700;
+}
+
+body.access-locked {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .access-gate {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .access-gate-card {
+    margin: 24px 0;
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .access-price {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .access-price strong {
+    font-size: 2.4rem;
+  }
+}
