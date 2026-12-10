@@ -29,6 +29,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let trialTimerId = null;
 
+  let trialBanner = null;
+
+  function ensureTrialBanner() {
+    if (trialBanner) return trialBanner;
+
+    trialBanner = document.createElement("div");
+    trialBanner.id = "mathtrail-trial-banner";
+    trialBanner.setAttribute("role", "status");
+    trialBanner.setAttribute("aria-live", "polite");
+    trialBanner.style.cssText = [
+      "position:fixed",
+      "top:12px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:9999",
+      "padding:10px 16px",
+      "border-radius:999px",
+      "background:#0b2942",
+      "color:#ffffff",
+      "font-weight:800",
+      "font-size:14px",
+      "letter-spacing:.04em",
+      "box-shadow:0 8px 24px rgba(0,0,0,.22)",
+      "white-space:nowrap",
+      "max-width:calc(100% - 24px)"
+    ].join(";");
+
+    document.body.appendChild(trialBanner);
+    return trialBanner;
+  }
+
+  function formatTrialTime(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  function updateTrialBanner(milliseconds) {
+    const banner = ensureTrialBanner();
+    banner.textContent = `FREE TRIAL · ${formatTrialTime(milliseconds)} REMAINING`;
+    banner.hidden = false;
+  }
+
+  function hideTrialBanner() {
+    if (trialBanner) trialBanner.hidden = true;
+  }
+
   const accessGate =
     document.getElementById("access-gate");
 
@@ -98,6 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function expireTrial() {
     stopTrialTimer();
+    hideTrialBanner();
     showAccessGate(
       "Your 15-minute free trial has ended. Get 30 days of full access for $9.99."
     );
@@ -106,7 +155,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function startTrialTimer() {
     stopTrialTimer();
     const updateTrial = () => {
-      if (getTrialRemaining() <= 0) expireTrial();
+      const remaining = getTrialRemaining();
+      if (remaining <= 0) {
+        expireTrial();
+        return;
+      }
+      updateTrialBanner(remaining);
     };
     updateTrial();
     trialTimerId = window.setInterval(updateTrial, 1000);
@@ -141,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
       }
       stopTrialTimer();
+      hideTrialBanner();
       unlockMathTrail(data.expiresAt);
       return true;
     } catch (error) {
@@ -174,6 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       saveAccessToken(data.accessToken);
       stopTrialTimer();
+      hideTrialBanner();
       window.history.replaceState({}, document.title, window.location.pathname);
       unlockMathTrail(data.expiresAt);
       return true;
