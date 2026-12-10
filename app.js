@@ -76,7 +76,76 @@ document.addEventListener("DOMContentLoaded", () => {
   function hideTrialBanner() {
     if (trialBanner) trialBanner.hidden = true;
   }
+  function formatPaidAccessTime(milliseconds) {
+    const totalSeconds = Math.max(
+      0,
+      Math.ceil(milliseconds / 1000)
+    );
 
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return (
+      `${days}d ` +
+      `${String(hours).padStart(2, "0")}h ` +
+      `${String(minutes).padStart(2, "0")}m ` +
+      `${String(seconds).padStart(2, "0")}s`
+    );
+  }
+
+  function startPaidAccessTimer(expiresAt) {
+    stopTrialTimer();
+
+    const expirationTime =
+      new Date(expiresAt).getTime();
+
+    if (!Number.isFinite(expirationTime)) {
+      hideTrialBanner();
+      return;
+    }
+
+    const updatePaidAccessTimer = () => {
+      const remaining =
+        expirationTime - Date.now();
+
+      if (remaining <= 0) {
+        stopTrialTimer();
+        hideTrialBanner();
+        removeAccessToken();
+
+        showAccessGate(
+          "Your 30-day access has expired. Purchase another 30 days to continue using MathTrail."
+        );
+
+        return;
+      }
+
+      const banner =
+        ensureTrialBanner();
+
+      banner.textContent =
+        `FULL ACCESS · ${formatPaidAccessTime(remaining)} REMAINING`;
+
+      banner.style.background =
+        "#0b2942";
+
+      banner.style.color =
+        "#ffffff";
+
+      banner.hidden = false;
+    };
+
+    updatePaidAccessTimer();
+
+    trialTimerId =
+      window.setInterval(
+        updatePaidAccessTimer,
+        1000
+      );
+  }
+   
   const accessGate =
     document.getElementById("access-gate");
 
@@ -133,15 +202,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function unlockMathTrail(expiresAt) {
-    if (accessGate) accessGate.classList.add("hidden");
-    document.body.classList.remove("access-locked");
-    if (expiresAt && accessStatusMessage) {
-      const expirationDate = new Date(expiresAt);
-      if (!Number.isNaN(expirationDate.getTime())) {
-        accessStatusMessage.textContent =
-          `Access active through ${expirationDate.toLocaleDateString()}.`;
-      }
+    if (accessGate) {
+      accessGate.classList.add("hidden");
     }
+
+    document.body.classList.remove(
+      "access-locked"
+    );
+
+    if (!expiresAt) {
+      return;
+    }
+
+    const expirationDate =
+      new Date(expiresAt);
+
+    if (
+      Number.isNaN(
+        expirationDate.getTime()
+      )
+    ) {
+      return;
+    }
+
+    if (accessStatusMessage) {
+      accessStatusMessage.textContent =
+        `Access active through ${expirationDate.toLocaleDateString()}.`;
+    }
+
+    startPaidAccessTimer(
+      expiresAt
+    );
   }
 
   function expireTrial() {
@@ -194,8 +285,8 @@ document.addEventListener("DOMContentLoaded", () => {
         removeAccessToken();
         return false;
       }
-      stopTrialTimer();
-      hideTrialBanner();
+
+      
       unlockMathTrail(data.expiresAt);
       return true;
     } catch (error) {
@@ -228,8 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
       saveAccessToken(data.accessToken);
-      stopTrialTimer();
-      hideTrialBanner();
+
       window.history.replaceState({}, document.title, window.location.pathname);
       unlockMathTrail(data.expiresAt);
       return true;
