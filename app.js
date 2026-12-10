@@ -15,6 +15,391 @@ document.addEventListener("DOMContentLoaded", () => {
   const TUTOR_API_URL =
     "https://tsi2-ai-math-tutor.onrender.com/api/tutor";
 
+  const ACCESS_API_BASE =
+    "https://tsi2-ai-math-tutor.onrender.com";
+
+  const ACCESS_TOKEN_KEY =
+    "mathtrail_access_token";
+
+  const accessGate =
+    document.getElementById(
+      "access-gate"
+    );
+
+  const purchaseAccessButton =
+    document.getElementById(
+      "purchase-access-btn"
+    );
+
+  const accessStatusMessage =
+    document.getElementById(
+      "access-status-message"
+    );
+
+  function getAccessToken() {
+    return (
+      window.localStorage.getItem(
+        ACCESS_TOKEN_KEY
+      ) || ""
+    );
+  }
+
+  function saveAccessToken(
+    token
+  ) {
+    window.localStorage.setItem(
+      ACCESS_TOKEN_KEY,
+      token
+    );
+  }
+
+  function removeAccessToken() {
+    window.localStorage.removeItem(
+      ACCESS_TOKEN_KEY
+    );
+  }
+
+  function showAccessGate(
+    message = "",
+    isError = false
+  ) {
+    if (accessGate) {
+      accessGate.classList.remove(
+        "hidden"
+      );
+    }
+
+    document.body.classList.add(
+      "access-locked"
+    );
+
+    if (accessStatusMessage) {
+      accessStatusMessage.textContent =
+        message;
+
+      accessStatusMessage.classList.toggle(
+        "error",
+        isError
+      );
+    }
+  }
+
+  function unlockMathTrail(
+    expiresAt
+  ) {
+    if (accessGate) {
+      accessGate.classList.add(
+        "hidden"
+      );
+    }
+
+    document.body.classList.remove(
+      "access-locked"
+    );
+
+    if (
+      expiresAt &&
+      accessStatusMessage
+    ) {
+      const expirationDate =
+        new Date(
+          expiresAt
+        );
+
+      if (
+        !Number.isNaN(
+          expirationDate.getTime()
+        )
+      ) {
+        accessStatusMessage.textContent =
+          `Access active through ${expirationDate.toLocaleDateString()}.`;
+      }
+    }
+  }
+
+  async function verifySavedAccess() {
+    const accessToken =
+      getAccessToken();
+
+    if (!accessToken) {
+      return false;
+    }
+
+    try {
+      const response =
+        await fetch(
+          `${ACCESS_API_BASE}/api/access/status`,
+          {
+            method:
+              "GET",
+            headers: {
+              Authorization:
+                `Bearer ${accessToken}`
+            }
+          }
+        );
+
+      if (!response.ok) {
+        removeAccessToken();
+        return false;
+      }
+
+      const data =
+        await response.json();
+
+      if (
+        !data ||
+        data.active !== true
+      ) {
+        removeAccessToken();
+        return false;
+      }
+
+      unlockMathTrail(
+        data.expiresAt
+      );
+
+      return true;
+    } catch (error) {
+      console.error(
+        "Access verification failed:",
+        error
+      );
+
+      return false;
+    }
+  }
+
+  async function completeStripeCheckout(
+    sessionId
+  ) {
+    if (
+      !sessionId ||
+      !sessionId.startsWith(
+        "cs_"
+      )
+    ) {
+      return false;
+    }
+
+    showAccessGate(
+      "Activating your 30-day access..."
+    );
+
+    try {
+      const response =
+        await fetch(
+          `${ACCESS_API_BASE}/api/checkout/complete`,
+          {
+            method:
+              "POST",
+            headers: {
+              "Content-Type":
+                "application/json"
+            },
+            body:
+              JSON.stringify({
+                sessionId
+              })
+          }
+        );
+
+      const data =
+        await response.json();
+
+      if (
+        !response.ok ||
+        !data ||
+        data.active !== true ||
+        typeof data.accessToken !==
+          "string"
+      ) {
+        throw new Error(
+          data &&
+          typeof data.error ===
+            "string"
+            ? data.error
+            : "Access could not be activated."
+        );
+      }
+
+      saveAccessToken(
+        data.accessToken
+      );
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+
+      unlockMathTrail(
+        data.expiresAt
+      );
+
+      return true;
+    } catch (error) {
+      console.error(
+        "Checkout completion failed:",
+        error
+      );
+
+      showAccessGate(
+        "Your payment could not be verified yet. Please refresh the page and try again.",
+        true
+      );
+
+      return false;
+    }
+  }
+
+  async function startStripeCheckout() {
+    if (!purchaseAccessButton) {
+      return;
+    }
+
+    purchaseAccessButton.disabled =
+      true;
+
+    purchaseAccessButton.textContent =
+      "Opening secure checkout...";
+
+    if (accessStatusMessage) {
+      accessStatusMessage.textContent =
+        "Connecting to Stripe...";
+
+      accessStatusMessage.classList.remove(
+        "error"
+      );
+    }
+
+    try {
+      const response =
+        await fetch(
+          `${ACCESS_API_BASE}/api/create-checkout-session`,
+          {
+            method:
+              "POST",
+            headers: {
+              "Content-Type":
+                "application/json"
+            },
+            body:
+              JSON.stringify({})
+          }
+        );
+
+      const data =
+        await response.json();
+
+      if (
+        !response.ok ||
+        !data ||
+        typeof data.url !==
+          "string"
+      ) {
+        throw new Error(
+          data &&
+          typeof data.error ===
+            "string"
+            ? data.error
+            : "Checkout could not be started."
+        );
+      }
+
+      window.location.assign(
+        data.url
+      );
+    } catch (error) {
+      console.error(
+        "Stripe Checkout failed:",
+        error
+      );
+
+      showAccessGate(
+        "Secure checkout is temporarily unavailable. Please try again.",
+        true
+      );
+
+      purchaseAccessButton.disabled =
+        false;
+
+      purchaseAccessButton.textContent =
+        "Get 30-Day Access — $9.99";
+    }
+  }
+
+  async function initializePaidAccess() {
+    showAccessGate(
+      "Checking access..."
+    );
+
+    const parameters =
+      new URLSearchParams(
+        window.location.search
+      );
+
+    const checkoutStatus =
+      parameters.get(
+        "checkout"
+      );
+
+    const sessionId =
+      parameters.get(
+        "session_id"
+      );
+
+    if (
+      checkoutStatus ===
+        "success" &&
+      sessionId
+    ) {
+      const activated =
+        await completeStripeCheckout(
+          sessionId
+        );
+
+      if (activated) {
+        return;
+      }
+    }
+
+    const verified =
+      await verifySavedAccess();
+
+    if (verified) {
+      return;
+    }
+
+    if (
+      checkoutStatus ===
+      "cancelled"
+    ) {
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+
+      showAccessGate(
+        "Checkout was cancelled. No payment was made."
+      );
+
+      return;
+    }
+
+    showAccessGate();
+  }
+
+  if (purchaseAccessButton) {
+    purchaseAccessButton.addEventListener(
+      "click",
+      startStripeCheckout
+    );
+  }
+
+  initializePaidAccess();
+   
   const SKILL_SESSION_LENGTH = 10;
 
   const DIAGNOSTIC_LENGTH = 16;
@@ -3403,9 +3788,11 @@ document.addEventListener("DOMContentLoaded", () => {
               "POST",
 
             headers: {
-              "Content-Type":
-                "application/json"
-            },
+  "Content-Type":
+    "application/json",
+  Authorization:
+    `Bearer ${getAccessToken()}`
+},
 
             body:
               JSON.stringify(
