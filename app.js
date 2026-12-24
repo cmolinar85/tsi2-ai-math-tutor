@@ -18,6 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const ACCESS_API_BASE =
     "https://tsi2-ai-math-tutor.onrender.com";
 
+  // Keep in sync with backend/server.js.
+  const TEMPORARY_FREE_ACCESS = true;
+
   const ACCESS_TOKEN_KEY =
     "mathtrail_access_token";
 
@@ -193,6 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showAccessGate(message = "", isError = false) {
+    if (TEMPORARY_FREE_ACCESS) return;
     if (accessGate) accessGate.classList.remove("hidden");
     document.body.classList.add("access-locked");
     if (accessStatusMessage) {
@@ -210,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "access-locked"
     );
 
-    if (!expiresAt) {
+    if (TEMPORARY_FREE_ACCESS || !expiresAt) {
       return;
     }
 
@@ -334,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function startStripeCheckout() {
-    if (!purchaseAccessButton) return;
+    if (TEMPORARY_FREE_ACCESS || !purchaseAccessButton) return;
     purchaseAccessButton.disabled = true;
     purchaseAccessButton.textContent = "Opening secure checkout...";
     if (accessStatusMessage) {
@@ -374,6 +378,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const parameters = new URLSearchParams(window.location.search);
     const checkoutStatus = parameters.get("checkout");
     const sessionId = parameters.get("session_id");
+
+    if (TEMPORARY_FREE_ACCESS) {
+      unlockMathTrail();
+      // Honor a checkout already paid for before the switch.
+      if (checkoutStatus === "success" && sessionId) {
+        await completeStripeCheckout(sessionId);
+        unlockMathTrail();
+      }
+      return;
+    }
 
     if (checkoutStatus === "success" && sessionId) {
       if (await completeStripeCheckout(sessionId)) return;

@@ -213,7 +213,13 @@ app.get("/health", async (req, res) => {
   });
 });
 
+// Restore paid access by setting this and TEMPORARY_FREE_ACCESS in app.js to false.
+const TEMPORARY_FREE_ACCESS = true;
+
 app.post("/api/create-checkout-session", async (req, res) => {
+  if (TEMPORARY_FREE_ACCESS) {
+    return res.status(409).json({ error: "MathTrail is currently free. Refresh the page to continue." });
+  }
   try {
     const stripe = getStripe();
     if (!stripe) return res.status(503).json({ error: "Stripe is not configured." });
@@ -327,7 +333,7 @@ Do not request sensitive personal information.
 Use concise clean plain text. Do not use Markdown or LaTeX. Use readable symbols such as ×, ÷, √, and ordinary fractions like 3/4.
 `;
 
-app.post("/api/tutor", requirePaidAccess, tutorRateLimit, async (req, res) => {
+app.post("/api/tutor", TEMPORARY_FREE_ACCESS ? (req, res, next) => next() : requirePaidAccess, tutorRateLimit, async (req, res) => {
   try {
     const openai = getOpenAI();
     if (!openai) return res.status(503).json({ error: "The AI tutor is not configured yet." });
