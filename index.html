@@ -179,7 +179,7 @@
     window.addEventListener("pageshow", updateQuestionPrivacy);
     updateQuestionPrivacy();
   </script>
-  <link rel="stylesheet" href="prep.css?v=1">
+  <link rel="stylesheet" href="prep.css?v=2">
 </head>
 
 <body>
@@ -799,6 +799,7 @@
 
         <div class="question-card">
 
+          <button type="button" class="open-reference" aria-haspopup="dialog">Math Resources</button>
           <div class="independent-note">
             <strong>Independent diagnostic</strong>
             Work without AI or screenshots so your study plan reflects what you know.
@@ -1393,6 +1394,7 @@
 
       <div class="question-card">
 
+        <button type="button" class="open-reference" aria-haspopup="dialog">Math Resources</button>
         <div class="question-card-label">
           <span
             class="question-card-icon"
@@ -1953,6 +1955,7 @@
 
           </div>
 
+          <button type="button" class="open-reference" aria-haspopup="dialog">Math Resources</button>
           <p id="tutor-question">
             Start a practice question to use the tutor.
           </p>
@@ -2696,6 +2699,32 @@
     </section>
 
   </main>
+  <dialog id="quick-reference" aria-labelledby="reference-title">
+    <form method="dialog">
+      <h2 id="reference-title">Math Resources</h2>
+      <button type="submit" autofocus>Close</button>
+    </form>
+    <div id="formula-topics"></div>
+  </dialog>
+  <script>
+    (() => {
+      const dialog = document.getElementById("quick-reference");
+      const topics = document.getElementById("formula-topics");
+      document.querySelectorAll("#resources-section .resource-card").forEach(card => {
+        const group = document.createElement("details");
+        const title = document.createElement("summary");
+        title.textContent = card.querySelector("h3").textContent.trim();
+        group.append(title);
+        card.querySelectorAll(".resource-formula").forEach(formula => {
+          group.append(formula.cloneNode(true));
+        });
+        topics.append(group);
+      });
+      document.querySelectorAll(".open-reference").forEach(button => {
+        button.addEventListener("click", () => dialog.showModal());
+      });
+    })();
+  </script>
 
     <!-- ===================================================
        FLOATING CALCULATOR

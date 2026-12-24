@@ -13,3 +13,17 @@
 #home-section a.prep-jump {display:inline-block;color:#fff;margin:12px 18px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
 .summit-guide {scroll-margin-top:20px}
 @media(max-width:550px){#prep-steps label{font-size:15px;gap:8px}.summit-guide{padding:15px}#home-section a.prep-jump{margin:16px 8px}}
+.open-reference,#quick-reference button {
+  background:#132d54;color:#fff;border:0;border-radius:10px;
+  padding:12px 16px;font:650 15px "Segoe UI",sans-serif;cursor:pointer;
+}
+.open-reference {margin-bottom:14px}
+.open-reference:hover,#quick-reference button:hover {background:#21497e}
+#quick-reference {margin:auto;width:min(560px,94vw);max-height:82dvh;padding:0;border:0;border-radius:18px;color:#102649;background:white;overflow:auto}
+#quick-reference::backdrop {background:#06132caa}
+#quick-reference form {position:sticky;top:0;padding:16px;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid #ccd7e8}
+#reference-title {margin:0;font:700 clamp(18px,5vw,24px) "Segoe UI",sans-serif;color:#102649}
+#formula-topics {padding:14px}
+#formula-topics summary {padding:14px;background:#edf3fc;border-radius:10px;cursor:pointer;font:650 17px "Segoe UI",sans-serif}
+#formula-topics details {margin-bottom:8px}
+#formula-topics .resource-formula {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px;font:16px "Segoe UI",sans-serif}
