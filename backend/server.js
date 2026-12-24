@@ -92,6 +92,12 @@ async function initializeDatabase() {
       expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 minutes')
     )
   `);
+  await pool.query(`CREATE TABLE IF NOT EXISTS mathtrail_paid_sessions (
+    session_id TEXT PRIMARY KEY, paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query(`INSERT INTO mathtrail_paid_sessions (session_id)
+    SELECT last_checkout_session_id FROM access_entitlements
+    WHERE last_checkout_session_id IS NOT NULL ON CONFLICT DO NOTHING`);
   console.log("MathTrail access database is ready.");
 }
 
@@ -129,14 +135,19 @@ async function provisionSession(session) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [email]);
+    const inserted = await client.query(
+      "INSERT INTO mathtrail_paid_sessions (session_id) VALUES ($1) ON CONFLICT DO NOTHING",
+      [session.id]
+    );
     const existing = await client.query(
       "SELECT * FROM access_entitlements WHERE email = $1 FOR UPDATE",
       [email]
     );
 
-    if (existing.rows[0] && existing.rows[0].last_checkout_session_id === session.id) {
+    if (!inserted.rowCount) {
       await client.query("COMMIT");
-      return existing.rows[0];
+      return existing.rows[0]?.last_checkout_session_id === session.id ? existing.rows[0] : null;
     }
 
     const currentExpiry = existing.rows[0] ? new Date(existing.rows[0].access_expires_at) : null;
@@ -186,7 +197,7 @@ app.post(
     }
 
     try {
-      if (event.type === "checkout.session.completed") {
+      if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
         await provisionSession(event.data.object);
       }
       return res.json({ received: true });
@@ -254,6 +265,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       item = {price: STRIPE_PRICE_ID, quantity: 1};
     }
     const session = await stripe.checkout.sessions.create({
+      // Stripe-hosted Checkout selects eligible methods from the live Dashboard.
       mode: "payment",
       line_items: [item],
       customer_creation: "always",
@@ -281,6 +293,18 @@ app.post("/api/checkout/complete", async (req, res) => {
     if (!sessionId.startsWith("cs_")) return res.status(400).json({ error: "Invalid Checkout Session." });
 
     const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.livemode && session.status === "complete" && session.payment_status === "unpaid"
+        && session.metadata?.product === "mathtrail_30_day_access") {
+      const intent = await stripe.paymentIntents.retrieve(session.payment_intent);
+      if (["requires_payment_method", "canceled"].includes(intent.status)) {
+        return res.status(402).json({failed:true});
+      }
+      if (intent.status !== "succeeded") return res.status(202).json({pending:true});
+      if (!intent.livemode || intent.amount_received !== 999 || intent.currency !== "usd") {
+        return res.status(402).json({error:"Unable to confirm payment amount."});
+      }
+      session.payment_status = "paid";
+    }
     const entitlement = await provisionSession(session);
     if (!entitlement) return res.status(402).json({ error: "Payment is not complete." });
 

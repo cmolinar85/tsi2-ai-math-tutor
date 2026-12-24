@@ -317,8 +317,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const pendingKey = "mathtrail_pending_checkout";
   async function completeStripeCheckout(sessionId) {
     if (!sessionId || !sessionId.startsWith("cs_")) return false;
+    purchaseAccessButton.style.display = "none";
     showAccessGate("Activating your 30-day access...");
     try {
       const response = await fetch(
@@ -330,6 +332,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       );
       const data = await response.json();
+      if (response.status === 202 && data.pending) {
+        localStorage.setItem(pendingKey, sessionId);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showAccessGate("Your payment is processing. Return here in this browser and refresh to check its status. Please don’t pay again.");
+        return false;
+      }
+      if (data.failed) {
+        localStorage.removeItem(pendingKey);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        purchaseAccessButton.style.display = "";
+        showAccessGate("Payment failed. Choose another payment method to try again.", true);
+        return false;
+      }
       if (
         !response.ok || !data || data.active !== true ||
         typeof data.accessToken !== "string"
@@ -341,6 +356,8 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
       saveAccessToken(data.accessToken);
+      localStorage.removeItem(pendingKey);
+      purchaseAccessButton.style.display = "";
 
       window.history.replaceState({}, document.title, window.location.pathname);
       unlockMathTrail(data.expiresAt);
@@ -408,11 +425,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (checkoutStatus === "success" && sessionId?.startsWith("cs_")) {
+    if (checkoutStatus === "success" && sessionId?.startsWith("cs_live_")) {
       await completeStripeCheckout(sessionId);
       return;
     }
 
+    const pending = localStorage.getItem(pendingKey);
+    if (pending?.startsWith("cs_")) {
+      await completeStripeCheckout(pending);
+      return;
+    }
     if (await verifySavedAccess()) return;
 
     if (checkoutStatus === "cancelled") {
