@@ -63,3 +63,11 @@ body:has(#home-section:not(.hidden)) #main-content {padding:0 0 80px!important}
 body:has(#home-section:not(.hidden)) #floating-calculator-toggle {
   position:static!important;display:block;margin:-54px auto 28px;border-color:#ffbf66;
 }
+.independent-note {
+  margin:0 0 18px; padding:10px 14px; border-left:4px solid #e89b28;
+  background:#eef3fb; color:#233957; font:15px/1.45 "Segoe UI",sans-serif;
+  border-radius:6px; text-align:left;
+}
+.independent-note strong {display:block; color:#10264a}
+.question-private .question-card,
+.question-private #tutor-question {visibility:hidden!important}

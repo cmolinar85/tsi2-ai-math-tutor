@@ -170,7 +170,15 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="summit.css?v=1">
+  <link rel="stylesheet" href="summit.css?v=2">
+  <script>
+    function updateQuestionPrivacy() {
+      document.documentElement.classList.toggle("question-private", document.hidden);
+    }
+    document.addEventListener("visibilitychange", updateQuestionPrivacy);
+    window.addEventListener("pageshow", updateQuestionPrivacy);
+    updateQuestionPrivacy();
+  </script>
 </head>
 
 <body>
@@ -783,6 +791,10 @@
 
         <div class="question-card">
 
+          <div class="independent-note">
+            <strong>Independent diagnostic</strong>
+            Work without AI or screenshots so your study plan reflects what you know.
+          </div>
           <p
             id="diagnostic-question-text"
             class="question-text"
@@ -1386,6 +1398,10 @@
           </span>
         </div>
 
+        <div class="independent-note">
+          <strong>Try it yourself first</strong>
+          Skip screenshots and AI answers. Use a hint if you get stuck.
+        </div>
         <p
           id="question-text"
           class="question-text"
