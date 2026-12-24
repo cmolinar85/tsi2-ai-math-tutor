@@ -11,7 +11,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const ACCESS_DAYS = 30;
 const STRIPE_PRICE_ID = process.env.STRIPE_PRICE_ID || "price_1Ul8w9LyC6wt2OVJ0s5a9xUR";
-const FRONTEND_URL = process.env.FRONTEND_URL || "https://mathtrailprep.com";
+const FRONTEND_URL = "https://mathtrailprep.com";
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.5";
 const MODERATION_MODEL = process.env.OPENAI_MODERATION_MODEL || "omni-moderation-latest";
 
@@ -86,6 +86,12 @@ async function initializeDatabase() {
     CREATE INDEX IF NOT EXISTS access_entitlements_token_idx
     ON access_entitlements (access_token_hash)
   `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS mathtrail_trials (
+      token_hash TEXT PRIMARY KEY,
+      expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 minutes')
+    )
+  `);
   console.log("MathTrail access database is ready.");
 }
 
@@ -108,7 +114,10 @@ function cleanText(value, maxLength = 2000) {
 
 async function provisionSession(session) {
   if (!pool) throw new Error("Database is not configured.");
-  if (!session || session.payment_status !== "paid") return null;
+  if (!session || session.payment_status !== "paid" ||
+      session.metadata?.product !== "mathtrail_30_day_access" ||
+      session.mode !== "payment" || session.currency !== "usd" ||
+      session.amount_total !== 999) return null;
 
   const email = normalizeEmail(
     session.customer_details && session.customer_details.email
@@ -216,7 +225,7 @@ app.get("/health", async (req, res) => {
 });
 
 // Restore paid access by setting this and TEMPORARY_FREE_ACCESS in app.js to false.
-const TEMPORARY_FREE_ACCESS = true;
+const TEMPORARY_FREE_ACCESS = false;
 
 app.post("/api/create-checkout-session", async (req, res) => {
   if (TEMPORARY_FREE_ACCESS) {
@@ -227,6 +236,10 @@ app.post("/api/create-checkout-session", async (req, res) => {
     if (!stripe) return res.status(503).json({ error: "Stripe is not configured." });
     if (!pool) return res.status(503).json({ error: "Access storage is not configured." });
 
+    const price = await stripe.prices.retrieve(STRIPE_PRICE_ID);
+    if (!price.active || price.currency !== "usd" || price.unit_amount !== 999 || price.type !== "one_time") {
+      return res.status(503).json({error: "The $9.99 one-time price is unavailable."});
+    }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [{ price: STRIPE_PRICE_ID, quantity: 1 }],
@@ -237,7 +250,10 @@ app.post("/api/create-checkout-session", async (req, res) => {
       metadata: { product: "mathtrail_30_day_access" }
     });
 
-    return res.json({ url: session.url });
+    if (session.amount_total !== 999 || session.currency !== "usd") {
+      return res.status(503).json({error: "Unexpected checkout total."});
+    }
+    return res.json({ url: session.url, amount: session.amount_total, currency: session.currency, live: session.livemode });
   } catch (error) {
     console.error("Could not create Checkout Session:", error.message);
     return res.status(500).json({ error: "Checkout could not be started." });
@@ -335,7 +351,31 @@ Do not request sensitive personal information.
 Use concise clean plain text. Do not use Markdown or LaTeX. Use readable symbols such as ×, ÷, √, and ordinary fractions like 3/4.
 `;
 
-app.post("/api/tutor", TEMPORARY_FREE_ACCESS ? (req, res, next) => next() : requirePaidAccess, tutorRateLimit, async (req, res) => {
+const trialRequests = new Map();
+app.post("/api/trial", async (req, res) => {
+  const token = req.body?.token;
+  if (!pool || !/^trial_[a-f0-9]{32}$/.test(token || "")) return res.sendStatus(400);
+  if (!updateRateWindow(trialRequests, req.ip, 60000, 60).allowed) return res.sendStatus(429);
+  try {
+    const key = hashToken(token);
+    await pool.query("INSERT INTO mathtrail_trials (token_hash) VALUES ($1) ON CONFLICT DO NOTHING", [key]);
+    const {rows} = await pool.query("SELECT expires_at FROM mathtrail_trials WHERE token_hash=$1", [key]);
+    res.json({expiresAt: rows[0].expires_at});
+  } catch { res.sendStatus(503); }
+});
+
+async function tutorAccess(req, res, next) {
+  if (TEMPORARY_FREE_ACCESS) return next();
+  const token = (req.get("Authorization") || "").replace(/^Bearer /, "");
+  if (!/^trial_[a-f0-9]{32}$/.test(token)) return requirePaidAccess(req, res, next);
+  try {
+    const { rowCount } = await pool.query("SELECT 1 FROM mathtrail_trials WHERE token_hash=$1 AND expires_at>NOW()", [hashToken(token)]);
+    if (!rowCount) return res.status(401).json({error:"Your trial has ended."});
+    next();
+  } catch { res.sendStatus(503); }
+}
+
+app.post("/api/tutor", tutorAccess, tutorRateLimit, async (req, res) => {
   try {
     const openai = getOpenAI();
     if (!openai) return res.status(503).json({ error: "The AI tutor is not configured yet." });
