@@ -170,6 +170,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="summit.css?v=1">
 </head>
 
 <body>
@@ -250,13 +251,7 @@
 
     <div class="brand">
 
-      <div
-        class="brand-mark"
-        aria-hidden="true"
-      >
-        <span class="brand-trail"></span>
-        <span class="brand-peak">▲</span>
-      </div>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#10254a"/><circle cx="33" cy="13" r="5" fill="#ffbf66"/><path d="M5 34 20 9 28 22 32 18 43 34Z" fill="#fff9e9"/><path d="M10 34 18 21 21 23 24 20 29 28 32 25 39 34Z" fill="#5775a7"/><path d="M13 40C14 33 32 32 23 29Q16 26 25 24Q20 26 26 28C38 32 22 35 24 40Z" fill="#ffbf66"/></svg>
 
       <div class="brand-copy">
 
@@ -353,7 +348,7 @@
 
               <span>
                 <strong>Home</strong>
-                <small>Your learning dashboard</small>
+                <small>Your exam preparation</small>
               </span>
             </button>
 
@@ -544,488 +539,63 @@
       class="app-section"
     >
 
-      <div class="home-hero">
-
-        <div class="home-hero-copy">
-
-          <p class="eyebrow">
-            YOUR PERSONALIZED MATH PATH
-          </p>
-
-          <h2>
-            Know where you stand.
-            <span>Practice what you need.</span>
-            Master the math.
-          </h2>
-
-          <p class="hero-text">
-            MathTrail identifies your skill gaps, builds a
-            focused study plan, and guides you through difficult
-            math one manageable step at a time.
-          </p>
-
-          <div class="hero-actions">
-
-            <button
-              id="home-diagnostic-btn"
-              class="primary-button"
-              type="button"
-            >
-              Find My Math Level
-            </button>
-
-            <button
-              id="home-study-plan-btn"
-              class="secondary-button"
-              type="button"
-            >
-              Continue My Study Plan
-            </button>
-
-          </div>
-
-          <div class="hero-support-actions">
-
-            <button
-              id="home-start-test"
-              class="text-action-button"
-              type="button"
-            >
-              Start 20-Question Test
-            </button>
-
-            <button
-              id="home-practice"
-              class="text-action-button"
-              type="button"
-            >
-              Practice a Skill
-            </button>
-
-          </div>
-
-        </div>
-
-        <div
-          class="learning-trail-visual"
-          aria-label="MathTrail learning path: diagnostic, study plan, practice, and mastery"
-        >
-
-          <div
-            class="trail-sun"
-            aria-hidden="true"
-          ></div>
-
-          <div
-            class="trail-mountain"
-            aria-hidden="true"
-          >
-            <span class="mountain-left"></span>
-            <span class="mountain-right"></span>
-            <span class="mountain-flag">⚑</span>
-          </div>
-
-          <div class="trail-path">
-
-            <div class="trail-step trail-step-one">
-              <span>1</span>
-              <strong>Diagnostic</strong>
-            </div>
-
-            <div class="trail-step trail-step-two">
-              <span>2</span>
-              <strong>Study Plan</strong>
-            </div>
-
-            <div class="trail-step trail-step-three">
-              <span>3</span>
-              <strong>Practice</strong>
-            </div>
-
-            <div class="trail-step trail-step-four">
-              <span>4</span>
-              <strong>Mastery</strong>
-            </div>
-
-          </div>
-
-          <p class="trail-caption">
-            Diagnose • Practice • Learn • Master
-          </p>
-
-        </div>
-
+      <div class="summit-copy">
+        <div>TSIA2 MATH PREP</div>
+        <h2>Prepare smarter.<br>Test with confidence.</h2>
+        <p>Find your weak spots and get a personalized study plan. Choose how to use the time you have before exam day.</p>
+        <button type="button" id="home-diagnostic-btn">Start your diagnostic <span aria-hidden="true">→</span></button>
       </div>
-
-      <div class="home-section-heading">
-
-        <div>
-          <p class="eyebrow">
-            QUICK START
-          </p>
-
-          <h2>
-            What would you like to do?
-          </h2>
-        </div>
-
-        <p>
-          Choose a starting point. MathTrail will help guide
-          the next step from there.
-        </p>
-
-      </div>
-
-      <div class="dashboard-action-grid">
-
-        <button
-          class="dashboard-action-card dashboard-action-primary"
-          data-section="diagnostic"
-          type="button"
-        >
-          <span
-            class="dashboard-action-icon"
-            aria-hidden="true"
-          >
-            ◎
-          </span>
-
-          <span class="dashboard-action-copy">
-            <span class="dashboard-action-label">
-              START HERE
-            </span>
-
-            <strong>
-              Take the Diagnostic
-            </strong>
-
-            <small>
-              Find your strengths and the skills needing
-              the most attention.
-            </small>
-          </span>
-
-          <span
-            class="dashboard-action-arrow"
-            aria-hidden="true"
-          >
-            →
-          </span>
+      <h3>Quick start</h3>
+      <div class="summit-cards">
+        <button type="button" id="home-study-plan-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v17H4zM8 9h8M8 13h8M8 17h4"/></svg>
+          <strong>Study plan</strong>
+          <span>See what to review next.</span>
         </button>
-
-        <button
-          class="dashboard-action-card"
-          data-section="study-plan"
-          type="button"
-        >
-          <span
-            class="dashboard-action-icon"
-            aria-hidden="true"
-          >
-            ▤
-          </span>
-
-          <span class="dashboard-action-copy">
-            <span class="dashboard-action-label">
-              PERSONALIZED
-            </span>
-
-            <strong>
-              Continue My Study Plan
-            </strong>
-
-            <small>
-              Follow the skill order created from your
-              MathTrail performance.
-            </small>
-          </span>
-
-          <span
-            class="dashboard-action-arrow"
-            aria-hidden="true"
-          >
-            →
-          </span>
+        <button type="button" id="home-practice">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4"/></svg>
+          <strong>Practice a skill</strong>
+          <span>Focus on one skill for 10 questions.</span>
         </button>
-
-        <button
-          class="dashboard-action-card"
-          data-section="skills"
-          type="button"
-        >
-          <span
-            class="dashboard-action-icon"
-            aria-hidden="true"
-          >
-            ↗
-          </span>
-
-          <span class="dashboard-action-copy">
-            <span class="dashboard-action-label">
-              FOCUSED
-            </span>
-
-            <strong>
-              Practice a Skill
-            </strong>
-
-            <small>
-              Work through a focused adaptive
-              10-question practice session.
-            </small>
-          </span>
-
-          <span
-            class="dashboard-action-arrow"
-            aria-hidden="true"
-          >
-            →
-          </span>
+        <button type="button" id="home-start-test">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 .01 0M10 2h4M12 9v5l3 1"/></svg>
+          <strong>Practice test</strong>
+          <span>Try a 20-question practice test.</span>
         </button>
-
-        <button
-          class="dashboard-action-card"
-          data-section="tutor"
-          type="button"
-        >
-          <span
-            class="dashboard-action-icon"
-            aria-hidden="true"
-          >
-            ◌
-          </span>
-
-          <span class="dashboard-action-copy">
-            <span class="dashboard-action-label">
-              STEP-BY-STEP
-            </span>
-
-            <strong>
-              Ask the AI Tutor
-            </strong>
-
-            <small>
-              Get a helpful hint or explanation without
-              immediately being given the answer.
-            </small>
-          </span>
-
-          <span
-            class="dashboard-action-arrow"
-            aria-hidden="true"
-          >
-            →
-          </span>
+        <button type="button" data-section="tutor">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6M16 5h6"/></svg>
+          <strong>AI tutor</strong>
+          <span>Get a hint or a step-by-step explanation.</span>
         </button>
-
       </div>
-
-      <div class="learning-path-section">
-
-        <div class="home-section-heading">
-
-          <div>
-            <p class="eyebrow">
-              HOW MATHTRAIL WORKS
-            </p>
-
-            <h2>
-              One clear path from practice to progress
-            </h2>
-          </div>
-
-          <p>
-            MathTrail uses your activity to recommend what
-            deserves your attention next.
-          </p>
-
-        </div>
-
-        <div class="feature-grid">
-
-          <article class="feature-card">
-            <span class="feature-number">01</span>
-
-            <div
-              class="feature-icon"
-              aria-hidden="true"
-            >
-              ◎
-            </div>
-
-            <h3>
-              Find Your Starting Point
-            </h3>
-
-            <p>
-              Complete a diagnostic across four major math
-              areas to identify strengths and gaps.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-number">02</span>
-
-            <div
-              class="feature-icon"
-              aria-hidden="true"
-            >
-              ▤
-            </div>
-
-            <h3>
-              Follow Your Study Plan
-            </h3>
-
-            <p>
-              Focus on the skills that need attention while
-              continuing to reinforce stronger skills.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-number">03</span>
-
-            <div
-              class="feature-icon"
-              aria-hidden="true"
-            >
-              ↗
-            </div>
-
-            <h3>
-              Practice at Your Level
-            </h3>
-
-            <p>
-              Adaptive sessions become easier or harder
-              according to patterns in your performance.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <span class="feature-number">04</span>
-
-            <div
-              class="feature-icon"
-              aria-hidden="true"
-            >
-              ⚑
-            </div>
-
-            <h3>
-              Build Toward Mastery
-            </h3>
-
-            <p>
-              Review skill-level progress and see the next
-              recommended step in your learning path.
-            </p>
-          </article>
-
-        </div>
-
+      <div class="summit-guide">
+        <label for="prep-window">When is your exam?</label>
+        <select id="prep-window">
+          <option value="1">Tomorrow</option>
+          <option value="3">In 3 days</option>
+          <option value="7" selected>In a week</option>
+          <option value="14">In 2 weeks</option>
+          <option value="30">In a month</option>
+        </select>
+        <p id="prep-tip" aria-live="polite"></p>
       </div>
-
-      <div class="content-block math-area-section">
-
-        <div class="home-section-heading">
-
-          <div>
-            <p class="eyebrow">
-              FOUR CORE AREAS
-            </p>
-
-            <h2>
-              Math practice areas
-            </h2>
-          </div>
-
-          <p>
-            Practice is organized around four broad areas of
-            college-readiness mathematics.
-          </p>
-
-        </div>
-
-        <div class="category-grid">
-
-          <article class="category-card">
-            <span
-              class="category-icon"
-              aria-hidden="true"
-            >
-              %
-            </span>
-
-            <h3>
-              Quantitative Reasoning
-            </h3>
-
-            <p>
-              Percent, rates, proportions, ratios, and
-              quantitative relationships.
-            </p>
-          </article>
-
-          <article class="category-card">
-            <span
-              class="category-icon"
-              aria-hidden="true"
-            >
-              x
-            </span>
-
-            <h3>
-              Algebraic Reasoning
-            </h3>
-
-            <p>
-              Equations, expressions, slope, functions,
-              and algebraic reasoning.
-            </p>
-          </article>
-
-          <article class="category-card">
-            <span
-              class="category-icon"
-              aria-hidden="true"
-            >
-              △
-            </span>
-
-            <h3>
-              Geometric &amp; Spatial Reasoning
-            </h3>
-
-            <p>
-              Area, measurement, triangles, geometry,
-              and spatial relationships.
-            </p>
-          </article>
-
-          <article class="category-card">
-            <span
-              class="category-icon"
-              aria-hidden="true"
-            >
-              ▥
-            </span>
-
-            <h3>
-              Probability &amp; Statistics
-            </h3>
-
-            <p>
-              Probability, averages, range, data, and
-              statistical reasoning.
-            </p>
-          </article>
-
-        </div>
-
-      </div>
-
+      <script>
+        (() => {
+          const tips = {
+            1: "Review missed questions first. Practice one difficult skill, then revisit the formulas you needed.",
+            3: "Day 1 — Take the diagnostic. Day 2 — Practice your two weakest skills. Day 3 — Try a practice test and review mistakes.",
+            7: "Start with the diagnostic. Spend four days on your weakest skills, take a practice test on day six, then review missed questions.",
+            14: "Use week one to diagnose gaps and practice key skills. In week two, alternate practice tests with focused review.",
+            30: "Start with the diagnostic. Spend two weeks building core skills, then mix practice tests and targeted review until exam day."
+          };
+          const select = document.getElementById("prep-window");
+          const update = () => {
+            document.getElementById("prep-tip").textContent = tips[select.value];
+          };
+          select.addEventListener("change", update);
+          update();
+        })();
+      </script>
     </section>
 
     <!-- =================================================
