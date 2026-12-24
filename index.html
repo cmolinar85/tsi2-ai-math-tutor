@@ -179,6 +179,7 @@
     window.addEventListener("pageshow", updateQuestionPrivacy);
     updateQuestionPrivacy();
   </script>
+  <link rel="stylesheet" href="prep.css?v=1">
 </head>
 
 <body>
@@ -552,6 +553,7 @@
         <h2>Prepare smarter.<br>Test with confidence.</h2>
         <p>Find your weak spots and get a personalized study plan. Choose how to use the time you have before exam day.</p>
         <button type="button" id="home-diagnostic-btn">Start your diagnostic <span aria-hidden="true">→</span></button>
+        <a class="prep-jump" href="#review-schedule">View my checklist ↓</a>
       </div>
       <h3>Quick start</h3>
       <div class="summit-cards">
@@ -576,16 +578,22 @@
           <span>Get a hint or a step-by-step explanation.</span>
         </button>
       </div>
-      <div class="summit-guide">
-        <label for="prep-window">When is your exam?</label>
+      <div class="summit-guide" id="review-schedule">
+        <label for="prep-window">Choose a review schedule</label>
         <select id="prep-window">
-          <option value="1">Tomorrow</option>
-          <option value="3">In 3 days</option>
-          <option value="7" selected>In a week</option>
-          <option value="14">In 2 weeks</option>
-          <option value="30">In a month</option>
+          <option value="1">1 day</option>
+          <option value="3">3 days</option>
+          <option value="7" selected>1 week</option>
+          <option value="14">2 weeks</option>
+          <option value="30">1 month</option>
         </select>
         <p id="prep-tip" aria-live="polite"></p>
+        <div id="prep-count" aria-live="polite"></div>
+        <progress id="prep-meter" max="1" value="0" aria-label="Checklist completion"></progress>
+        <ul id="prep-steps"></ul>
+        <div id="prep-note">Check off each task yourself. Each schedule saves separately in this browser.</div>
+        <button type="button" id="prep-next">Open next task →</button>
+        <script src="prep.js?v=1" defer></script>
       </div>
       <script>
         (() => {
