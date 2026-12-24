@@ -179,7 +179,7 @@
     window.addEventListener("pageshow", updateQuestionPrivacy);
     updateQuestionPrivacy();
   </script>
-  <link rel="stylesheet" href="prep.css?v=2">
+  <link rel="stylesheet" href="prep.css?v=3">
 </head>
 
 <body>
@@ -220,12 +220,14 @@
 
     <button
       id="purchase-access-btn"
+      disabled
       class="primary-button access-purchase-button"
       type="button"
     >
       Get 30-Day Access — $9.99
     </button>
 
+    <div class="payment-notice">Payments are temporarily unavailable. Please check back later.</div>
     <p
       id="access-status-message"
       class="access-status-message"
@@ -554,6 +556,11 @@
         <p>Find your weak spots and get a personalized study plan. Choose how to use the time you have before exam day.</p>
         <button type="button" id="home-diagnostic-btn">Start your diagnostic <span aria-hidden="true">→</span></button>
         <a class="prep-jump" href="#review-schedule">View my checklist ↓</a>
+        <div id="trial-offer" hidden>
+          Your 15-minute free trial starts when you open MathTrail.<br>
+          <button id="trial-buy" type="button" disabled>30 days for $9.99</button> · One payment, no auto-renewal
+          <div class="payment-notice">Payments are temporarily unavailable.</div>
+        </div>
       </div>
       <h3>Quick start</h3>
       <div class="summit-cards">
@@ -2929,7 +2936,7 @@
 <script src="questions.js?v=7"></script>
 <script src="math-validator.js?v=1"></script>
 <script src="progress.js?v=1"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="study-plan.js?v=6"></script>
 
 <!-- =====================================================

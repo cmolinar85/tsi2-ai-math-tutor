@@ -27,3 +27,8 @@
 #formula-topics summary {padding:14px;background:#edf3fc;border-radius:10px;cursor:pointer;font:650 17px "Segoe UI",sans-serif}
 #formula-topics details {margin-bottom:8px}
 #formula-topics .resource-formula {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px;font:16px "Segoe UI",sans-serif}
+#home-section #trial-offer {margin-top:16px;letter-spacing:normal;color:white;font:500 15px/1.65 "Segoe UI",sans-serif}
+#trial-buy {font:inherit;font-weight:700;background:transparent;color:#ffcb79;padding:0;border:none;text-decoration:underline;text-underline-offset:3px}
+#access-gate {z-index:2147483646;align-items:safe center}
+#trial-buy:disabled, #purchase-access-btn:disabled {cursor:default;opacity:.85;text-decoration:none;transform:none}
+#home-section .summit-copy .payment-notice {font-size:14px;letter-spacing:normal;color:#ffe2ac}

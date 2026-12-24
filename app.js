@@ -19,13 +19,14 @@ document.addEventListener("DOMContentLoaded", () => {
     "https://tsi2-ai-math-tutor.onrender.com";
 
   // Keep in sync with backend/server.js.
-  const TEMPORARY_FREE_ACCESS = true;
+  const TEMPORARY_FREE_ACCESS = false;
+  let trialToken = "";
 
   const ACCESS_TOKEN_KEY =
     "mathtrail_access_token";
 
   const TRIAL_START_KEY =
-    "mathtrail_trial_started";
+    "mathtrail_trial_started_v2";
 
   const TRIAL_LENGTH_MS =
     15 * 60 * 1000;
@@ -40,26 +41,25 @@ document.addEventListener("DOMContentLoaded", () => {
     trialBanner = document.createElement("div");
     trialBanner.id = "mathtrail-trial-banner";
     trialBanner.setAttribute("role", "status");
-    trialBanner.setAttribute("aria-live", "polite");
+    trialBanner.setAttribute("aria-live", "off");
     trialBanner.style.cssText = [
-      "position:fixed",
-      "top:12px",
-      "left:50%",
-      "transform:translateX(-50%)",
+      "position:sticky",
+      "top:0",
+      "text-align:center",
       "z-index:9999",
       "padding:10px 16px",
-      "border-radius:999px",
+      "border-radius:0",
       "background:#0b2942",
       "color:#ffffff",
       "font-weight:800",
-      "font-size:14px",
+      "font-size:clamp(10px,3vw,14px)",
       "letter-spacing:.04em",
       "box-shadow:0 8px 24px rgba(0,0,0,.22)",
       "white-space:nowrap",
-      "max-width:calc(100% - 24px)"
+      "width:100%"
     ].join(";");
 
-    document.body.appendChild(trialBanner);
+    document.body.prepend(trialBanner);
     return trialBanner;
   }
 
@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateTrialBanner(milliseconds) {
     const banner = ensureTrialBanner();
-    banner.textContent = `FREE TRIAL · ${formatTrialTime(milliseconds)} REMAINING`;
+    banner.textContent = `Free trial · ${formatTrialTime(milliseconds)} left · $9.99 for 30 days`;
     banner.hidden = false;
   }
 
@@ -197,6 +197,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showAccessGate(message = "", isError = false) {
     if (TEMPORARY_FREE_ACCESS) return;
+    if (document.querySelector("#quick-reference[open]")) document.getElementById("quick-reference").close();
+    document.querySelectorAll("#app > :not(#access-gate):not(script)").forEach(el => el.inert = true);
     if (accessGate) accessGate.classList.remove("hidden");
     document.body.classList.add("access-locked");
     if (accessStatusMessage) {
@@ -206,6 +208,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function unlockMathTrail(expiresAt) {
+    document.querySelectorAll("#app > [inert]").forEach(el => el.inert = false);
+    document.getElementById("trial-offer").hidden = Boolean(expiresAt);
     if (accessGate) {
       accessGate.classList.add("hidden");
     }
@@ -257,8 +261,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       updateTrialBanner(remaining);
     };
-    updateTrial();
     trialTimerId = window.setInterval(updateTrial, 1000);
+    updateTrial();
   }
 
   function activateFreeTrial() {
@@ -269,6 +273,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     unlockMathTrail();
     startTrialTimer();
+    trialToken = localStorage.getItem("mathtrail_trial_id_v2");
+    if (!trialToken) {
+      trialToken = "trial_" + Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
+      localStorage.setItem("mathtrail_trial_id_v2",trialToken);
+    }
+    fetch(ACCESS_API_BASE + "/api/trial", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({token: trialToken})
+    }).then(r => r.json()).then(data => {
+      const start = Date.parse(data.expiresAt) - TRIAL_LENGTH_MS;
+      if (Number.isFinite(start) && start < getTrialStart()) {
+        localStorage.setItem(TRIAL_START_KEY, String(start));
+      }
+    }).catch(() => console.warn("Tutor trial could not connect."));
     return true;
   }
 
@@ -281,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       if (!response.ok) {
-        removeAccessToken();
+        if (response.status === 401 || response.status === 403) removeAccessToken();
         return false;
       }
       const data = await response.json();
@@ -362,6 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : "Checkout could not be started."
         );
       }
+      if (data.live !== true || data.amount !== 999 || data.currency !== "usd") throw new Error("Checkout unavailable");
       window.location.assign(data.url);
     } catch (error) {
       console.error("Stripe Checkout failed:", error);
@@ -389,8 +408,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (checkoutStatus === "success" && sessionId) {
-      if (await completeStripeCheckout(sessionId)) return;
+    if (checkoutStatus === "success" && sessionId?.startsWith("cs_")) {
+      await completeStripeCheckout(sessionId);
+      return;
     }
 
     if (await verifySavedAccess()) return;
@@ -406,6 +426,22 @@ document.addEventListener("DOMContentLoaded", () => {
     purchaseAccessButton.addEventListener("click", startStripeCheckout);
   }
 
+  document.getElementById("trial-buy").addEventListener("click", async event => {
+    event.currentTarget.disabled = true;
+    await startStripeCheckout();
+    document.getElementById("trial-buy").disabled = false;
+  });
+  async function refreshPayments() {
+    let available = false;
+    try {
+      const res = await fetch(ACCESS_API_BASE + "/api/checkout/availability", {cache:"no-store"});
+      available = res.ok && (await res.json()).available === true;
+    } catch { /* Keep the unavailable message visible. */ }
+    purchaseAccessButton.disabled = !available;
+    document.getElementById("trial-buy").disabled = !available;
+    document.querySelectorAll(".payment-notice").forEach(el => el.hidden = available);
+  }
+  refreshPayments();
   initializePaidAccess();
 
   const SKILL_SESSION_LENGTH = 10;
@@ -3799,7 +3835,7 @@ document.addEventListener("DOMContentLoaded", () => {
               "Content-Type":
                 "application/json",
               Authorization:
-                `Bearer ${getAccessToken()}`
+                `Bearer ${trialToken || getAccessToken()}`
             },
 
             body:

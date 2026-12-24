@@ -114,7 +114,7 @@ function cleanText(value, maxLength = 2000) {
 
 async function provisionSession(session) {
   if (!pool) throw new Error("Database is not configured.");
-  if (!session || session.payment_status !== "paid" ||
+  if (!session || !session.livemode || session.payment_status !== "paid" ||
       session.metadata?.product !== "mathtrail_30_day_access" ||
       session.mode !== "payment" || session.currency !== "usd" ||
       session.amount_total !== 999) return null;
@@ -227,7 +227,15 @@ app.get("/health", async (req, res) => {
 // Restore paid access by setting this and TEMPORARY_FREE_ACCESS in app.js to false.
 const TEMPORARY_FREE_ACCESS = false;
 
+function checkoutReady() {
+  return Boolean(pool && process.env.STRIPE_WEBHOOK_SECRET &&
+    /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY || ""));
+}
+app.get("/api/checkout/availability", (req, res) => {
+  res.set("Cache-Control", "no-store").json({available: checkoutReady()});
+});
 app.post("/api/create-checkout-session", async (req, res) => {
+  if (!checkoutReady()) return res.status(503).json({error:"Payments are temporarily unavailable."});
   if (TEMPORARY_FREE_ACCESS) {
     return res.status(409).json({ error: "MathTrail is currently free. Refresh the page to continue." });
   }
@@ -236,13 +244,18 @@ app.post("/api/create-checkout-session", async (req, res) => {
     if (!stripe) return res.status(503).json({ error: "Stripe is not configured." });
     if (!pool) return res.status(503).json({ error: "Access storage is not configured." });
 
-    const price = await stripe.prices.retrieve(STRIPE_PRICE_ID);
-    if (!price.active || price.currency !== "usd" || price.unit_amount !== 999 || price.type !== "one_time") {
-      return res.status(503).json({error: "The $9.99 one-time price is unavailable."});
+    let item = {quantity: 1, price_data: {currency: "usd", unit_amount: 999,
+      product_data: {name: "MathTrail – 30 days of TSIA2 math preparation"}}};
+    if (process.env.STRIPE_PRICE_ID) {
+      const price = await stripe.prices.retrieve(STRIPE_PRICE_ID);
+      if (!price.livemode || !price.active || price.currency !== "usd" || price.unit_amount !== 999 || price.type !== "one_time") {
+        return res.status(503).json({error: "The $9.99 one-time price is unavailable."});
+      }
+      item = {price: STRIPE_PRICE_ID, quantity: 1};
     }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [{ price: STRIPE_PRICE_ID, quantity: 1 }],
+      line_items: [item],
       customer_creation: "always",
       billing_address_collection: "auto",
       success_url: `${FRONTEND_URL}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -250,7 +263,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       metadata: { product: "mathtrail_30_day_access" }
     });
 
-    if (session.amount_total !== 999 || session.currency !== "usd") {
+    if (!session.livemode || session.amount_total !== 999 || session.currency !== "usd") {
       return res.status(503).json({error: "Unexpected checkout total."});
     }
     return res.json({ url: session.url, amount: session.amount_total, currency: session.currency, live: session.livemode });
