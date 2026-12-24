@@ -11,11 +11,13 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const ACCESS_DAYS = 30;
 const STRIPE_PRICE_ID = process.env.STRIPE_PRICE_ID || "price_1Ul8w9LyC6wt2OVJ0s5a9xUR";
-const FRONTEND_URL = process.env.FRONTEND_URL || "https://cmolinar85.github.io/tsi2-ai-math-tutor";
+const FRONTEND_URL = process.env.FRONTEND_URL || "https://mathtrailprep.com";
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.5";
 const MODERATION_MODEL = process.env.OPENAI_MODERATION_MODEL || "omni-moderation-latest";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://mathtrailprep.com",
+  "https://www.mathtrailprep.com",
   "https://cmolinar85.github.io",
   "http://localhost:5500",
   "http://127.0.0.1:5500"
