@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateTrialBanner(milliseconds) {
     const banner = ensureTrialBanner();
-    banner.textContent = `Free trial · ${formatTrialTime(milliseconds)} left · $9.99 for 30 days`;
+    banner.textContent = `Free trial · ${formatTrialTime(milliseconds)} left · $4.99 for 30 days`;
     banner.hidden = false;
   }
 
@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
     stopTrialTimer();
     hideTrialBanner();
     showAccessGate(
-      "Your 15-minute free trial has ended. Get 30 days of full access for $9.99."
+      "Your 15-minute free trial has ended. Get 30 days of full access for $4.99."
     );
   }
 
@@ -397,7 +397,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : "Checkout could not be started."
         );
       }
-      if (data.live !== true || data.amount !== 999 || data.currency !== "usd") throw new Error("Checkout unavailable");
+      if (data.live !== true || data.amount !== 499 || data.currency !== "usd") throw new Error("Checkout unavailable");
       window.location.assign(data.url);
     } catch (error) {
       console.error("Stripe Checkout failed:", error);
@@ -406,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
         true
       );
       purchaseAccessButton.disabled = false;
-      purchaseAccessButton.textContent = "Get 30-Day Access — $9.99";
+      purchaseAccessButton.textContent = "Get 30-Day Access — $4.99";
     }
   }
 

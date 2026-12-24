@@ -123,7 +123,8 @@ async function provisionSession(session) {
   if (!session || !session.livemode || session.payment_status !== "paid" ||
       session.metadata?.product !== "mathtrail_30_day_access" ||
       session.mode !== "payment" || session.currency !== "usd" ||
-      session.amount_total !== 999) return null;
+      // Honor previously issued $9.99 sessions, including delayed payments.
+      ![499, 999].includes(session.amount_total)) return null;
 
   const email = normalizeEmail(
     session.customer_details && session.customer_details.email
@@ -255,12 +256,12 @@ app.post("/api/create-checkout-session", async (req, res) => {
     if (!stripe) return res.status(503).json({ error: "Stripe is not configured." });
     if (!pool) return res.status(503).json({ error: "Access storage is not configured." });
 
-    let item = {quantity: 1, price_data: {currency: "usd", unit_amount: 999,
+    let item = {quantity: 1, price_data: {currency: "usd", unit_amount: 499,
       product_data: {name: "MathTrail – 30 days of TSIA2 math preparation"}}};
     if (process.env.STRIPE_PRICE_ID) {
       const price = await stripe.prices.retrieve(STRIPE_PRICE_ID);
-      if (!price.livemode || !price.active || price.currency !== "usd" || price.unit_amount !== 999 || price.type !== "one_time") {
-        return res.status(503).json({error: "The $9.99 one-time price is unavailable."});
+      if (!price.livemode || !price.active || price.currency !== "usd" || price.unit_amount !== 499 || price.type !== "one_time") {
+        return res.status(503).json({error: "The $4.99 one-time price is unavailable."});
       }
       item = {price: STRIPE_PRICE_ID, quantity: 1};
     }
@@ -275,7 +276,7 @@ app.post("/api/create-checkout-session", async (req, res) => {
       metadata: { product: "mathtrail_30_day_access" }
     });
 
-    if (!session.livemode || session.amount_total !== 999 || session.currency !== "usd") {
+    if (!session.livemode || session.amount_total !== 499 || session.currency !== "usd") {
       return res.status(503).json({error: "Unexpected checkout total."});
     }
     return res.json({ url: session.url, amount: session.amount_total, currency: session.currency, live: session.livemode });
@@ -300,7 +301,7 @@ app.post("/api/checkout/complete", async (req, res) => {
         return res.status(402).json({failed:true});
       }
       if (intent.status !== "succeeded") return res.status(202).json({pending:true});
-      if (!intent.livemode || intent.amount_received !== 999 || intent.currency !== "usd") {
+      if (!intent.livemode || intent.amount_received !== session.amount_total || intent.currency !== "usd") {
         return res.status(402).json({error:"Unable to confirm payment amount."});
       }
       session.payment_status = "paid";
