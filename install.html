@@ -1,0 +1,15 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathTrail</title><link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/trail-180.png"><meta name="theme-color" content="#102444"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MathTrail">
+<style>*{box-sizing:border-box}body{margin:0;background:#102444;color:white;font:17px/1.5 system-ui}main{max-width:490px;margin:auto;padding:36px 24px}img{border-radius:20px}h1{font-size:34px;line-height:1.1}h2{color:#ffc065;font-size:19px;margin:24px 0 5px}p{margin:0 0 18px}button,a{background:#ffc065;color:#102444;border:0;border-radius:14px;display:block;text-decoration:none;text-align:center;padding:15px;width:100%;font:700 17px system-ui;margin:10px 0;cursor:pointer}[hidden]{display:none}small{color:#cad6ec}</style></head>
+<body><main><img src="/trail-192.png" width="78" alt=""><h1>Install MathTrail</h1><p>Add TSIA2 math practice to your home screen.</p>
+<button hidden id="install">Install MathTrail</button>
+<h2>iPhone or iPad</h2><p>Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown and tap Add.</p>
+<h2>Android</h2><p>Open in Chrome. Tap the three dots, then Add to Home screen or Install app. Confirm the installation.</p>
+<h2>Windows</h2><p>Open in Edge or Chrome and choose the install option in the address bar or browser menu.</p>
+<a href="/">Open MathTrail</a><small>This web app uses an internet connection. Your progress stays on this device.</small></main>
+<script>
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)location.replace('/');
+const button=document.getElementById('install');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();button.hidden=false;button.onclick=async()=>{button.hidden=true;await e.prompt()}});
+window.addEventListener('appinstalled',()=>button.hidden=true);
+</script></body></html>
