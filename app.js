@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("access-status-message");
 
   function getAccessToken() {
-    return sessionStorage.getItem("mt_owner_session") || window.localStorage.getItem(ACCESS_TOKEN_KEY) || "";
+    return localStorage.getItem("mt_owner_session") || window.localStorage.getItem(ACCESS_TOKEN_KEY) || "";
   }
 
   function saveAccessToken(token) {
@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function removeAccessToken() {
-    if (sessionStorage.getItem("mt_owner_session")) { sessionStorage.removeItem("mt_owner_session"); return; }
+    if (localStorage.getItem("mt_owner_session")) { localStorage.removeItem("mt_owner_session"); return; }
     window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   }
 
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exit.textContent = "Owner access · Sign out";
     exit.className = "primary-button";
     exit.onclick = () => {
-      sessionStorage.removeItem("mt_owner_session");
+      localStorage.removeItem("mt_owner_session");
       window.location.reload();
     };
     document.getElementById("trial-offer").after(exit);
@@ -438,13 +438,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok) throw Error();
         const {token} = await response.json();
         if (!/^owner_[0-9a-f]{64}$/.test(token)) throw Error();
-        sessionStorage.setItem("mt_owner_session",token);
+        localStorage.setItem("mt_owner_session",token);
         return openOwnerView();
       } catch {
         return showAccessGate("Owner link expired or unavailable. Reopen the MathTrail Owner shortcut.",true);
       }
     }
-    if (sessionStorage.getItem("mt_owner_session")) {
+    if (localStorage.getItem("mt_owner_session")) {
       if (await verifySavedAccess()) return;
       return showAccessGate("Reopen the MathTrail Owner shortcut to sign in again.",true);
     }

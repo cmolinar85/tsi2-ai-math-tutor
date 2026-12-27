@@ -331,13 +331,13 @@ app.post("/api/checkout/complete", async (req, res) => {
 // Rotate the Windows-protected key and replace this verifier to revoke access.
 const ownerVerifier = Buffer.from("a83482a9393cdf19727bbc338b030d46c544a5e49944d5a5a1a9017d5f6b2169", "hex");
 const ownerTickets = new Map();
-const ownerSessions = new Map();
-function issueOwnerCredential(store, lifetime, prefix) {
+const deviceVerifier = Buffer.from("115c8067435d83a6ffa885eb91bd8b25c1a8a498b4b1ab4fec29f65519a74f6c","hex");
+function issueOwnerCredential(store, lifetime, prefix, device) {
   const now = Date.now();
-  for (const [key, expiry] of store) if (expiry <= now) store.delete(key);
+  for (const [key, expiry] of store) if (expiry.until <= now) store.delete(key);
   if (store.size >= 40) store.delete(store.keys().next().value);
   const value = prefix + crypto.randomBytes(32).toString("hex");
-  store.set(hashToken(value), now + lifetime);
+  store.set(hashToken(value), {until:now+lifetime,device});
   return value;
 }
 app.post("/api/owner/launch", (req,res) => {
@@ -347,7 +347,8 @@ app.post("/api/owner/launch", (req,res) => {
       !crypto.timingSafeEqual(Buffer.from(hashToken(auth.slice(7)), "hex"), ownerVerifier)) {
     return res.sendStatus(401);
   }
-  res.json({ticket: issueOwnerCredential(ownerTickets, 90000, "launch_")});
+  const device = "owner_" + crypto.createHmac("sha256",auth.slice(7)).update("MathTrail personal study browser v1").digest("hex");
+  res.json({ticket: issueOwnerCredential(ownerTickets, 90000, "launch_",device)});
 });
 app.post("/api/owner/redeem", (req,res) => {
   res.set("Cache-Control","no-store");
@@ -356,8 +357,8 @@ app.post("/api/owner/redeem", (req,res) => {
   const key = hashToken(ticket);
   const expiry = ownerTickets.get(key);
   ownerTickets.delete(key);
-  if (!expiry || expiry <= Date.now()) return res.sendStatus(401);
-  res.json({token:issueOwnerCredential(ownerSessions, 12*3600000, "owner_")});
+  if (!expiry || expiry.until <= Date.now()) return res.sendStatus(401);
+  res.json({token:expiry.device});
 });
 
 async function requirePaidAccess(req, res, next) {
@@ -365,7 +366,7 @@ async function requirePaidAccess(req, res, next) {
     const authorization = req.headers.authorization || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
     if (token.startsWith("owner_")) {
-      if (!(ownerSessions.get(hashToken(token)) > Date.now())) return res.sendStatus(401);
+      if (!crypto.timingSafeEqual(Buffer.from(hashToken(token),"hex"),deviceVerifier)) return res.sendStatus(401);
       req.paidAccess = {email:"owner",access_expires_at:null};
       return next();
     }
