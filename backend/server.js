@@ -327,11 +327,49 @@ app.post("/api/checkout/complete", async (req, res) => {
   }
 });
 
+// Owner-only student access. No billing, user-management or database permissions.
+// Rotate the Windows-protected key and replace this verifier to revoke access.
+const ownerVerifier = Buffer.from("a83482a9393cdf19727bbc338b030d46c544a5e49944d5a5a1a9017d5f6b2169", "hex");
+const ownerTickets = new Map();
+const ownerSessions = new Map();
+function issueOwnerCredential(store, lifetime, prefix) {
+  const now = Date.now();
+  for (const [key, expiry] of store) if (expiry <= now) store.delete(key);
+  if (store.size >= 40) store.delete(store.keys().next().value);
+  const value = prefix + crypto.randomBytes(32).toString("hex");
+  store.set(hashToken(value), now + lifetime);
+  return value;
+}
+app.post("/api/owner/launch", (req,res) => {
+  res.set("Cache-Control","no-store");
+  const auth = req.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ") ||
+      !crypto.timingSafeEqual(Buffer.from(hashToken(auth.slice(7)), "hex"), ownerVerifier)) {
+    return res.sendStatus(401);
+  }
+  res.json({ticket: issueOwnerCredential(ownerTickets, 90000, "launch_")});
+});
+app.post("/api/owner/redeem", (req,res) => {
+  res.set("Cache-Control","no-store");
+  const ticket = req.body?.ticket;
+  if (typeof ticket !== "string") return res.sendStatus(401);
+  const key = hashToken(ticket);
+  const expiry = ownerTickets.get(key);
+  ownerTickets.delete(key);
+  if (!expiry || expiry <= Date.now()) return res.sendStatus(401);
+  res.json({token:issueOwnerCredential(ownerSessions, 12*3600000, "owner_")});
+});
+
 async function requirePaidAccess(req, res, next) {
   try {
-    if (!pool) return res.status(503).json({ error: "Paid access is not configured." });
     const authorization = req.headers.authorization || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (token.startsWith("owner_")) {
+      if (!(ownerSessions.get(hashToken(token)) > Date.now())) return res.sendStatus(401);
+      req.paidAccess = {email:"owner",access_expires_at:null};
+      return next();
+    }
+    if (!pool) return res.status(503).json({ error: "Paid access is not configured." });
     if (!token) return res.status(401).json({ error: "A valid MathTrail access pass is required." });
 
     const result = await pool.query(`
