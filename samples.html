@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50 official College Board sample questions | MathTrail guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fb;color:#112546;font:16px/1.5 system-ui,sans-serif}
+header{background:linear-gradient(95deg,#07172ff7,#12264dde),url(summit.png) center/cover;color:white;padding:30px 0}
+main,header div{width:min(960px,92%);margin:auto}header a{color:#ffcc76;font-weight:700}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;max-width:760px;margin:25px 0 12px}p{max-width:720px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}nav a{background:#173a72;color:white;text-decoration:none;padding:10px 16px;border-radius:20px}
+section{margin:32px 0;scroll-margin-top:18px}h2{font-size:23px;margin:0}section p{margin:4px 0 16px;color:#465777}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}
+article{display:flex;align-items:center;background:white;border:1px solid #d4dfef;border-radius:14px;padding:10px;gap:10px}
+article a{color:#153d81;font-weight:650;padding:8px 4px;text-decoration:none}
+article a:first-child{flex:1}small{display:block;color:#536581;font-weight:500}article a:hover{text-decoration:underline}
+label{display:flex;flex-direction:column;align-items:center;font-size:12px;cursor:pointer}input{accent-color:#244ba0;width:21px;height:21px}
+article:has(:checked){background:#e2edff}footer{padding:12px 0 40px}footer a{color:#224d95}a:focus-visible,input:focus-visible{outline:3px solid #e88914}
+</style>
+<header><div><a href="./">MathTrail</a> &nbsp; / &nbsp; STUDY GUIDE
+<h1>50 official College Board sample questions</h1>
+<p>Start with 20 TSIA2 math questions. The other 30 are from separate ACCUPLACER tests for extra practice.</p>
+<p>Each link opens a College Board PDF in a new tab. Find the printed question number on the page shown. If your viewer opens at the beginning, use the page number below.</p>
+</div></header>
+<main>
+<nav aria-label="Jump to a set"><a href="#tsi">TSIA2 Math · 20</a><a href="#arithmetic">Arithmetic · 18</a><a href="#qas">Quantitative reasoning · 12</a></nav>
+<strong id="count" aria-live="polite"></strong>
+<p id="note">Mark questions done on this device. These checks do not change your MathTrail scores.</p>
+<div id="sets"></div>
+<footer>MathTrail is independent of College Board. All questions and explanations are hosted by College Board. Topic labels are by MathTrail. <a href="#top">Back to top</a></footer>
+</main>
+<script>
+const sets=[
+['tsi','TSIA2 Mathematics','tsia2-mathematics-sample-questions',
+'Consecutive integers|Writing expressions|Percent of a number|Whole batches|Flow rate|Expanding expressions|Equivalent expressions|Finding a y-intercept|Negative exponents|Domain of a radical|Population growth|Solving a linear equation|Slope of a line|Triangle area|Cylinder volume|Right triangle ratios|Reading a graph|Interpreting dot plots|Weighted averages|Probability without replacement',
+n=>n<=9?3:n<=16?4:5,n=>n<=11?7:n<=19?8:9],
+['arithmetic','ACCUPLACER Arithmetic','next-generation-sample-questions-arithmetic',
+'Decimals to fractions|Equal groups|Adding fractions|Division in context|Percent sold|Ordering numbers||Whole-number addition||Adding decimals|Equivalent fractions|Remainders|Change in a rate|Comparing percentages|Multiplying decimals|Rounding decimals|Finding the whole|Dividing fractions|Comparing numbers|Fractions of a month',
+n=>n<=12?3:4,n=>n<=6?6:n<=13?7:n<=18?8:9],
+['qas','ACCUPLACER Quantitative Reasoning, Algebra, and Statistics','next-generation-sample-questions-quantitative-reasoning',
+'Order of operations|Solving equations|Metric conversions|Comparing bar heights|Equation of a line|Modeling earnings||||Rectangular prism volume|Recipe ratios|Simplifying expressions|Unit rates|Two-way tables|Negative powers',
+n=>n<=6?3:4,n=>n<=6?7:n<=13?8:9]
+];
+const boxes=[];
+function progress(){
+ document.getElementById('count').textContent=boxes.filter(b=>b.checked).length+' of 50 complete';
+}
+for(const [id,title,file,topics,page,answer] of sets){
+ const section=document.createElement('section');
+ section.id=id;
+ section.innerHTML='<h2>'+title+'</h2><p>'+(id==='tsi'?'Official TSIA2 sample set':'Supplemental practice · separate placement test')+'</p><div class="grid"></div>';
+ document.getElementById('sets').append(section);
+ topics.split('|').forEach((topic,i)=>{
+  if(!topic)return;
+  const n=i+1,key='mathtrail.sample.'+id+'.'+n;
+  const pdf='https://accuplacer.collegeboard.org/accuplacer/pdf/'+file+'.pdf#page=';
+  const card=document.createElement('article');
+  card.innerHTML='<a target="_blank" rel="noopener noreferrer" href="'+pdf+page(n)+'"><small>Official College Board sample question  '+n+' · PDF page '+page(n)+' ↗</small>'+topic+'</a><a target="_blank" rel="noopener noreferrer" aria-label="Explanation for '+topic+'" href="'+pdf+answer(n)+'">Explain ↗</a><label><input type="checkbox" aria-label="Completed '+topic+'">Done</label>';
+  const box=card.querySelector('input');boxes.push(box);
+  try{box.checked=localStorage.getItem(key)==='1'}catch{document.getElementById('note').textContent='Checks last only while this page stays open.'}
+  box.onchange=()=>{progress();try{localStorage.setItem(key,box.checked?'1':'0')}catch{document.getElementById('note').textContent='Checks last only while this page stays open.'}};
+  section.querySelector('.grid').append(card);
+ });
+}
+progress();
+</script>
+</html>
